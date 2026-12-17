@@ -5,30 +5,76 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#070707;color:#fff}
-.top{background:#d4a017;color:#000;text-align:center;padding:10px;font-weight:900}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 6%}
-.logo{font-weight:900;letter-spacing:2px}.logo span{color:#d4a017}
-.btn{background:#d4a017;color:#000;border:0;padding:14px 22px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;margin-top:12px}
-.btn2{background:#1a1a1a;color:#fff;border:1px solid #333;padding:12px;border-radius:10px;cursor:pointer}
-.wrap{max-width:900px;margin:auto;padding:30px 6%}
-.card{background:#111;border:1px solid #2b2b2b;border-radius:18px;padding:24px;margin:18px 0}
-input{width:100%;padding:15px;margin:10px 0;background:#000;color:#fff;border:1px solid #333;border-radius:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
-.big{font-size:42px;color:#d4a017;font-weight:900}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Georgia,Arial}
+body{background:#050505;color:#fff}
+.top{background:linear-gradient(90deg,#b8860b,#ffd700,#b8860b);color:#000;text-align:center;padding:12px;font-weight:900;letter-spacing:2px;font-size:13px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 6%;border-bottom:1px solid #2a2100;position:sticky;top:0;background:#050505;z-index:5}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px}
+.logo span{color:#d4a017;border:2px solid #d4a017;border-radius:50%;padding:4px 10px;margin-right:8px}
+.btn{background:linear-gradient(135deg,#ffd700,#b8860b);color:#000;border:0;padding:16px 26px;border-radius:12px;font-weight:900;cursor:pointer;width:100%;margin-top:14px;font-size:16px}
+.btn2{background:transparent;color:#ffd700;border:1px solid #d4a017;padding:12px 20px;border-radius:30px;cursor:pointer;font-weight:900}
+.hero{text-align:center;padding:90px 6% 70px;background:radial-gradient(circle at center,#2a1f00 0,#050505 65%)}
+.hero small{color:#d4a017;letter-spacing:5px;font-weight:900}
+.hero h1{font-size:58px;line-height:1.05;margin:22px 0}
+.hero h1 span{color:#d4a017}
+.hero p{color:#ccc;max-width:650px;margin:auto;font-size:18px;line-height:1.7}
+.hero .btn{max-width:340px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;max-width:1000px;margin:40px auto;padding:0 6%}
+.stat,.card{background:linear-gradient(180deg,#151515,#0a0a0a);border:1px solid #3a2d00;border-radius:20px;padding:28px;box-shadow:0 10px 30px #000}
+.stat b{font-size:34px;color:#ffd700;display:block}
+.wrap{max-width:1000px;margin:auto;padding:40px 6%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{margin:18px 0}
+.card h2,.card h3{color:#ffd700;margin-bottom:12px}
+.card p{color:#ccc;line-height:1.7}
+input{width:100%;padding:16px;margin:10px 0;background:#000;color:#fff;border:1px solid #3a2d00;border-radius:12px;font-size:16px}
+.big{font-size:48px;color:#ffd700;font-weight:900;margin:12px 0}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
 .hide{display:none}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:10px;font-weight:900;display:none;z-index:9}
+footer{text-align:center;color:#777;padding:45px;border-top:1px solid #222}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#ffd700;color:#000;padding:15px 22px;border-radius:12px;font-weight:900;display:none;z-index:99}
+@media(max-width:600px){.hero h1{font-size:40px}.logo{font-size:16px}}
 </style></head><body>
-<div class="top">GLOBAL NETWORK</div>
-<nav><div class="logo"><span>G</span> GLOBAL NETWORK</div><button class="btn2" onclick="logout()">Log out</button></nav>
 
-<div class="wrap" id="authBox">
-<div class="card"><h2>Login / Register</h2>
-<input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
-<button class="btn" onclick="register()">Register</button>
-<button class="btn" onclick="login()">Login</button></div></div>
+<div class="top">EARN DAILY • ASSIGNMENTS • CASH POOL • FREE SPIN</div>
+<nav>
+<div class="logo"><span>G</span>GLOBAL NETWORK</div>
+<button class="btn2 hide" id="logoutBtn" onclick="logout()">Log out</button>
+</nav>
+
+<div id="landing">
+<section class="hero">
+<small>WELCOME TO GLOBAL NETWORK</small>
+<h1>Earn Every Day<br>With <span>Global Network</span></h1>
+<p>Complete daily assignments, join the daily cash pool, spin free for points and withdraw your earnings to your bank account.</p>
+<button class="btn" onclick="document.getElementById('authBox').scrollIntoView({behavior:'smooth'})">Get Started</button>
+</section>
+
+<div class="stats">
+<div class="stat"><b>₦15,000</b>Daily Cash Pool</div>
+<div class="stat"><b>10</b>Winners Daily</div>
+<div class="stat"><b>₦1,500</b>Per Winner</div>
+<div class="stat"><b>3</b>Daily Assignments</div>
+</div>
+
+<div class="wrap">
+<div class="grid">
+<div class="card"><h3>📝 Daily Assignments</h3><p>Complete 3 assignments every day with secret codes to qualify.</p></div>
+<div class="card"><h3>💰 Cash Pool</h3><p>Activate Pool for ₦7,500 for 15 days and claim ₦1,500 daily reward.</p></div>
+<div class="card"><h3>🎡 Free Spin</h3><p>Spin free every day inside Pool page and win points.</p></div>
+<div class="card"><h3>🏦 Withdrawal</h3><p>Withdraw your wallet balance directly to your bank account.</p></div>
+</div>
+
+<div class="card" id="authBox">
+<h2>Login / Register</h2>
+<p>Site activation na ₦15,000 after registration before full access.</p>
+<input id="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button class="btn" onclick="register()">Create Account</button>
+<button class="btn" onclick="login()">Login</button>
+</div>
+</div>
+</div>
 
 <div class="wrap hide" id="appBox">
 <div class="tabs">
@@ -44,7 +90,7 @@ input{width:100%;padding:15px;margin:10px 0;background:#000;color:#fff;border:1p
 <p>Site Activation: <b id="siteStatus"></b></p>
 <button class="btn" id="activateBtn" onclick="pay(15000,'site')">Activate Site ₦15,000</button></div>
 
-<div class="card"><h3>Withdraw</h3>
+<div class="card"><h3>Withdraw to Bank</h3>
 <input id="bank" placeholder="Bank name">
 <input id="accNo" placeholder="Account number">
 <input id="accName" placeholder="Account name">
@@ -53,26 +99,28 @@ input{width:100%;padding:15px;margin:10px 0;background:#000;color:#fff;border:1p
 </div>
 
 <div id="assignments" class="hide">
-<div class="card"><h2>Daily Assignments</h2><p>Complete 3 assignments to qualify for Pool.</p><div id="assignList"></div></div>
+<div class="card"><h2>Daily Assignments</h2><p>Complete all 3 to qualify for Pool.</p><div id="assignList"></div></div>
 </div>
 
 <div id="pool" class="hide">
 <div class="card"><h2>Daily Cash Pool</h2>
 <div class="big">₦15,000</div>
-<p>10 winners, ₦1,500 each</p>
+<p>10 winners daily, ₦1,500 each</p>
 <p>Winners so far: <b id="winnersCount">0</b>/10</p>
 <p>Pool Activation: <b id="poolStatus"></b></p>
 <p>Qualification: <b id="qualifyStatus"></b></p>
 <button class="btn" onclick="pay(7500,'pool')">Activate Pool ₦7,500 for 15 Days</button>
 <button class="btn" onclick="claimPool()">Claim Pool Reward</button></div>
 
-<div class="card"><h3>Free Spin</h3><p>Win points once daily.</p>
+<div class="card"><h3>🎡 Free Spin</h3><p>Win points once daily.</p>
 <div class="big" id="spinResult">🎡</div>
 <button class="btn" onclick="spin()">Spin Free</button></div>
 
 <div class="card"><h3>Past Winners</h3><div id="pastWinners"></div></div>
 </div>
 </div>
+
+<footer>GLOBAL NETWORK © 2026<br>Earn Daily. Grow Together.</footer>
 <div id="toast"></div>
 
 <script>
@@ -83,94 +131,88 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,profile=null;
 const today=new Date().toISOString().slice(0,10);
 const CODES={1:"GN101",2:"GN202",3:"GN303"};
+const $=id=>document.getElementById(id);
 
-function toast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
-function showPage(id){['dashboard','assignments','pool'].forEach(x=>document.getElementById(x).classList.add('hide'));document.getElementById(id).classList.remove('hide')}
+function toast(m){$('toast').innerText=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3000)}
+function showPage(id){['dashboard','assignments','pool'].forEach(x=>$(x).classList.add('hide'));$(id).classList.remove('hide')}
 
 async function register(){
-let email=emailEl(),password=passEl();
-let {data,error}=await sb.auth.signUp({email,password});
+let {error}=await sb.auth.signUp({email:$('email').value,password:$('password').value});
 if(error)return toast(error.message);
-toast("Registered, now login");
+toast("Account created, now login");
 }
 async function login(){
-let {data,error}=await sb.auth.signInWithPassword({email:emailEl(),password:passEl()});
+let {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});
 if(error)return toast(error.message);
 user=data.user;await loadProfile();
 }
-function emailEl(){return document.getElementById('email').value}
-function passEl(){return document.getElementById('password').value}
 async function logout(){await sb.auth.signOut();location.reload()}
 
 async function loadProfile(){
 let {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
 if(!data){
 await sb.from('profiles').insert({id:user.id,email:user.email});
-let r=await sb.from('profiles').select('*').eq('id',user.id).single();data=r.data;
+data=(await sb.from('profiles').select('*').eq('id',user.id).single()).data;
 }
 profile=data;
-document.getElementById('authBox').classList.add('hide');
-document.getElementById('appBox').classList.remove('hide');
+$('landing').classList.add('hide');
+$('appBox').classList.remove('hide');
+$('logoutBtn').classList.remove('hide');
 render();loadAssignments();loadPool();
 }
 function poolActive(){return profile.pool_expires && new Date(profile.pool_expires)>new Date()}
 function render(){
-document.getElementById('userEmail').innerText=profile.email;
-document.getElementById('wallet').innerText="₦"+Number(profile.wallet||0).toLocaleString();
-document.getElementById('points').innerText=profile.points||0;
-document.getElementById('siteStatus').innerText=profile.site_active?"Active":"Not Active";
-document.getElementById('activateBtn').style.display=profile.site_active?"none":"block";
-document.getElementById('poolStatus').innerText=poolActive()?"Active till "+new Date(profile.pool_expires).toDateString():"Not Active";
+$('userEmail').innerText=profile.email;
+$('wallet').innerText="₦"+Number(profile.wallet||0).toLocaleString();
+$('points').innerText=profile.points||0;
+$('siteStatus').innerText=profile.site_active?"Active ✅":"Not Active";
+$('activateBtn').style.display=profile.site_active?"none":"block";
+$('poolStatus').innerText=poolActive()?"Active till "+new Date(profile.pool_expires).toDateString():"Not Active";
 }
 function needSite(){if(!profile.site_active){toast("Activate site ₦15,000 first");return true}return false}
 
 function pay(amount,type){
-if(type==='pool' && needSite())return;
-let handler=PaystackPop.setup({
-key:PAYSTACK_KEY,email:user.email,amount:amount*100,currency:"NGN",
-ref:"GN"+Date.now(),
+if(type==='pool'&&needSite())return;
+PaystackPop.setup({
+key:PAYSTACK_KEY,email:user.email,amount:amount*100,currency:"NGN",ref:"GN"+Date.now(),
 callback:async function(){
 if(type==='site'){
 await sb.from('profiles').update({site_active:true}).eq('id',user.id);
-toast("Site activated");
+toast("Site activated ✅");
 }else{
 let exp=new Date();exp.setDate(exp.getDate()+15);
 await sb.from('profiles').update({pool_expires:exp.toISOString()}).eq('id',user.id);
-toast("Pool activated for 15 days");
+toast("Pool activated for 15 days ✅");
 }
 await loadProfile();
 },
 onClose:function(){toast("Payment cancelled")}
-});
-handler.openIframe();
+}).openIframe();
 }
 
 async function loadAssignments(){
 let {data}=await sb.from('assignments_done').select('*').eq('user_id',user.id).eq('day',today);
 let done=(data||[]).map(x=>x.assignment_no);
-let html="";
-[1,2,3].forEach(n=>{
-html+=`<div class="card"><h3>Assignment ${n}</h3>
-<p>${done.includes(n)?"Completed ✅":"Enter secret code: "+CODES[n]}</p>
-${done.includes(n)?"":`<input id="code${n}" placeholder="Secret code"><button class="btn" onclick="doAssignment(${n})">Submit</button>`}
-</div>`;
-});
-document.getElementById('assignList').innerHTML=html;
-document.getElementById('qualifyStatus').innerText=done.length>=3?"Qualified ✅":"Complete "+(3-done.length)+" more assignments";
+$('assignList').innerHTML=[1,2,3].map(n=>`
+<div class="card"><h3>Assignment ${n}</h3>
+<p>${done.includes(n)?"Completed ✅":"Secret code: "+CODES[n]}</p>
+${done.includes(n)?"":`<input id="code${n}" placeholder="Enter secret code"><button class="btn" onclick="doAssignment(${n})">Submit Assignment</button>`}
+</div>`).join("");
+$('qualifyStatus').innerText=done.length>=3?"Qualified ✅":"Complete "+(3-done.length)+" more assignments";
 }
 async function doAssignment(n){
 if(needSite())return;
-if(document.getElementById('code'+n).value.trim()!==CODES[n])return toast("Wrong code");
+if($('code'+n).value.trim()!==CODES[n])return toast("Wrong secret code");
 let {error}=await sb.from('assignments_done').insert({user_id:user.id,day:today,assignment_no:n});
 if(error)return toast(error.message);
-toast("Assignment completed");loadAssignments();
+toast("Assignment completed ✅");loadAssignments();
 }
 
 async function loadPool(){
 let {data}=await sb.from('pool_winners').select('*').eq('day',today);
-document.getElementById('winnersCount').innerText=(data||[]).length;
+$('winnersCount').innerText=(data||[]).length;
 let {data:past}=await sb.from('pool_winners').select('*').order('day',{ascending:false}).limit(20);
-document.getElementById('pastWinners').innerHTML=(past||[]).map(w=>`<p>${w.day} - ${w.email} - ₦${w.amount}</p>`).join("")||"No winners yet";
+$('pastWinners').innerHTML=(past||[]).map(w=>`<p>${w.day} • ${w.email} • ₦${w.amount}</p>`).join("")||"<p>No winners yet</p>";
 }
 async function claimPool(){
 if(needSite())return;
@@ -178,34 +220,29 @@ if(!poolActive())return toast("Activate Pool ₦7,500 first");
 let {data:done}=await sb.from('assignments_done').select('*').eq('user_id',user.id).eq('day',today);
 if((done||[]).length<3)return toast("Complete 3 assignments first");
 let {data:winners}=await sb.from('pool_winners').select('*').eq('day',today);
-if((winners||[]).length>=10)return toast("Today pool full, 10 winners don complete");
+if((winners||[]).length>=10)return toast("Today pool full");
 let {error}=await sb.from('pool_winners').insert({user_id:user.id,email:user.email,day:today,amount:1500});
 if(error)return toast("You don claim today already");
 await sb.from('profiles').update({wallet:Number(profile.wallet||0)+1500}).eq('id',user.id);
-toast("You won ₦1,500");await loadProfile();
+toast("You won ₦1,500 🎉");await loadProfile();
 }
 async function spin(){
 if(needSite())return;
-let pts=[10,20,50,100,5,30][Math.floor(Math.random()*6)];
+let pts=[5,10,20,30,50,100][Math.floor(Math.random()*6)];
 let {error}=await sb.from('spins').insert({user_id:user.id,day:today,points:pts});
 if(error)return toast("You don spin today");
-document.getElementById('spinResult').innerText=pts+" Points";
+$('spinResult').innerText=pts+" Points";
 await sb.from('profiles').update({points:Number(profile.points||0)+pts}).eq('id',user.id);
 await loadProfile();
 }
 async function withdraw(){
 if(needSite())return;
-let amt=Number(document.getElementById('amount').value);
+let amt=Number($('amount').value);
 if(amt<=0||amt>profile.wallet)return toast("Invalid amount or low balance");
-let {error}=await sb.from('withdrawals').insert({
-user_id:user.id,email:user.email,
-bank:document.getElementById('bank').value,
-account_number:document.getElementById('accNo').value,
-account_name:document.getElementById('accName').value,
-amount:amt});
+let {error}=await sb.from('withdrawals').insert({user_id:user.id,email:user.email,bank:$('bank').value,account_number:$('accNo').value,account_name:$('accName').value,amount:amt});
 if(error)return toast(error.message);
 await sb.from('profiles').update({wallet:Number(profile.wallet)-amt}).eq('id',user.id);
-toast("Withdrawal requested");await loadProfile();
+toast("Withdrawal requested ✅");await loadProfile();
 }
 sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await loadProfile()}});
 </script></body></html>
