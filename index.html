@@ -1,218 +1,211 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLOBAL NETWORK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#070707;color:#fff}a{color:inherit;text-decoration:none}.hidden{display:none!important}
-.top{background:#d4a017;color:#000;text-align:center;padding:9px;font-size:13px;font-weight:700}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 6%;border-bottom:1px solid #2a2a2a;position:sticky;top:0;background:#070707;z-index:10}
-.logo{font-weight:900;letter-spacing:2px}.logo span{color:#d4a017}.links{display:flex;gap:24px;font-size:14px}
-.btn{background:#d4a017;color:#000;border:0;padding:13px 22px;border-radius:30px;font-weight:800;cursor:pointer}
-.btn2{background:transparent;color:#fff;border:1px solid #555;padding:13px 22px;border-radius:30px;font-weight:700;cursor:pointer}
-.hero{padding:80px 6%;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;background:radial-gradient(circle at 80% 20%,#3a2b00,#070707 55%)}
-.tag{color:#d4a017;letter-spacing:3px;font-size:12px;font-weight:800}
-h1{font-size:64px;line-height:.95;margin:18px 0}h1 span{color:#d4a017}p{color:#bbb;line-height:1.7}
-.actions{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
-.card{background:linear-gradient(145deg,#1c1c1c,#0d0d0d);border:1px solid #d4a01755;border-radius:24px;padding:28px}.card h2{font-size:42px;color:#d4a017}
-section{padding:70px 6%}h2.title{font-size:42px;margin:14px 0 30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.box{background:#111;border:1px solid #2b2b2b;border-radius:20px;padding:26px}.box b{color:#d4a017;font-size:28px}
-.auth{max-width:480px;margin:50px auto;background:#111;border:1px solid #333;border-radius:24px;padding:32px}
-.wide{max-width:900px}
-input{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
-.auth .btn{width:100%;margin-top:14px}.small{font-size:13px;text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer}
-.member{border:1px solid #333;border-radius:16px;padding:16px;margin:12px 0;background:#0a0a0a}
-.member button{background:#7f1d1d;color:#fff;border:0;padding:9px 14px;border-radius:20px;margin-top:10px;cursor:pointer}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:99;text-align:center;max-width:90%}
-footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px}
-@media(max-width:800px){.links{display:none}h1{font-size:44px}.hero{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<div class="top">A smarter way to connect with opportunities • Built for people and businesses</div>
-<nav>
-<div class="logo"><span>G</span> GLOBAL NETWORK</div>
-<div class="links"><a href="#about">About</a><a href="#how">How it works</a><a href="#opp">Opportunities</a><a href="#contact">Contact</a></div>
-<div><button class="btn2" onclick="show('login')">Log in</button> <button class="btn" onclick="show('register')">Get started ↗</button></div>
-</nav>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#070707;color:#fff}
+.top{background:#d4a017;color:#000;text-align:center;padding:10px;font-weight:900}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 6%}
+.logo{font-weight:900;letter-spacing:2px}.logo span{color:#d4a017}
+.btn{background:#d4a017;color:#000;border:0;padding:14px 22px;border-radius:10px;font-weight:900;cursor:pointer;width:100%;margin-top:12px}
+.btn2{background:#1a1a1a;color:#fff;border:1px solid #333;padding:12px;border-radius:10px;cursor:pointer}
+.wrap{max-width:900px;margin:auto;padding:30px 6%}
+.card{background:#111;border:1px solid #2b2b2b;border-radius:18px;padding:24px;margin:18px 0}
+input{width:100%;padding:15px;margin:10px 0;background:#000;color:#fff;border:1px solid #333;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+.big{font-size:42px;color:#d4a017;font-weight:900}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.hide{display:none}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:10px;font-weight:900;display:none;z-index:9}
+</style></head><body>
+<div class="top">GLOBAL NETWORK</div>
+<nav><div class="logo"><span>G</span> GLOBAL NETWORK</div><button class="btn2" onclick="logout()">Log out</button></nav>
 
-<main id="home">
-<div class="hero">
-<div>
-<div class="tag">CONNECT • PARTICIPATE • GROW</div>
-<h1>Opportunity moves<br>when we <span>connect.</span></h1>
-<p>A platform designed to connect people with genuine promotional campaigns, useful assignments and a growing network of opportunities.</p>
-<div class="actions"><button class="btn" onclick="show('register')">Create your account ↗</button><a class="btn2" href="#how">Explore how it works ↓</a></div>
-<p style="margin-top:20px">✓ Clear rules. Reviewed submissions. Transparent records.</p>
-</div>
-<div class="card"><h2>G</h2><p>↗ CONNECT &nbsp; ◎ CREATE &nbsp; ✦ GROW</p><h3 style="margin:20px 0">A NETWORK OF NEW POSSIBILITIES</h3><p>01 Real campaign opportunities<br>02 Human-reviewed submissions<br>03 Clear earnings records</p></div>
+<div class="wrap" id="authBox">
+<div class="card"><h2>Login / Register</h2>
+<input id="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<button class="btn" onclick="register()">Register</button>
+<button class="btn" onclick="login()">Login</button></div></div>
+
+<div class="wrap hide" id="appBox">
+<div class="tabs">
+<button class="btn2" onclick="showPage('dashboard')">Dashboard</button>
+<button class="btn2" onclick="showPage('assignments')">Assignments</button>
+<button class="btn2" onclick="showPage('pool')">Pool</button>
 </div>
 
-<section id="about"><div class="tag">WHO WE ARE</div><h2 class="title">Built around people.<br>Powered by connection.</h2>
-<div class="grid">
-<div class="box"><b>◈</b><h3>One connected network</h3><p>A clear place to access campaign information, submit work and follow account activity.</p></div>
-<div class="box"><b>✓</b><h3>Reviewed participation</h3><p>Submissions are checked against each campaign's instructions before any reward is approved.</p></div>
-<div class="box"><b>↗</b><h3>Transparent records</h3><p>Approved activity, referral rewards and withdrawal requests are recorded separately.</p></div>
-</div></section>
+<div id="dashboard">
+<div class="card"><h2>Dashboard</h2><p id="userEmail"></p>
+<p>Wallet Balance</p><div class="big" id="wallet">₦0</div>
+<p>Points: <b id="points">0</b></p>
+<p>Site Activation: <b id="siteStatus"></b></p>
+<button class="btn" id="activateBtn" onclick="pay(15000,'site')">Activate Site ₦15,000</button></div>
 
-<section id="how"><div class="tag">HOW IT WORKS</div><h2 class="title">A simple process.<br>Clear at every step.</h2>
-<div class="grid">
-<div class="box"><b>01</b><h3>Create an account</h3><p>Read the platform rules and complete registration.</p></div>
-<div class="box"><b>02</b><h3>Explore campaigns</h3><p>Review assignments and requirements before participating.</p></div>
-<div class="box"><b>03</b><h3>Submit for review</h3><p>Send the requested answer or evidence for checking.</p></div>
-<div class="box"><b>04</b><h3>Track your records</h3><p>See approved rewards and eligible withdrawal requests.</p></div>
-</div></section>
-
-<section id="opp"><div class="tag">MEMBER EXPERIENCE</div><h2 class="title">Your activity, organised in one place.</h2>
-<div class="grid">
-<div class="box"><h3>DAILY TASK EARNINGS</h3><b>₦—</b><p>Approved tasks only</p></div>
-<div class="box"><h3>REFERRAL EARNINGS</h3><b>₦—</b><p>Eligible referrals only</p></div>
-<div class="box"><h3>ACTIVE ASSIGNMENTS</h3><b>—</b><p>When campaigns are available</p></div>
-</div></section>
-
-<section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries.</p></section>
-</main>
-
-<div id="login" class="auth hidden">
-<div class="tag">MEMBER ACCESS</div><h2 style="margin:12px 0">Welcome back.</h2>
-<form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button class="btn">Continue ↗</button></form>
-<p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p><p class="muted"><a href="#" onclick="forgotPassword();return false">Forgot password?</a></p>
-<p class="small"><a onclick="show('home')">← Back to home</a></p>
+<div class="card"><h3>Withdraw</h3>
+<input id="bank" placeholder="Bank name">
+<input id="accNo" placeholder="Account number">
+<input id="accName" placeholder="Account name">
+<input id="amount" type="number" placeholder="Amount">
+<button class="btn" onclick="withdraw()">Request Withdrawal</button></div>
 </div>
 
-<div id="register" class="auth hidden">
-<div class="tag">JOIN THE NETWORK</div><h2 style="margin:12px 0">Create your account.</h2>
-<p>No daily income or investment return is guaranteed. Participation is subject to published platform rules.</p>
-<form id="registerForm">
-<input id="fullName" placeholder="Full name" required>
-<input id="regEmail" type="email" placeholder="Email address" required>
-<input id="phone" placeholder="Phone number" required>
-<input id="regPassword" type="password" placeholder="Create password" required>
-<input id="promo" placeholder="Promo code / access key (if you have one)">
-<label style="font-size:13px;color:#bbb"><input type="checkbox" required style="width:auto"> I have read and agree to the platform rules.</label>
-<button class="btn">Create account ↗</button></form>
-<p class="small">Already registered? <a onclick="show('login')">Log in</a></p>
-<p class="small"><a onclick="show('home')">← Back to home</a></p>
+<div id="assignments" class="hide">
+<div class="card"><h2>Daily Assignments</h2><p>Complete 3 assignments to qualify for Pool.</p><div id="assignList"></div></div>
 </div>
 
-<div id="dashboard" class="auth hidden">
-<div class="tag">MEMBER SPACE</div><h2 style="margin:12px 0">Welcome to your dashboard</h2>
-<p id="userInfo"></p>
-<div class="box" style="margin:20px 0"><p>DAILY TASK EARNINGS</p><b>₦—</b><p>REFERRAL EARNINGS</p><b>₦—</b><p>ACTIVE ASSIGNMENTS</p><b>—</b></div>
-<button id="adminBtn" class="btn hidden" onclick="openAdmin()">Open Admin Panel</button>
-<button class="btn" onclick="logout()">Log out</button>
-</div>
+<div id="pool" class="hide">
+<div class="card"><h2>Daily Cash Pool</h2>
+<div class="big">₦15,000</div>
+<p>10 winners, ₦1,500 each</p>
+<p>Winners so far: <b id="winnersCount">0</b>/10</p>
+<p>Pool Activation: <b id="poolStatus"></b></p>
+<p>Qualification: <b id="qualifyStatus"></b></p>
+<button class="btn" onclick="pay(7500,'pool')">Activate Pool ₦7,500 for 15 Days</button>
+<button class="btn" onclick="claimPool()">Claim Pool Reward</button></div>
 
-<div id="admin" class="auth wide hidden">
-<div class="tag">ADMIN PANEL</div><h2 style="margin:12px 0">Members</h2>
-<p id="adminStats">Loading...</p>
-<div id="membersList"></div>
-<button class="btn" onclick="loadMembers()">Refresh members</button>
-<button class="btn" onclick="show('dashboard')">Back to dashboard</button>
-<button class="btn" onclick="logout()">Log out</button>
-</div>
+<div class="card"><h3>Free Spin</h3><p>Win points once daily.</p>
+<div class="big" id="spinResult">🎡</div>
+<button class="btn" onclick="spin()">Spin Free</button></div>
 
-<footer><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span>A platform for genuine campaigns and transparent participation.</span></footer>
+<div class="card"><h3>Past Winners</h3><div id="pastWinners"></div></div>
+</div>
+</div>
 <div id="toast"></div>
 
 <script>
-const ADMIN_EMAIL = "oladejihammed918@gmail.com";
-const supabaseClient = supabase.createClient(
-  "https://miptnmmqxlaxcuigfjkp.supabase.co",
-  "sb_publishable_ult4pwhPd2x2RYmEkpmv3w_a0LGnS3A"
-);
-document.getElementById('year').textContent = new Date().getFullYear();
+const SUPABASE_URL="PASTE_SUPABASE_URL";
+const SUPABASE_KEY="PASTE_SUPABASE_ANON_KEY";
+const PAYSTACK_KEY="PASTE_PAYSTACK_PUBLIC_KEY";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let user=null,profile=null;
+const today=new Date().toISOString().slice(0,10);
+const CODES={1:"GN101",2:"GN202",3:"GN303"};
 
-function notify(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.style.display='block';
-  setTimeout(()=>t.style.display='none',4500);
-}
-function show(page){async function forgotPassword(){const email=document.getElementById('loginEmail').value.trim();if(!email){notify('Enter your email first','error');return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});notify(error?error.message:'Reset email sent. Check your inbox.',error?'error':'success')}supabaseClient.auth.onAuthStateChange(async(event)=>{if(event==='PASSWORD_RECOVERY'){const p=prompt('Enter new password');if(p){const {error}=await supabaseClient.auth.updateUser({password:p});notify(error?error.message:'Password updated. Log in now.',error?'error':'success')}}});
-  ['home','login','register','dashboard','admin'].forEach(id=>{
-    document.getElementById(id).classList.toggle('hidden', id!==page);
-  });
-  window.scrollTo(0,0);
-}
-async function saveProfile(user){
-  if(!user) return;
-  await supabaseClient.from('profiles').upsert({
-    id:user.id,
-    email:user.email,
-    full_name:user.user_metadata?.full_name || '',
-    phone:user.user_metadata?.phone || '',
-    role:user.email===ADMIN_EMAIL ? 'admin' : 'member'
-  });
-}
+function toast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+function showPage(id){['dashboard','assignments','pool'].forEach(x=>document.getElementById(x).classList.add('hide'));document.getElementById(id).classList.remove('hide')}
 
-document.getElementById('registerForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  notify('Creating your account...');
-  const {data,error} = await supabaseClient.auth.signUp({
-    email: document.getElementById('regEmail').value.trim(),
-    password: document.getElementById('regPassword').value,
-    options:{data:{
-      full_name: document.getElementById('fullName').value.trim(),
-      phone: document.getElementById('phone').value.trim(),
-      promo_code: document.getElementById('promo').value.trim()
-    }}
-  });
-  if(error){ notify(error.message); return; }
-  if(data.session){ await saveProfile(data.user); openDashboard(data.user); notify('Account created. Welcome!'); }
-  else{ notify('Account created. Check your email to confirm, then log in.'); show('login'); }
+async function register(){
+let email=emailEl(),password=passEl();
+let {data,error}=await sb.auth.signUp({email,password});
+if(error)return toast(error.message);
+toast("Registered, now login");
+}
+async function login(){
+let {data,error}=await sb.auth.signInWithPassword({email:emailEl(),password:passEl()});
+if(error)return toast(error.message);
+user=data.user;await loadProfile();
+}
+function emailEl(){return document.getElementById('email').value}
+function passEl(){return document.getElementById('password').value}
+async function logout(){await sb.auth.signOut();location.reload()}
+
+async function loadProfile(){
+let {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
+if(!data){
+await sb.from('profiles').insert({id:user.id,email:user.email});
+let r=await sb.from('profiles').select('*').eq('id',user.id).single();data=r.data;
+}
+profile=data;
+document.getElementById('authBox').classList.add('hide');
+document.getElementById('appBox').classList.remove('hide');
+render();loadAssignments();loadPool();
+}
+function poolActive(){return profile.pool_expires && new Date(profile.pool_expires)>new Date()}
+function render(){
+document.getElementById('userEmail').innerText=profile.email;
+document.getElementById('wallet').innerText="₦"+Number(profile.wallet||0).toLocaleString();
+document.getElementById('points').innerText=profile.points||0;
+document.getElementById('siteStatus').innerText=profile.site_active?"Active":"Not Active";
+document.getElementById('activateBtn').style.display=profile.site_active?"none":"block";
+document.getElementById('poolStatus').innerText=poolActive()?"Active till "+new Date(profile.pool_expires).toDateString():"Not Active";
+}
+function needSite(){if(!profile.site_active){toast("Activate site ₦15,000 first");return true}return false}
+
+function pay(amount,type){
+if(type==='pool' && needSite())return;
+let handler=PaystackPop.setup({
+key:PAYSTACK_KEY,email:user.email,amount:amount*100,currency:"NGN",
+ref:"GN"+Date.now(),
+callback:async function(){
+if(type==='site'){
+await sb.from('profiles').update({site_active:true}).eq('id',user.id);
+toast("Site activated");
+}else{
+let exp=new Date();exp.setDate(exp.getDate()+15);
+await sb.from('profiles').update({pool_expires:exp.toISOString()}).eq('id',user.id);
+toast("Pool activated for 15 days");
+}
+await loadProfile();
+},
+onClose:function(){toast("Payment cancelled")}
 });
+handler.openIframe();
+}
 
-document.getElementById('loginForm').addEventListener('submit', async (e)=>{
-  e.preventDefault();
-  notify('Signing you in...');
-  const {data,error} = await supabaseClient.auth.signInWithPassword({
-    email: document.getElementById('loginEmail').value.trim(),
-    password: document.getElementById('loginPassword').value
-  });
-  if(error){ notify(error.message); return; }
-  await saveProfile(data.user);
-  openDashboard(data.user);
-  notify('Welcome back!');
+async function loadAssignments(){
+let {data}=await sb.from('assignments_done').select('*').eq('user_id',user.id).eq('day',today);
+let done=(data||[]).map(x=>x.assignment_no);
+let html="";
+[1,2,3].forEach(n=>{
+html+=`<div class="card"><h3>Assignment ${n}</h3>
+<p>${done.includes(n)?"Completed ✅":"Enter secret code: "+CODES[n]}</p>
+${done.includes(n)?"":`<input id="code${n}" placeholder="Secret code"><button class="btn" onclick="doAssignment(${n})">Submit</button>`}
+</div>`;
 });
+document.getElementById('assignList').innerHTML=html;
+document.getElementById('qualifyStatus').innerText=done.length>=3?"Qualified ✅":"Complete "+(3-done.length)+" more assignments";
+}
+async function doAssignment(n){
+if(needSite())return;
+if(document.getElementById('code'+n).value.trim()!==CODES[n])return toast("Wrong code");
+let {error}=await sb.from('assignments_done').insert({user_id:user.id,day:today,assignment_no:n});
+if(error)return toast(error.message);
+toast("Assignment completed");loadAssignments();
+}
 
-function openDashboard(user){
-  const name = user.user_metadata?.full_name || '';
-  document.getElementById('userInfo').textContent = (name ? name + ' • ' : '') + user.email;
-  document.getElementById('adminBtn').classList.toggle('hidden', user.email !== ADMIN_EMAIL);
-  show('dashboard');
+async function loadPool(){
+let {data}=await sb.from('pool_winners').select('*').eq('day',today);
+document.getElementById('winnersCount').innerText=(data||[]).length;
+let {data:past}=await sb.from('pool_winners').select('*').order('day',{ascending:false}).limit(20);
+document.getElementById('pastWinners').innerHTML=(past||[]).map(w=>`<p>${w.day} - ${w.email} - ₦${w.amount}</p>`).join("")||"No winners yet";
 }
-async function openAdmin(){
-  const {data} = await supabaseClient.auth.getUser();
-  if(!data.user || data.user.email !== ADMIN_EMAIL){ notify('Admin only'); return; }
-  show('admin');
-  loadMembers();
+async function claimPool(){
+if(needSite())return;
+if(!poolActive())return toast("Activate Pool ₦7,500 first");
+let {data:done}=await sb.from('assignments_done').select('*').eq('user_id',user.id).eq('day',today);
+if((done||[]).length<3)return toast("Complete 3 assignments first");
+let {data:winners}=await sb.from('pool_winners').select('*').eq('day',today);
+if((winners||[]).length>=10)return toast("Today pool full, 10 winners don complete");
+let {error}=await sb.from('pool_winners').insert({user_id:user.id,email:user.email,day:today,amount:1500});
+if(error)return toast("You don claim today already");
+await sb.from('profiles').update({wallet:Number(profile.wallet||0)+1500}).eq('id',user.id);
+toast("You won ₦1,500");await loadProfile();
 }
-async function loadMembers(){
-  document.getElementById('adminStats').textContent = 'Loading members...';
-  const {data,error} = await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false});
-  if(error){ document.getElementById('adminStats').textContent = error.message; return; }
-  document.getElementById('adminStats').textContent = 'Total members: ' + data.length;
-  document.getElementById('membersList').innerHTML = data.map(m =>
-    `<div class="member"><b>${m.full_name || 'No name'}</b><p>${m.email || ''}</p><p>${m.phone || ''}</p><p>Role: ${m.role || 'member'}</p><p>${new Date(m.created_at).toLocaleString()}</p><button onclick="deleteMember('${m.id}')">Delete profile</button></div>`
-  ).join('') || '<p>No members yet.</p>';
+async function spin(){
+if(needSite())return;
+let pts=[10,20,50,100,5,30][Math.floor(Math.random()*6)];
+let {error}=await sb.from('spins').insert({user_id:user.id,day:today,points:pts});
+if(error)return toast("You don spin today");
+document.getElementById('spinResult').innerText=pts+" Points";
+await sb.from('profiles').update({points:Number(profile.points||0)+pts}).eq('id',user.id);
+await loadProfile();
 }
-async function deleteMember(id){
-  if(!confirm('Delete this member profile?')) return;
-  const {error} = await supabaseClient.from('profiles').delete().eq('id',id);
-  if(error){ notify(error.message); return; }
-  notify('Deleted'); loadMembers();
+async function withdraw(){
+if(needSite())return;
+let amt=Number(document.getElementById('amount').value);
+if(amt<=0||amt>profile.wallet)return toast("Invalid amount or low balance");
+let {error}=await sb.from('withdrawals').insert({
+user_id:user.id,email:user.email,
+bank:document.getElementById('bank').value,
+account_number:document.getElementById('accNo').value,
+account_name:document.getElementById('accName').value,
+amount:amt});
+if(error)return toast(error.message);
+await sb.from('profiles').update({wallet:Number(profile.wallet)-amt}).eq('id',user.id);
+toast("Withdrawal requested");await loadProfile();
 }
-async function logout(){
-  await supabaseClient.auth.signOut();
-  show('home'); notify('Logged out.');
-}
-supabaseClient.auth.getSession().then(async ({data})=>{
-  if(data.session){ await saveProfile(data.session.user); openDashboard(data.session.user); }
-});
-</script>
-</body>
-</html>
+sb.auth.getSession().then(async({data})=>{if(data.session){user=data.session.user;await loadProfile()}});
+</script></body></html>
