@@ -80,7 +80,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div id="login" class="auth hidden">
 <div class="tag">MEMBER ACCESS</div><h2 style="margin:12px 0">Welcome back.</h2>
 <form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button class="btn">Continue ↗</button></form>
-<p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p>
+<p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p><p class="muted"><a href="#" onclick="forgotPassword();return false">Forgot password?</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
 
@@ -132,7 +132,7 @@ function notify(msg){
   t.textContent=msg; t.style.display='block';
   setTimeout(()=>t.style.display='none',4500);
 }
-function show(page){
+function show(page){async function forgotPassword(){const email=document.getElementById('loginEmail').value.trim();if(!email){notify('Enter your email first','error');return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});notify(error?error.message:'Reset email sent. Check your inbox.',error?'error':'success')}supabaseClient.auth.onAuthStateChange(async(event)=>{if(event==='PASSWORD_RECOVERY'){const p=prompt('Enter new password');if(p){const {error}=await supabaseClient.auth.updateUser({password:p});notify(error?error.message:'Password updated. Log in now.',error?'error':'success')}}});
   ['home','login','register','dashboard','admin'].forEach(id=>{
     document.getElementById(id).classList.toggle('hidden', id!==page);
   });
