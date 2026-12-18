@@ -699,3 +699,29 @@ window.resolveAccountName=async function(){
   }
 };
 </script>
+<script>
+// ===== IF AUTO CHECK FAIL, ALLOW MANUAL ACCOUNT NAME =====
+let lastResolveKey2='',resolving2=false;
+window.resolveAccountName=async function(){
+  const acct=$('accountNumber').value.trim(),bank=$('bankName').value,code=BANK_CODES[bank];
+  if(!bank||acct.length<10||resolving2)return;
+  const key=bank+'-'+acct;
+  if(key===lastResolveKey2&&$('accountName').value)return;
+  lastResolveKey2=key;resolving2=true;
+  $('accountName').value='';$('accountName').readOnly=true;
+  $('accountNameStatus').textContent='Checking account name... ⏳';
+  const {data}=await supabaseClient.functions.invoke('resolve-account',
+    {body:{account_number:acct,bank_code:code}});
+  resolving2=false;
+  if(data?.status){
+    $('accountName').value=data.data.account_name;
+    $('accountNameStatus').textContent='✅ '+data.data.account_name;
+  }else{
+    lastResolveKey2='';
+    $('accountName').readOnly=false;
+    $('accountName').placeholder='Type your account name here';
+    $('accountNameStatus').textContent='⚠️ Auto-check busy. Type your account name below';
+    $('accountName').focus();
+  }
+};
+</script>
