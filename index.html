@@ -575,7 +575,7 @@ setInterval(()=>{const d=document.getElementById('dashboard');document.getElemen
 async function openSupport(){if(!currentUser){notify('Login first');return;}document.getElementById('supportBox').classList.remove('hidden');await loadSupport();clearInterval(supportTimer);supportTimer=setInterval(loadSupport,4000);}
 function closeSupport(){document.getElementById('supportBox').classList.add('hidden');clearInterval(supportTimer);}
 async function loadSupport(){
-const {data,error}=await supabaseClient.from('support_messages').select('_').eq('user_id',currentUser.id).order('created_at',{ascending:true});
+  const {data,error}=await supabaseClient.from('support_messages').select('*_').eq('user_id',currentUser.id).order('created_at',{ascending:true});
 const box=document.getElementById('supportMsgs');if(!box)return;
 if(error){box.innerHTML='<p>'+esc(error.message)+'</p>';return;}
 box.innerHTML=(data||[]).map(m=>`<div style="max-width:82%;padding:12px 14px;border-radius:18px;${m.sender==='admin'?'background:#222;align-self:flex-start':'background:#;color:#000;align-self:flex-end'}"><small><b>${m.sender==='admin'?'🟢 Support':'You'}</b></small><br>${esc(m.message)}<br><small>${new Date(m.created_at).toLocaleTimeString()}</small></div>`).join('')||'<p>👋 Hello! How we fit help you?</p>';
@@ -596,7 +596,7 @@ async function loadSupportAdmin(){
 document.querySelectorAll('#admin.tabs button').forEach(b=>b.classList.remove('active'));
 document.getElementById('tab-support')?.classList.add('active');
 document.getElementById('adminStats').textContent='Loading support chats...';
-const {data,error}=await supabaseClient.from('support_messages').select('_').order('created_at',{ascending:true});
+const {data,error}=await supabaseClient.from('support_messages').select('*).order('created_at',{ascending:true});
 if(error){document.getElementById('adminStats').textContent=error.message;return;}
 const groups={};(data||[]).forEach(m=>{(groups[m.user_id]=groups[m.user_id]||{email:m.email,msgs:[]}).msgs.push(m);});
 document.getElementById('adminStats').textContent='Support chats: '+Object.keys(groups).length;
