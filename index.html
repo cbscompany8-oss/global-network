@@ -24,8 +24,7 @@ section{padding:70px 6%}h2.title{font-size:42px;margin:14px 0 30px}
 .auth{max-width:480px;margin:50px auto;background:#111;border:1px solid #333;border-radius:24px;padding:32px}
 .wide{max-width:900px}
 input,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
-.passwrap{position:relative}.passwrap input{padding-right:52px}
-.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer;padding:8px}
+#otpCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
 .auth .btn{width:100%;margin-top:14px}.small{font-size:13px;text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer}
 .member{border:1px solid #333;border-radius:16px;padding:16px;margin:12px 0;background:#0a0a0a}
 .member button{background:#7f1d1d;color:#fff;border:0;padding:9px 14px;border-radius:20px;margin-top:10px;cursor:pointer}
@@ -39,7 +38,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .bell{width:46px;height:46px;border-radius:50%;border:1px solid #333;background:#141414;color:#fff;font-size:20px;cursor:pointer}
 .pool{background:linear-gradient(135deg,#f5c542,#b8860b 55%,#6b4e00);color:#000;border-radius:26px;padding:24px;box-shadow:0 18px 40px #d4a01733}
 .poolhead{display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.pool .eye{position:static;transform:none;padding:4px}
+.pool .eye{background:none;border:0;font-size:22px;cursor:pointer}
 .poolamount{font-size:42px;font-weight:900;margin:12px 0 4px}
 .pool p{color:#332600;font-size:13px}
 .poolbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
@@ -66,6 +65,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .bank.selected{border-color:#d4a017;background:#241b00}
 .bank small{color:#d4a017}
 #withdraw .btn{width:100%;margin-top:16px}
+.telegram{position:fixed;right:16px;bottom:96px;z-index:60;background:#229ED9;color:#fff;padding:14px 18px;border-radius:30px;font-weight:900;box-shadow:0 10px 25px #0008}
 @media(max-width:800px){.links{display:none}h1{font-size:44px}.hero{grid-template-columns:1fr}}
 </style>
 </head>
@@ -109,14 +109,17 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div class="box"><h3>ACTIVE ASSIGNMENTS</h3><b>—</b><p>When campaigns are available</p></div>
 </div></section>
 
-<section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries.</p></section>
+<section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries.</p>
+<div class="actions"><a class="btn" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a></div>
+</section>
 </main>
 
 <div id="login" class="auth hidden">
 <div class="tag">MEMBER ACCESS</div><h2 style="margin:12px 0">Welcome back.</h2>
-<form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required>
-<div class="passwrap"><input id="loginPassword" type="password" placeholder="Password" required><button type="button" class="eye" onclick="togglePass('loginPassword',this)">👁️</button></div>
-<button class="btn">Continue ↗</button></form>
+<p>Enter your email, we go send you login code.</p>
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email address" required>
+<button class="btn">Send code ↗</button></form>
 <p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
@@ -128,12 +131,23 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <input id="fullName" placeholder="Full name" required>
 <input id="regEmail" type="email" placeholder="Email address" required>
 <input id="phone" placeholder="Phone number" required>
-<div class="passwrap"><input id="regPassword" type="password" placeholder="Create password" required><button type="button" class="eye" onclick="togglePass('regPassword',this)">👁️</button></div>
 <input id="promo" placeholder="Promo code / referral code (if you have one)">
 <label style="font-size:13px;color:#bbb"><input type="checkbox" required style="width:auto"> I have read and agree to the platform rules.</label>
-<button class="btn">Create account ↗</button></form>
+<button class="btn">Send verification code ↗</button></form>
 <p class="small">Already registered? <a onclick="show('login')">Log in</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
+</div>
+
+<div id="otp" class="auth hidden">
+<div class="tag">EMAIL CODE</div>
+<h2 style="margin:12px 0">Enter your code.</h2>
+<p id="otpText">We sent a 6-digit code to your email.</p>
+<form id="otpForm">
+<input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
+<button class="btn">Verify &amp; Enter ↗</button>
+</form>
+<p class="small">No see code? Check Spam, or <a onclick="resendCode()">resend code</a></p>
+<p class="small"><a onclick="show('login')">← Use another email</a></p>
 </div>
 
 <div id="dashboard" class="hidden">
@@ -142,7 +156,6 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div><small>Welcome back 👋</small><h3 id="dashName">Member</h3></div></div>
 <button class="bell" onclick="notify('No new notifications')">🔔</button>
 </div>
-
 <div class="pool">
 <div class="poolhead"><span>💰 TOTAL POOL BALANCE</span><button type="button" class="eye" id="balanceEye" onclick="toggleBalance()">👁️</button></div>
 <div class="poolamount balance" data-value="₦0.00">₦0.00</div>
@@ -151,20 +164,17 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <button class="dark" onclick="openWithdraw()">Withdraw</button>
 <button class="light" onclick="notify('History coming soon')">History</button>
 </div></div>
-
 <div class="quick">
 <button onclick="notify('Tasks coming soon')"><span>🎯</span>Tasks</button>
 <button onclick="document.getElementById('referralCard').scrollIntoView({behavior:'smooth'})"><span>👥</span>Refer</button>
 <button onclick="notify('Campaigns coming soon')"><span>📣</span>Campaigns</button>
 <button onclick="notify('Rewards coming soon')"><span>🎁</span>Rewards</button>
 </div>
-
 <div class="stats">
 <div class="stat"><p>DAILY TASKS</p><b class="balance" data-value="₦0.00">₦0.00</b></div>
 <div class="stat"><p>REFERRALS</p><b class="balance" data-value="₦0.00">₦0.00</b></div>
 <div class="stat widecard"><p>ACTIVE ASSIGNMENTS</p><b>0</b></div>
 </div>
-
 <div class="referral" id="referralCard">
 <h3>👥 Invite &amp; Earn</h3>
 <p>Share your referral link with friends.</p>
@@ -172,9 +182,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <input id="refLink" readonly value="Loading...">
 <button onclick="copyRef()">Copy</button>
 </div></div>
-
 <button id="adminBtn" class="btn hidden" style="width:100%;margin-top:20px" onclick="openAdmin()">Open Admin Panel</button>
-
 <div class="bottomnav">
 <button class="active"><span>🏠</span>Home</button>
 <button onclick="notify('Tasks coming soon')"><span>🎯</span>Tasks</button>
@@ -191,10 +199,8 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div class="tag">WITHDRAW</div>
 <h2 style="margin:10px 0 6px">Select your bank</h2>
 <p>Choose bank, enter account details and amount.</p>
-
 <input id="bankSearch" placeholder="🔍 Search bank..." oninput="renderBanks()">
 <div class="banklist" id="bankList"></div>
-
 <form id="withdrawForm">
 <input id="selectedBank" placeholder="Selected bank" readonly required>
 <input id="accountNumber" inputmode="numeric" maxlength="10" placeholder="Account number (10 digits)" required>
@@ -212,7 +218,9 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <button class="btn" onclick="logout()">Log out</button>
 </div>
 
-<footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span>A platform for genuine campaigns and transparent participation.</span></footer>
+<footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span><a href="https://t.me/Globalnetwork01" target="_blank">✈️ @Globalnetwork01</a></span></footer>
+
+<a class="telegram" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a>
 <div id="toast"></div>
 
 <script>
@@ -222,24 +230,13 @@ const supabaseClient = supabase.createClient(
   "sb_publishable_ult4pwhPd2x2RYmEkpmv3w_a0LGnS3A"
 );
 document.getElementById('year').textContent = new Date().getFullYear();
-
 const BANKS = ["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank","Kuda Bank","Moniepoint MFB","Opay","PalmPay","Parallex Bank","Polaris Bank","Premium Trust Bank","Providus Bank","Stanbic IBTC Bank","Standard Chartered Bank","Sterling Bank","SunTrust Bank","Titan Trust Bank","Union Bank of Nigeria","United Bank for Africa (UBA)","Unity Bank","VFD Microfinance Bank","Wema Bank","Zenith Bank"];
-
-let currentUser = null;
-let balanceVisible = true;
+let currentUser=null, balanceVisible=true, pendingEmail='', pendingData={};
 
 function toggleBalance(){
-  balanceVisible = !balanceVisible;
-  document.querySelectorAll('.balance').forEach(el=>{
-    el.textContent = balanceVisible ? el.dataset.value : '₦••••••';
-  });
-  document.getElementById('balanceEye').textContent = balanceVisible ? '👁️' : '🙈';
-}
-function togglePass(id,btn){
-  const input = document.getElementById(id);
-  const showPass = input.type === 'password';
-  input.type = showPass ? 'text' : 'password';
-  btn.textContent = showPass ? '🙈' : '👁️';
+  balanceVisible=!balanceVisible;
+  document.querySelectorAll('.balance').forEach(el=>el.textContent=balanceVisible?el.dataset.value:'₦••••••');
+  document.getElementById('balanceEye').textContent=balanceVisible?'👁️':'🙈';
 }
 function notify(msg){
   const t=document.getElementById('toast');
@@ -247,137 +244,130 @@ function notify(msg){
   setTimeout(()=>t.style.display='none',4500);
 }
 function show(page){
-  ['home','login','register','dashboard','withdraw','admin'].forEach(id=>{
-    document.getElementById(id).classList.toggle('hidden', id!==page);
+  ['home','login','register','otp','dashboard','withdraw','admin'].forEach(id=>{
+    document.getElementById(id).classList.toggle('hidden',id!==page);
   });
-  const appPage = page==='dashboard' || page==='withdraw';
-  document.getElementById('topbar').classList.toggle('hidden', appPage);
-  document.getElementById('mainnav').classList.toggle('hidden', appPage);
-  document.getElementById('mainfooter').classList.toggle('hidden', appPage);
+  const appPage=page==='dashboard'||page==='withdraw';
+  document.getElementById('topbar').classList.toggle('hidden',appPage);
+  document.getElementById('mainnav').classList.toggle('hidden',appPage);
+  document.getElementById('mainfooter').classList.toggle('hidden',appPage);
   window.scrollTo(0,0);
 }
-function esc(v){
-  return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function copyRef(){
-  const link = document.getElementById('refLink').value;
-  try{ await navigator.clipboard.writeText(link); notify('Referral link copied ✅'); }
-  catch(e){ document.getElementById('refLink').select(); document.execCommand('copy'); notify('Referral link copied ✅'); }
+  const link=document.getElementById('refLink').value;
+  try{await navigator.clipboard.writeText(link);notify('Referral link copied ✅');}
+  catch(e){document.getElementById('refLink').select();document.execCommand('copy');notify('Referral link copied ✅');}
 }
-function openWithdraw(){ renderBanks(); show('withdraw'); }
+function openWithdraw(){renderBanks();show('withdraw');}
 function renderBanks(){
-  const q = document.getElementById('bankSearch').value.toLowerCase();
-  const selected = document.getElementById('selectedBank').value;
-  document.getElementById('bankList').innerHTML =
+  const q=document.getElementById('bankSearch').value.toLowerCase();
+  const selected=document.getElementById('selectedBank').value;
+  document.getElementById('bankList').innerHTML=
     BANKS.filter(b=>b.toLowerCase().includes(q)).map(b=>
       `<button type="button" class="bank ${b===selected?'selected':''}" onclick="selectBank('${b.replace(/'/g,"\\'")}')"><span>🏦 ${esc(b)}</span><small>${b===selected?'✓ Selected':'›'}</small></button>`
-    ).join('') || '<p>No bank found.</p>';
+    ).join('')||'<p>No bank found.</p>';
 }
-function selectBank(bank){
-  document.getElementById('selectedBank').value = bank;
-  renderBanks();
-  notify(bank + ' selected');
-}
+function selectBank(bank){document.getElementById('selectedBank').value=bank;renderBanks();notify(bank+' selected');}
 async function saveProfile(user){
-  if(!user) return;
+  if(!user)return;
   await supabaseClient.from('profiles').upsert({
-    id:user.id, email:user.email,
-    full_name:user.user_metadata?.full_name || '',
-    phone:user.user_metadata?.phone || '',
-    role:user.email===ADMIN_EMAIL ? 'admin' : 'member'
+    id:user.id,email:user.email,
+    full_name:user.user_metadata?.full_name||pendingData.full_name||'',
+    phone:user.user_metadata?.phone||pendingData.phone||'',
+    role:user.email===ADMIN_EMAIL?'admin':'member'
   });
 }
+const refFromUrl=new URLSearchParams(location.search).get('ref');
+if(refFromUrl){document.getElementById('promo').value=refFromUrl;show('register');}
 
-const refFromUrl = new URLSearchParams(location.search).get('ref');
-if(refFromUrl){
-  document.getElementById('promo').value = refFromUrl;
-  show('register');
+async function sendCode(email,data={}){
+  pendingEmail=email.trim().toLowerCase();pendingData=data;
+  notify('Sending code to your email...');
+  const {error}=await supabaseClient.auth.signInWithOtp({
+    email:pendingEmail,options:{shouldCreateUser:true,data}
+  });
+  if(error){notify(error.message);return;}
+  document.getElementById('otpText').textContent='We sent a 6-digit code to '+pendingEmail;
+  document.getElementById('otpCode').value='';
+  show('otp');notify('Code sent. Check your email ✅');
 }
+async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData);}
 
-document.getElementById('registerForm').addEventListener('submit', async (e)=>{
-  e.preventDefault(); notify('Creating your account...');
-  const {data,error} = await supabaseClient.auth.signUp({
-    email: document.getElementById('regEmail').value.trim(),
-    password: document.getElementById('regPassword').value,
-    options:{data:{
-      full_name: document.getElementById('fullName').value.trim(),
-      phone: document.getElementById('phone').value.trim(),
-      promo_code: document.getElementById('promo').value.trim(),
-      referred_by: document.getElementById('promo').value.trim()
-    }}
-  });
-  if(error){ notify(error.message); return; }
-  if(data.session){ await saveProfile(data.user); openDashboard(data.user); notify('Account created. Welcome!'); }
-  else{ notify('Account created. Check your email to confirm, then log in.'); show('login'); }
-});
-
-document.getElementById('loginForm').addEventListener('submit', async (e)=>{
-  e.preventDefault(); notify('Signing you in...');
-  const {data,error} = await supabaseClient.auth.signInWithPassword({
-    email: document.getElementById('loginEmail').value.trim(),
-    password: document.getElementById('loginPassword').value
-  });
-  if(error){ notify(error.message); return; }
-  await saveProfile(data.user); openDashboard(data.user); notify('Welcome back!');
-});
-
-document.getElementById('withdrawForm').addEventListener('submit', async (e)=>{
+document.getElementById('registerForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const bank = document.getElementById('selectedBank').value;
-  const acct = document.getElementById('accountNumber').value.trim();
-  if(!bank){ notify('Select your bank first'); return; }
-  if(!/^\d{10}$/.test(acct)){ notify('Account number must be 10 digits'); return; }
-  notify('Submitting withdrawal...');
-  const {error} = await supabaseClient.from('withdrawal_requests').insert({
-    user_id: currentUser?.id,
-    email: currentUser?.email,
-    bank_name: bank,
-    account_number: acct,
-    account_name: document.getElementById('accountName').value.trim(),
-    amount: Number(document.getElementById('withdrawAmount').value),
-    status: 'pending'
+  sendCode(document.getElementById('regEmail').value,{
+    full_name:document.getElementById('fullName').value.trim(),
+    phone:document.getElementById('phone').value.trim(),
+    promo_code:document.getElementById('promo').value.trim(),
+    referred_by:document.getElementById('promo').value.trim()
   });
-  if(error){ notify('Withdrawal table not ready: ' + error.message); return; }
-  notify('Withdrawal request submitted ✅');
-  e.target.reset(); renderBanks(); show('dashboard');
 });
-
+document.getElementById('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();sendCode(document.getElementById('loginEmail').value);
+});
+document.getElementById('otpForm').addEventListener('submit',async e=>{
+  e.preventDefault();notify('Checking code...');
+  const {data,error}=await supabaseClient.auth.verifyOtp({
+    email:pendingEmail,
+    token:document.getElementById('otpCode').value.trim(),
+    type:'email'
+  });
+  if(error){notify(error.message);return;}
+  await saveProfile(data.user);openDashboard(data.user);notify('Welcome! ✅');
+});
+document.getElementById('withdrawForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const bank=document.getElementById('selectedBank').value;
+  const acct=document.getElementById('accountNumber').value.trim();
+  if(!bank){notify('Select your bank first');return;}
+  if(!/^\d{10}$/.test(acct)){notify('Account number must be 10 digits');return;}
+  notify('Submitting withdrawal...');
+  const {error}=await supabaseClient.from('withdrawal_requests').insert({
+    user_id:currentUser?.id,email:currentUser?.email,bank_name:bank,
+    account_number:acct,account_name:document.getElementById('accountName').value.trim(),
+    amount:Number(document.getElementById('withdrawAmount').value),status:'pending'
+  });
+  if(error){notify('Withdrawal table not ready: '+error.message);return;}
+  notify('Withdrawal request submitted ✅');e.target.reset();renderBanks();show('dashboard');
+});
 function openDashboard(user){
-  currentUser = user;
-  const name = user.user_metadata?.full_name || user.email.split('@')[0];
-  document.getElementById('dashName').textContent = name;
-  document.getElementById('avatar').textContent = name.charAt(0).toUpperCase();
-  const code = user.id.replace(/-/g,'').slice(0,8).toUpperCase();
-  document.getElementById('refLink').value = location.origin + location.pathname + '?ref=' + code;
-  document.getElementById('adminBtn').classList.toggle('hidden', user.email !== ADMIN_EMAIL);
+  currentUser=user;
+  const name=user.user_metadata?.full_name||pendingData.full_name||user.email.split('@')[0];
+  document.getElementById('dashName').textContent=name;
+  document.getElementById('avatar').textContent=name.charAt(0).toUpperCase();
+  const code=user.id.replace(/-/g,'').slice(0,8).toUpperCase();
+  document.getElementById('refLink').value=location.origin+location.pathname+'?ref='+code;
+  document.getElementById('adminBtn').classList.toggle('hidden',user.email!==ADMIN_EMAIL);
   show('dashboard');
 }
 async function openAdmin(){
-  const {data} = await supabaseClient.auth.getUser();
-  if(!data.user || data.user.email !== ADMIN_EMAIL){ notify('Admin only'); return; }
-  show('admin'); loadMembers();
+  const {data}=await supabaseClient.auth.getUser();
+  if(!data.user||data.user.email!==ADMIN_EMAIL){notify('Admin only');return;}
+  show('admin');loadMembers();
 }
 async function loadMembers(){
-  document.getElementById('adminStats').textContent = 'Loading members...';
-  const {data,error} = await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false});
-  if(error){ document.getElementById('adminStats').textContent = error.message; return; }
-  document.getElementById('adminStats').textContent = 'Total members: ' + data.length;
-  document.getElementById('membersList').innerHTML = data.map(m =>
-    `<div class="member"><b>${esc(m.full_name || 'No name')}</b><p>${esc(m.email)}</p><p>${esc(m.phone)}</p><p>Role: ${esc(m.role || 'member')}</p><p>${new Date(m.created_at).toLocaleString()}</p><button onclick="deleteMember('${m.id}')">Delete profile</button></div>`
-  ).join('') || '<p>No members yet.</p>';
+  document.getElementById('adminStats').textContent='Loading members...';
+  const {data,error}=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false});
+  if(error){document.getElementById('adminStats').textContent=error.message;return;}
+  document.getElementById('adminStats').textContent='Total members: '+data.length;
+  document.getElementById('membersList').innerHTML=data.map(m=>
+    `<div class="member"><b>${esc(m.full_name||'No name')}</b><p>${esc(m.email)}</p><p>${esc(m.phone)}</p><p>Role: ${esc(m.role||'member')}</p><p>${new Date(m.created_at).toLocaleString()}</p><button onclick="deleteMember('${m.id}')">Delete profile</button></div>`
+  ).join('')||'<p>No members yet.</p>';
 }
 async function deleteMember(id){
-  if(!confirm('Delete this member profile?')) return;
-  const {error} = await supabaseClient.from('profiles').delete().eq('id',id);
-  if(error){ notify(error.message); return; }
-  notify('Deleted'); loadMembers();
+  if(!confirm('Delete this member profile?'))return;
+  const {error}=await supabaseClient.from('profiles').delete().eq('id',id);
+  if(error){notify(error.message);return;}
+  notify('Deleted');loadMembers();
 }
 async function logout(){
   await supabaseClient.auth.signOut();
-  currentUser = null; show('home'); notify('Logged out.');
+  currentUser=null;pendingEmail='';pendingData={};
+  show('home');notify('Logged out.');
 }
-supabaseClient.auth.getSession().then(async ({data})=>{
-  if(data.session){ await saveProfile(data.session.user); openDashboard(data.session.user); }
+supabaseClient.auth.getSession().then(async({data})=>{
+  if(data.session&&!refFromUrl){await saveProfile(data.session.user);openDashboard(data.session.user);}
 });
 </script>
 </body>
