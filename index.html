@@ -24,11 +24,13 @@ section{padding:70px 6%}h2.title{font-size:42px;margin:14px 0 30px}
 .auth{max-width:480px;margin:50px auto;background:#111;border:1px solid #333;border-radius:24px;padding:32px}
 .wide{max-width:900px}
 input,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
+.passwrap{position:relative}.passwrap input{padding-right:52px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer;padding:8px}
 #otpCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
 .auth .btn{width:100%;margin-top:14px}.small{font-size:13px;text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer}
 .member{border:1px solid #333;border-radius:16px;padding:16px;margin:12px 0;background:#0a0a0a}
 .member button{background:#7f1d1d;color:#fff;border:0;padding:9px 14px;border-radius:20px;margin-top:10px;cursor:pointer}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:99;text-align:center;max-width:90%}
+#toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:99;text-align:center;max-width:90%}
 footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px}
 #dashboard,#withdraw{max-width:520px;margin:0 auto;padding:22px 18px 110px;background:radial-gradient(circle at 90% 0%,#3a2b00,#070707 45%);min-height:100vh}
 .dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
@@ -38,7 +40,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .bell{width:46px;height:46px;border-radius:50%;border:1px solid #333;background:#141414;color:#fff;font-size:20px;cursor:pointer}
 .pool{background:linear-gradient(135deg,#f5c542,#b8860b 55%,#6b4e00);color:#000;border-radius:26px;padding:24px;box-shadow:0 18px 40px #d4a01733}
 .poolhead{display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.pool .eye{background:none;border:0;font-size:22px;cursor:pointer}
+.pool .eye{position:static;transform:none;padding:4px}
 .poolamount{font-size:42px;font-weight:900;margin:12px 0 4px}
 .pool p{color:#332600;font-size:13px}
 .poolbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
@@ -65,7 +67,13 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .bank.selected{border-color:#d4a017;background:#241b00}
 .bank small{color:#d4a017}
 #withdraw .btn{width:100%;margin-top:16px}
-.telegram{position:fixed;right:16px;bottom:96px;z-index:60;background:#229ED9;color:#fff;padding:14px 18px;border-radius:30px;font-weight:900;box-shadow:0 10px 25px #0008}
+#supportBox{display:none;position:fixed;right:16px;bottom:158px;z-index:61;width:min(280px,calc(100% - 32px));background:#141414;border:1px solid #d4a01766;border-radius:22px;padding:20px;box-shadow:0 20px 45px #000c}
+#supportBox h3{margin:10px 0 6px}
+#supportBox p{font-size:13px;margin-bottom:14px}
+.supportItem{display:block;width:100%;text-align:left;background:#1d1d1d;color:#fff;border:1px solid #333;border-radius:14px;padding:14px;margin:6px 0;font-weight:800;cursor:pointer;font-size:15px}
+.supportItem span{float:right;color:#d4a017}
+.supportItem small{display:block;color:#999;font-weight:400;margin-top:3px}
+#supportBtn{position:fixed;right:16px;bottom:92px;z-index:62;width:56px;height:56px;border-radius:50%;border:1px solid #d4a017;background:#111;color:#d4a017;font-size:24px;cursor:pointer;box-shadow:0 12px 30px #000a}
 @media(max-width:800px){.links{display:none}h1{font-size:44px}.hero{grid-template-columns:1fr}}
 </style>
 </head>
@@ -109,17 +117,15 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div class="box"><h3>ACTIVE ASSIGNMENTS</h3><b>—</b><p>When campaigns are available</p></div>
 </div></section>
 
-<section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries.</p>
-<div class="actions"><a class="btn" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a></div>
-</section>
+<section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries. Tap the support button below for help.</p></section>
 </main>
 
 <div id="login" class="auth hidden">
 <div class="tag">MEMBER ACCESS</div><h2 style="margin:12px 0">Welcome back.</h2>
-<p>Enter your email, we go send you login code.</p>
 <form id="loginForm">
 <input id="loginEmail" type="email" placeholder="Email address" required>
-<button class="btn">Send code ↗</button></form>
+<div class="passwrap"><input id="loginPassword" type="password" placeholder="Password" required><button type="button" class="eye" onclick="togglePass('loginPassword',this)">👁️</button></div>
+<button class="btn">Log in ↗</button></form>
 <p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
@@ -131,23 +137,24 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <input id="fullName" placeholder="Full name" required>
 <input id="regEmail" type="email" placeholder="Email address" required>
 <input id="phone" placeholder="Phone number" required>
+<div class="passwrap"><input id="regPassword" type="password" placeholder="Create password" minlength="6" required><button type="button" class="eye" onclick="togglePass('regPassword',this)">👁️</button></div>
 <input id="promo" placeholder="Promo code / referral code (if you have one)">
 <label style="font-size:13px;color:#bbb"><input type="checkbox" required style="width:auto"> I have read and agree to the platform rules.</label>
-<button class="btn">Send verification code ↗</button></form>
+<button class="btn">Request verification code ↗</button></form>
 <p class="small">Already registered? <a onclick="show('login')">Log in</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
 
 <div id="otp" class="auth hidden">
-<div class="tag">EMAIL CODE</div>
+<div class="tag">EMAIL VERIFICATION</div>
 <h2 style="margin:12px 0">Enter your code.</h2>
 <p id="otpText">We sent a 6-digit code to your email.</p>
 <form id="otpForm">
 <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
-<button class="btn">Verify &amp; Enter ↗</button>
+<button class="btn">Verify &amp; Create Account ↗</button>
 </form>
 <p class="small">No see code? Check Spam, or <a onclick="resendCode()">resend code</a></p>
-<p class="small"><a onclick="show('login')">← Use another email</a></p>
+<p class="small"><a onclick="show('register')">← Change email</a></p>
 </div>
 
 <div id="dashboard" class="hidden">
@@ -218,9 +225,17 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <button class="btn" onclick="logout()">Log out</button>
 </div>
 
-<footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span><a href="https://t.me/Globalnetwork01" target="_blank">✈️ @Globalnetwork01</a></span></footer>
+<footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span>A platform for genuine campaigns and transparent participation.</span></footer>
 
-<a class="telegram" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a>
+<div id="supportBox">
+<div class="tag">SUPPORT</div>
+<h3>How can we help?</h3>
+<p>Choose a support channel.</p>
+<button class="supportItem" onclick="notify('AI Support coming soon')">🤖 AI Support <span>›</span><small>Instant answers, admin review</small></button>
+<a class="supportItem" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram <span>›</span><small>@Globalnetwork01</small></a>
+<a class="supportItem" href="mailto:oladejihammed918@gmail.com">✉️ Email Support <span>›</span><small>Send us a message</small></a>
+</div>
+<button id="supportBtn" onclick="toggleSupport()" aria-label="Support">💬</button>
 <div id="toast"></div>
 
 <script>
@@ -231,8 +246,20 @@ const supabaseClient = supabase.createClient(
 );
 document.getElementById('year').textContent = new Date().getFullYear();
 const BANKS = ["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank","Kuda Bank","Moniepoint MFB","Opay","PalmPay","Parallex Bank","Polaris Bank","Premium Trust Bank","Providus Bank","Stanbic IBTC Bank","Standard Chartered Bank","Sterling Bank","SunTrust Bank","Titan Trust Bank","Union Bank of Nigeria","United Bank for Africa (UBA)","Unity Bank","VFD Microfinance Bank","Wema Bank","Zenith Bank"];
-let currentUser=null, balanceVisible=true, pendingEmail='', pendingData={};
+let currentUser=null, balanceVisible=true, pendingEmail='', pendingData={}, pendingPassword='';
 
+function toggleSupport(){
+  const box=document.getElementById('supportBox');
+  const open=box.style.display==='block';
+  box.style.display=open?'none':'block';
+  document.getElementById('supportBtn').textContent=open?'💬':'✕';
+}
+function togglePass(id,btn){
+  const input=document.getElementById(id);
+  const showPass=input.type==='password';
+  input.type=showPass?'text':'password';
+  btn.textContent=showPass?'🙈':'👁️';
+}
 function toggleBalance(){
   balanceVisible=!balanceVisible;
   document.querySelectorAll('.balance').forEach(el=>el.textContent=balanceVisible?el.dataset.value:'₦••••••');
@@ -251,6 +278,8 @@ function show(page){
   document.getElementById('topbar').classList.toggle('hidden',appPage);
   document.getElementById('mainnav').classList.toggle('hidden',appPage);
   document.getElementById('mainfooter').classList.toggle('hidden',appPage);
+  document.getElementById('supportBox').style.display='none';
+  document.getElementById('supportBtn').textContent='💬';
   window.scrollTo(0,0);
 }
 function esc(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -281,31 +310,32 @@ async function saveProfile(user){
 const refFromUrl=new URLSearchParams(location.search).get('ref');
 if(refFromUrl){document.getElementById('promo').value=refFromUrl;show('register');}
 
-async function sendCode(email,data={}){
-  pendingEmail=email.trim().toLowerCase();pendingData=data;
-  notify('Sending code to your email...');
+async function sendCode(){
+  notify('Sending verification code...');
   const {error}=await supabaseClient.auth.signInWithOtp({
-    email:pendingEmail,options:{shouldCreateUser:true,data}
+    email:pendingEmail,
+    options:{shouldCreateUser:true,data:pendingData}
   });
   if(error){notify(error.message);return;}
   document.getElementById('otpText').textContent='We sent a 6-digit code to '+pendingEmail;
   document.getElementById('otpCode').value='';
   show('otp');notify('Code sent. Check your email ✅');
 }
-async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData);}
+async function resendCode(){if(pendingEmail)sendCode();}
 
 document.getElementById('registerForm').addEventListener('submit',e=>{
   e.preventDefault();
-  sendCode(document.getElementById('regEmail').value,{
+  pendingEmail=document.getElementById('regEmail').value.trim().toLowerCase();
+  pendingPassword=document.getElementById('regPassword').value;
+  pendingData={
     full_name:document.getElementById('fullName').value.trim(),
     phone:document.getElementById('phone').value.trim(),
     promo_code:document.getElementById('promo').value.trim(),
     referred_by:document.getElementById('promo').value.trim()
-  });
+  };
+  sendCode();
 });
-document.getElementById('loginForm').addEventListener('submit',e=>{
-  e.preventDefault();sendCode(document.getElementById('loginEmail').value);
-});
+
 document.getElementById('otpForm').addEventListener('submit',async e=>{
   e.preventDefault();notify('Checking code...');
   const {data,error}=await supabaseClient.auth.verifyOtp({
@@ -314,8 +344,34 @@ document.getElementById('otpForm').addEventListener('submit',async e=>{
     type:'email'
   });
   if(error){notify(error.message);return;}
-  await saveProfile(data.user);openDashboard(data.user);notify('Welcome! ✅');
+  const {error:passError}=await supabaseClient.auth.updateUser({
+    password:pendingPassword,
+    data:pendingData
+  });
+  if(passError){notify(passError.message);return;}
+  pendingPassword='';
+  await saveProfile(data.user);
+  openDashboard(data.user);
+  notify('Account created. Welcome! ✅');
 });
+
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();notify('Signing you in...');
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+    email:document.getElementById('loginEmail').value.trim().toLowerCase(),
+    password:document.getElementById('loginPassword').value
+  });
+  if(error){
+    notify(error.message==='Invalid login credentials'
+      ? 'Wrong email/password. New user? Create account first.'
+      : error.message);
+    return;
+  }
+  await saveProfile(data.user);
+  openDashboard(data.user);
+  notify('Welcome back!');
+});
+
 document.getElementById('withdrawForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const bank=document.getElementById('selectedBank').value;
@@ -363,7 +419,7 @@ async function deleteMember(id){
 }
 async function logout(){
   await supabaseClient.auth.signOut();
-  currentUser=null;pendingEmail='';pendingData={};
+  currentUser=null;pendingEmail='';pendingData={};pendingPassword='';
   show('home');notify('Logged out.');
 }
 supabaseClient.auth.getSession().then(async({data})=>{
