@@ -657,3 +657,22 @@ window.continueToVendors=async function(){
   },2000);
 };
 </script>
+<script>
+// ===== SHOW REAL ACCOUNT CHECK ERROR + RETRY =====
+window.resolveAccountName=async function(){
+  const acct=$('accountNumber').value.trim(),bank=$('bankName').value,code=BANK_CODES[bank];
+  $('accountName').value='';
+  if(!bank||acct.length<10)return;
+  $('accountNameStatus').textContent='Checking account name... ⏳';
+  for(let i=0;i<2;i++){
+    const {data,error}=await supabaseClient.functions.invoke('resolve-account',
+      {body:{account_number:acct,bank_code:code}});
+    if(data?.status){
+      $('accountName').value=data.data.account_name;
+      $('accountNameStatus').textContent='✅ '+data.data.account_name;return;
+    }
+    if(i===0)await new Promise(r=>setTimeout(r,1500));
+    else $('accountNameStatus').textContent='❌ '+(data?.message||error?.message||'Check fail');
+  }
+};
+</script>
