@@ -573,3 +573,43 @@ $('accountNumber').addEventListener('input',e=>{e.target.value=e.target.value.re
 $('bankName').addEventListener('change',resolveAccountName);
 window.openSell=async function(){if(!requireActivation())return;$('processing').classList.remove('hidden');await loadBalance();selectedMethod='';selectedVendor=null;['NGN','PayPal','Bitcoin','USDT'].forEach(m=>$('method-'+m).classList.remove('selected'));$('payoutDetails').classList.add('hidden');$('vendorSection').classList.add('hidden');$('accountNumber').value='';$('accountName').value='';$('accountNameStatus').textContent='';setTimeout(()=>{$('processing').classList.add('hidden');show('sell');loadMySales()},2000)};
 </script>
+<script>
+// ===== SUBMIT BUTTON + 2 SECONDS LOADING + VENDOR GREEN LIGHT =====
+document.head.insertAdjacentHTML('beforeend',`<style>
+.activelight{display:inline-block;width:14px;height:14px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:8px;animation:blinklight 1s infinite alternate;vertical-align:middle}
+@keyframes blinklight{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+</style>`);
+
+const submitBtn=document.querySelector('button[onclick="continueToVendors()"]');
+if(submitBtn)submitBtn.textContent='Submit';
+
+window.loadVendors=async function(){
+  const r=await supabaseClient.from('profiles').select('*')
+    .eq('is_vendor',true).eq('vendor_activated',true)
+    .eq('vendor_online',true).gt('vendor_rate',0)
+    .order('vendor_rate',{ascending:false});
+  const list=(r.data||[]).filter(v=>v.id!==currentUser.id);
+  $('vendorList').innerHTML=list.map(v=>`
+    <div class="member vendor ${selectedVendor?.id===v.id?'selected':''}"
+      onclick='selectVendor(${JSON.stringify({id:v.id,email:v.email,full_name:v.full_name,vendor_rate:v.vendor_rate})})'>
+      <b><span class="activelight"></span>${esc(v.full_name||v.email)} ✅</b>
+      <p style="color:#22c55e;font-weight:900">🟢 Active now, dey buy dollar</p>
+      <p class="rate">${selectedMethod==='NGN'?'Buys $1 = '+ngn(v.vendor_rate):'Pays via '+esc(selectedMethod)}</p>
+      <p>${selectedVendor?.id===v.id?'✓ Selected':'Tap to select vendor'}</p>
+    </div>`).join('')||'<p>No active vendor online now. Check back later.</p>';
+  updateSellCalc();
+};
+
+window.continueToVendors=async function(){
+  if(!getPayout())return;
+  $('processing').classList.remove('hidden');
+  setTimeout(async()=>{
+    $('processing').classList.add('hidden');
+    $('vendorSection').classList.remove('hidden');
+    $('selectedMethodText').textContent=
+      'Payment method: '+selectedMethod+' • Minimum $'+minForMethod()+'. Select active vendor:';
+    await loadVendors();
+    $('vendorSection').scrollIntoView({behavior:'smooth'});
+  },2000);
+};
+</script>
