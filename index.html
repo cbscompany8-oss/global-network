@@ -1134,14 +1134,14 @@
   $('registerForm').addEventListener('submit', e => {
     e.preventDefault(); const p = $('regPassword').value;
     if (p !== $('regPassword2').value) { notify('Password no match'); return; }
-    pendingPassword = p;
+    pendingPassword = p; sessionStorage.setItem('pendingPass', p);
     sendCode($('regEmail').value, { full_name: $('fullName').value.trim(), phone: $('phone').value.trim(), referred_by: $('promo').value.trim().toUpperCase() });
   });
   $('otpForm').addEventListener('submit', async e => {
     e.preventDefault(); isVerifying = true; notify('Checking code...');
     const r = await supabaseClient.auth.verifyOtp({ email: pendingEmail, token: $('otpCode').value.trim(), type: 'email' });
     if (r.error) { isVerifying = false; notify(r.error.message); return; }
-    if (pendingPassword) { await supabaseClient.auth.updateUser({ password: pendingPassword }); pendingPassword = ''; }
+    const savedPass = pendingPassword || sessionStorage.getItem('pendingPass'); if (savedPass) { await supabaseClient.auth.updateUser({ password: savedPass }); pendingPassword = ''; sessionStorage.removeItem('pendingPass'); }
     await saveProfile(r.data.user); isVerifying = false; openDashboard(r.data.user); notify('Registration complete ✅');
   });
   $('loginForm').addEventListener('submit', async e => {
