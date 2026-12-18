@@ -560,6 +560,57 @@ async function logout(){await supabaseClient.auth.signOut();currentUser=null;cur
 supabaseClient.auth.onAuthStateChange(async(e,session)=>{if(session?.user&&!refFromUrl&&!currentUser&&!isVerifying){await saveProfile(session.user);openDashboard(session.user)}});
 supabaseClient.auth.getSession().then(async r=>{if(r.data.session&&!refFromUrl){await saveProfile(r.data.session.user);openDashboard(r.data.session.user)}});
 setInterval(()=>{if(!$('tasks').classList.contains('hidden'))loadTasks();if(!$('dashboard').classList.contains('hidden'))loadBalance()},60000);
+</script><script>
+// LIVE SUPPORT CHAT
+let supportTimer=null;
+document.body.insertAdjacentHTML('beforeend',`
+<button id="supportBtn" onclick="openSupport()" style="position:fixed;left:18px;bottom:92px;z-index:70;background:#;color:#000;border:0;border-radius:30px;padding:13px 18px;font-weight:900;box-shadow:0 8px 24px #0009;cursor:pointer">💬 Live Support</button>
+<div id="supportBox" class="hidden" style="position:fixed;inset:0;z-index:300;background:#;display:flex;align-items:flex-end;justify-content:center">
+<div style="background:#111;border:1px solid #;border-radius:24px 24px 0 0;width:min(520px,100%);height:82vh;display:flex;flex-direction:column;padding:18px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div><b>💬 Live Support</b><p style="font-size:12px">🟢 Admin go reply you here</p></div><button class="back" onclick="closeSupport()">✕</button></div>
+<div id="supportMsgs" style="flex:1;overflow:auto;margin:16px 0;display:flex;flex-direction:column;gap:10px"></div>
+<div style="display:flex;gap:8px"><input id="supportInput" placeholder="Type your message..." style="margin:0" onkeydown="if(event.key==='Enter')sendSupport()"><button class="btn" onclick="sendSupport()">Send</button></div>
+</div></div>`);
+setInterval(()=>{const d=document.getElementById('dashboard');document.getElementById('supportBtn').style.display=(currentUser&&d&&!d.classList.contains('hidden'))?'block':'none';},800);
+async function openSupport(){if(!currentUser){notify('Login first');return;}document.getElementById('supportBox').classList.remove('hidden');await loadSupport();clearInterval(supportTimer);supportTimer=setInterval(loadSupport,4000);}
+function closeSupport(){document.getElementById('supportBox').classList.add('hidden');clearInterval(supportTimer);}
+async function loadSupport(){
+const {data,error}=await supabaseClient.from('support_messages').select('_').eq('user_id',currentUser.id).order('created_at',{ascending:true});
+const box=document.getElementById('supportMsgs');if(!box)return;
+if(error){box.innerHTML='<p>'+esc(error.message)+'</p>';return;}
+box.innerHTML=(data||[]).map(m=>`<div style="max-width:82%;padding:12px 14px;border-radius:18px;${m.sender==='admin'?'background:#222;align-self:flex-start':'background:#;color:#000;align-self:flex-end'}"><small><b>${m.sender==='admin'?'🟢 Support':'You'}</b></small><br>${esc(m.message)}<br><small>${new Date(m.created_at).toLocaleTimeString()}</small></div>`).join('')||'<p>👋 Hello! How we fit help you?</p>';
+box.scrollTop=box.scrollHeight;
+}
+async function sendSupport(){
+const inp=document.getElementById('supportInput');const msg=inp.value.trim();if(!msg)return;inp.value='';
+const {error}=await supabaseClient.from('support_messages').insert({user_id:currentUser.id,email:currentUser.email,message:msg,sender:'user'});
+if(error){notify(error.message);return;}loadSupport();
+}
+setInterval(()=>{
+const tabs=document.querySelector('#admin.tabs');
+if(tabs&&!document.getElementById('tab-support')){
+tabs.style.gridTemplateColumns='repeat(3,1fr)';
+tabs.insertAdjacentHTML('beforeend','<button id="tab-support" onclick="loadSupportAdmin()">💬 Support</button>');
+}},1000);
+async function loadSupportAdmin(){
+document.querySelectorAll('#admin.tabs button').forEach(b=>b.classList.remove('active'));
+document.getElementById('tab-support')?.classList.add('active');
+document.getElementById('adminStats').textContent='Loading support chats...';
+const {data,error}=await supabaseClient.from('support_messages').select('_').order('created_at',{ascending:true});
+if(error){document.getElementById('adminStats').textContent=error.message;return;}
+const groups={};(data||[]).forEach(m=>{(groups[m.user_id]=groups[m.user_id]||{email:m.email,msgs:[]}).msgs.push(m);});
+document.getElementById('adminStats').textContent='Support chats: '+Object.keys(groups).length;
+document.getElementById('adminContent').innerHTML=Object.entries(groups).reverse().map(([uid,g])=>`
+<div class="member"><b>💬 ${esc(g.email)}</b>
+${g.msgs.map(m=>`<p style="margin-top:8px"><b style="color:#">${m.sender==='admin'?'You (Admin)':'User'}:</b> ${esc(m.message)} <small>${new Date(m.created_at).toLocaleString()}</small></p>`).join('')}
+<input id="reply-${uid}" placeholder="Reply to this user...">
+<button class="gold" onclick="replySupport('${uid}','${esc(g.email)}')">Send reply</button></div>`).join('')||'<p>No support message yet.</p>';
+}
+async function replySupport(uid,email){
+const inp=document.getElementById('reply-'+uid);const msg=inp.value.trim();if(!msg){notify('Type reply first');return;}
+const {error}=await supabaseClient.from('support_messages').insert({user_id:uid,email:email,message:msg,sender:'admin'});
+if(error){notify(error.message);return;}notify('Reply sent ✅');loadSupportAdmin();
+}
 </script></body></html>
 <script>
 const BANK_CODES={"Access Bank":"044","Citibank Nigeria":"023","Ecobank Nigeria":"050","Fidelity Bank":"070","First Bank of Nigeria":"011","First City Monument Bank (FCMB)":"214","Globus Bank":"00103","Guaranty Trust Bank (GTBank)":"058","Heritage Bank":"030","Jaiz Bank":"301","Keystone Bank":"082","Kuda Bank":"50211","Lotus Bank":"303","Moniepoint MFB":"50515","Opay":"999992","PalmPay":"999991","Parallex Bank":"104","Polaris Bank":"076","Premium Trust Bank":"105","Providus Bank":"101","Stanbic IBTC Bank":"221","Standard Chartered Bank":"068","Sterling Bank":"232","SunTrust Bank":"100","Titan Trust Bank":"102","Union Bank of Nigeria":"032","United Bank for Africa (UBA)":"033","Unity Bank":"215","VFD Microfinance Bank":"566","Wema Bank":"035","Zenith Bank":"057"};
