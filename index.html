@@ -68,7 +68,9 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .bank{width:100%;text-align:left;background:#121212;border:1px solid #2b2b2b;color:#fff;border-radius:16px;padding:16px;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .bank.selected{border-color:#d4a017;background:#241b00}.bank small{color:#d4a017}
 #withdraw .btn,#tasks .btn{width:100%;margin-top:16px}
-.telegram{position:fixed;right:16px;bottom:96px;z-index:60;background:#229ED9;color:#fff;padding:14px 18px;border-radius:30px;font-weight:900;box-shadow:0 10px 25px #0008}
+.telegram{position:fixed;right:18px;bottom:92px;z-index:60;width:48px;height:48px;border-radius:50%;background:#1b1b1b;border:1px solid #d4a01766;color:#d4a017;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px #0009;transition:.2s}
+.telegram:hover{background:#d4a017;color:#000;transform:translateY(-2px)}
+.telegram svg{width:21px;height:21px;fill:currentColor;margin-left:-2px}
 .modal{position:fixed;inset:0;background:#000c;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 .modalbox{background:#141414;border:1px solid #d4a017;border-radius:26px;padding:30px;max-width:420px;width:100%;text-align:center}
 .modalbox h2{margin:12px 0}.modalbox .fee{font-size:44px;font-weight:900;color:#d4a017;margin:16px 0}
@@ -101,40 +103,47 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 </div></section>
 <section id="how"><div class="tag">HOW IT WORKS</div><h2 class="title">A simple process.<br>Clear at every step.</h2>
 <div class="grid">
-<div class="box"><b>01</b><h3>Create an account</h3><p>Read the platform rules and complete registration.</p></div>
-<div class="box"><b>02</b><h3>Activate your account</h3><p>Pay the one-time activation fee of ₦15,000.</p></div>
-<div class="box"><b>03</b><h3>Explore campaigns</h3><p>Review assignments and submit proof for checking.</p></div>
-<div class="box"><b>04</b><h3>Track your records</h3><p>See approved rewards and eligible withdrawal requests.</p></div>
+<div class="box"><b>01</b><h3>Create an account</h3><p>Fill your information and create your password.</p></div>
+<div class="box"><b>02</b><h3>Verify your email</h3><p>Enter the code we send to your email.</p></div>
+<div class="box"><b>03</b><h3>Activate your account</h3><p>Pay the one-time activation fee of ₦15,000 through Paystack.</p></div>
+<div class="box"><b>04</b><h3>Explore campaigns</h3><p>Review assignments and submit proof for checking.</p></div>
 </div></section>
 <section id="opp"><div class="tag">MEMBER EXPERIENCE</div><h2 class="title">Your activity, organised in one place.</h2>
 <div class="grid">
 <div class="box"><h3>DAILY TASK EARNINGS</h3><b>₦—</b><p>Approved tasks only</p></div>
-<div class="box"><h3>REFERRAL EARNINGS</h3><b>₦5,000</b><p>Per activated referral, after admin confirmation</p></div>
+<div class="box"><h3>REFERRAL EARNINGS</h3><b>₦5,000</b><p>Per activated referral</p></div>
 <div class="box"><h3>ACTIVE ASSIGNMENTS</h3><b>—</b><p>When campaigns are available</p></div>
 </div></section>
 <section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries.</p>
-<div class="actions"><a class="btn" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a></div>
+<div class="actions"><a class="btn" href="https://t.me/Globalnetwork01" target="_blank">Telegram Support</a></div>
 </section>
 </main>
 
 <div id="login" class="auth hidden">
 <div class="tag">MEMBER ACCESS</div><h2 style="margin:12px 0">Welcome back.</h2>
-<p>Enter your email, we go send you login code.</p>
-<form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><button class="btn">Send code ↗</button></form>
+<p>Login with your email and password.</p>
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email address" required>
+<input id="loginPassword" type="password" placeholder="Password" required>
+<button class="btn">Log in ↗</button>
+</form>
+<p class="small"><a onclick="forgotPassword()">Forgot password?</a></p>
 <p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
 
 <div id="register" class="auth hidden">
 <div class="tag">JOIN THE NETWORK</div><h2 style="margin:12px 0">Create your account.</h2>
-<p>Activation fee na ₦15,000. No daily income or investment return is guaranteed. Participation is subject to published platform rules.</p>
+<p>Fill your information, create password, then we go send verification code to your email. Activation fee na ₦15,000.</p>
 <form id="registerForm">
 <input id="fullName" placeholder="Full name" required>
 <input id="regEmail" type="email" placeholder="Email address" required>
 <input id="phone" placeholder="Phone number" required>
+<input id="regPassword" type="password" placeholder="Create password (at least 6 characters)" minlength="6" required>
+<input id="regPassword2" type="password" placeholder="Confirm password" minlength="6" required>
 <input id="promo" placeholder="Promo code / referral code (if you have one)">
 <label style="font-size:13px;color:#bbb"><input type="checkbox" required style="width:auto"> I have read and agree to the platform rules.</label>
-<button class="btn">Send verification code ↗</button></form>
+<button class="btn">Create account &amp; send code ↗</button></form>
 <p class="small">Already registered? <a onclick="show('login')">Log in</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
@@ -146,7 +155,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
 <button class="btn">Verify &amp; Enter ↗</button></form>
 <p class="small">No see code? Check Spam, or <a onclick="resendCode()">resend code</a></p>
-<p class="small"><a onclick="show('login')">← Use another email</a></p>
+<p class="small"><a onclick="show('register')">← Go back</a></p>
 </div>
 
 <div id="dashboard" class="hidden">
@@ -179,7 +188,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div class="stat widecard"><p>ACTIVE ASSIGNMENTS</p><b id="activeCount">0</b></div>
 </div>
 <div class="referral" id="referralCard">
-<h3>👥 Invite &amp; Earn ₦5,000</h3><p>When person wey you refer pay activation and admin confirm am, ₦5,000 go enter your balance.</p>
+<h3>👥 Invite &amp; Earn ₦5,000</h3><p>When person wey you refer pay activation, ₦5,000 go enter your balance.</p>
 <div class="reflink"><input id="refLink" readonly value="Loading..."><button onclick="copyRef()">Copy</button></div>
 </div>
 <button id="adminBtn" class="btn hidden" style="width:100%;margin-top:20px" onclick="openAdmin()">Open Admin Panel <span id="adminBadge"></span></button>
@@ -241,14 +250,16 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <h2>One step remain 🔓</h2>
 <p>Pay activation fee to open tasks, referrals and withdrawals.</p>
 <div class="fee">₦15,000</div>
-<p style="font-size:13px">Payment na through Paystack. After you pay, admin go confirm am, then your account go activate.</p>
+<p style="font-size:13px">Payment na through Paystack. Once Paystack confirm am, your account go activate automatically.</p>
 <button class="btn" onclick="payActivation()">Activate now ↗</button>
 <button class="btn2" onclick="closeActivate()">Later</button>
 </div>
 </div>
 
-<footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span><a href="https://t.me/Globalnetwork01" target="_blank">✈️ @Globalnetwork01</a></span></footer>
-<a class="telegram" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a>
+<footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span><a href="https://t.me/Globalnetwork01" target="_blank">Telegram: @Globalnetwork01</a></span></footer>
+<a class="telegram" href="https://t.me/Globalnetwork01" target="_blank" aria-label="Telegram Support" title="Telegram Support">
+<svg viewBox="0 0 24 24"><path d="M21.9 4.6 19 19.3c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.2 3.2 11.8c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.9z"/></svg>
+</a>
 <div id="toast"></div>
 
 <script>
@@ -261,7 +272,7 @@ const supabaseClient=supabase.createClient(
 );
 document.getElementById('year').textContent=new Date().getFullYear();
 const BANKS=["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank","Kuda Bank","Moniepoint MFB","Opay","PalmPay","Parallex Bank","Polaris Bank","Premium Trust Bank","Providus Bank","Stanbic IBTC Bank","Standard Chartered Bank","Sterling Bank","SunTrust Bank","Titan Trust Bank","Union Bank of Nigeria","United Bank for Africa (UBA)","Unity Bank","VFD Microfinance Bank","Wema Bank","Zenith Bank"];
-let currentUser=null,currentProfile=null,balanceVisible=true,pendingEmail='',pendingData={};
+let currentUser=null,currentProfile=null,balanceVisible=true,pendingEmail='',pendingData={},pendingPassword='',isVerifying=false;
 
 function money(v){return '₦'+Number(v||0).toLocaleString('en-NG',{minimumFractionDigits:2});}
 function myCode(user){return user.id.replace(/-/g,'').slice(0,8).toUpperCase();}
@@ -301,6 +312,7 @@ return false;
 }
 function payActivation(){
 if(!currentUser){notify('Login first');return;}
+if(isActivated()){closeActivate();notify('Account don already activate ✅');return;}
 closeActivate();
 const reference='GN-'+Date.now()+'-'+Math.floor(Math.random()*100000);
 const popup=new PaystackPop();
@@ -311,15 +323,37 @@ amount:ACTIVATION_FEE*100,
 currency:'NGN',
 reference:reference,
 onSuccess:async function(transaction){
+notify('Payment successful, activating...');
+const ref=transaction.reference||reference;
+const {data:oldPay}=await supabaseClient.from('activation_payments')
+.select('id').eq('reference',ref).maybeSingle();
+if(!oldPay){
 const {error}=await supabaseClient.from('activation_payments').insert({
 user_id:currentUser.id,email:currentUser.email,amount:ACTIVATION_FEE,
-reference:transaction.reference||reference,status:'pending',
+reference:ref,status:'confirmed',
 referred_by:currentProfile?.referred_by||null
 });
 if(error){notify(error.message);return;}
-notify('Payment received ✅ Admin go confirm am, your account go activate.');
+if(currentProfile?.referred_by){
+const {data:referrer}=await supabaseClient.from('profiles')
+.select('*').eq('referral_code',currentProfile.referred_by).maybeSingle();
+if(referrer&&referrer.id!==currentUser.id){
+await supabaseClient.from('profiles').update({
+balance:Number(referrer.balance||0)+REFERRAL_REWARD,
+referral_earnings:Number(referrer.referral_earnings||0)+REFERRAL_REWARD
+}).eq('id',referrer.id);
+}
+}
+}
+const {data,error:actError}=await supabaseClient.from('profiles')
+.update({activated:true}).eq('id',currentUser.id).select().single();
+if(actError){notify(actError.message);return;}
+currentProfile=data;
+show('dashboard');
+await loadBalance();
+notify('Account activated ✅ Welcome!');
 },
-onCancel:function(){notify('Payment cancelled');}
+onCancel:function(){notify('Payment cancelled');openActivate();}
 });
 }
 function openWithdraw(){if(!requireActivation())return;renderBanks();show('withdraw');}
@@ -363,7 +397,10 @@ if(refFromUrl){document.getElementById('promo').value=refFromUrl;show('register'
 async function sendCode(email,data={}){
 pendingEmail=email.trim().toLowerCase();pendingData=data;
 notify('Sending code to your email...');
-const {error}=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true,data}});
+const {error}=await supabaseClient.auth.signInWithOtp({
+email:pendingEmail,
+options:{shouldCreateUser:true,data,emailRedirectTo:location.origin+location.pathname}
+});
 if(error){notify(error.message);return;}
 document.getElementById('otpText').textContent='We sent a 6-digit code to '+pendingEmail;
 document.getElementById('otpCode').value='';
@@ -372,6 +409,10 @@ show('otp');notify('Code sent. Check your email ✅');
 async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData);}
 document.getElementById('registerForm').addEventListener('submit',e=>{
 e.preventDefault();
+const pass=document.getElementById('regPassword').value;
+const pass2=document.getElementById('regPassword2').value;
+if(pass!==pass2){notify('Password no match. Check am again');return;}
+pendingPassword=pass;
 const code=document.getElementById('promo').value.trim().toUpperCase();
 sendCode(document.getElementById('regEmail').value,{
 full_name:document.getElementById('fullName').value.trim(),
@@ -379,17 +420,43 @@ phone:document.getElementById('phone').value.trim(),
 promo_code:code,referred_by:code
 });
 });
-document.getElementById('loginForm').addEventListener('submit',e=>{
-e.preventDefault();sendCode(document.getElementById('loginEmail').value);
-});
 document.getElementById('otpForm').addEventListener('submit',async e=>{
 e.preventDefault();notify('Checking code...');
+isVerifying=true;
 const {data,error}=await supabaseClient.auth.verifyOtp({
 email:pendingEmail,token:document.getElementById('otpCode').value.trim(),type:'email'
 });
-if(error){notify(error.message);return;}
-await saveProfile(data.user);openDashboard(data.user);notify('Welcome! ✅');
+if(error){isVerifying=false;notify(error.message);return;}
+if(pendingPassword){
+const {error:passError}=await supabaseClient.auth.updateUser({password:pendingPassword});
+if(passError){isVerifying=false;notify(passError.message);return;}
+pendingPassword='';
+}
+await saveProfile(data.user);
+isVerifying=false;
+openDashboard(data.user);
+notify('Registration complete ✅');
 });
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+e.preventDefault();notify('Logging in...');
+const {data,error}=await supabaseClient.auth.signInWithPassword({
+email:document.getElementById('loginEmail').value.trim().toLowerCase(),
+password:document.getElementById('loginPassword').value
+});
+if(error){notify(error.message);return;}
+await saveProfile(data.user);
+openDashboard(data.user);
+notify('Welcome back ✅');
+});
+async function forgotPassword(){
+const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+if(!email){notify('Enter your email first');return;}
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+redirectTo:location.origin+location.pathname
+});
+if(error){notify(error.message);return;}
+notify('Password reset link sent to your email ✅');
+}
 document.getElementById('withdrawForm').addEventListener('submit',async e=>{
 e.preventDefault();
 if(!requireActivation())return;
@@ -669,9 +736,14 @@ notify('Withdrawal '+status);loadWithdrawals();loadBalance();
 }
 async function logout(){
 await supabaseClient.auth.signOut();
-currentUser=null;currentProfile=null;pendingEmail='';pendingData={};
-closeActivate();show('home');notify('Logged out.');
+currentUser=null;currentProfile=null;pendingEmail='';pendingData={};pendingPassword='';
+closeActivate();show('login');notify('Logged out. Login with your email and password.');
 }
+supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+if(session?.user&&!refFromUrl&&!currentUser&&!isVerifying){
+await saveProfile(session.user);openDashboard(session.user);
+}
+});
 supabaseClient.auth.getSession().then(async({data})=>{
 if(data.session&&!refFromUrl){await saveProfile(data.session.user);openDashboard(data.session.user);}
 });
