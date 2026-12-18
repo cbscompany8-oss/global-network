@@ -676,3 +676,26 @@ window.resolveAccountName=async function(){
   }
 };
 </script>
+<script>
+// ===== ACCOUNT CHECK: CALL ONLY ONCE, NO RETRY =====
+let lastResolveKey='',resolving=false;
+window.resolveAccountName=async function(){
+  const acct=$('accountNumber').value.trim(),bank=$('bankName').value,code=BANK_CODES[bank];
+  if(!bank||acct.length<10||resolving)return;
+  const key=bank+'-'+acct;
+  if(key===lastResolveKey&&$('accountName').value)return;
+  lastResolveKey=key;resolving=true;
+  $('accountName').value='';
+  $('accountNameStatus').textContent='Checking account name... ⏳';
+  const {data,error}=await supabaseClient.functions.invoke('resolve-account',
+    {body:{account_number:acct,bank_code:code}});
+  resolving=false;
+  if(data?.status){
+    $('accountName').value=data.data.account_name;
+    $('accountNameStatus').textContent='✅ '+data.data.account_name;
+  }else{
+    lastResolveKey='';
+    $('accountNameStatus').textContent='❌ Wait 1 minute, then try again';
+  }
+};
+</script>
