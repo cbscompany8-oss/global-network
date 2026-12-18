@@ -613,3 +613,47 @@ window.continueToVendors=async function(){
   },2000);
 };
 </script>
+<script>
+// ===== ACTIVE VENDORS FOR SEPARATE PAGE =====
+const sellPageParts=[
+  document.querySelector('#sell .tag'),
+  document.querySelector('#sell h2'),
+  document.querySelector('#sell .methods'),
+  $('payoutDetails')
+];
+const sellIntro=document.querySelector('#sell .methods')?.previousElementSibling;
+if(sellIntro)sellIntro.id='sellIntro';
+sellPageParts.push($('sellIntro'));
+
+if(!$('vendorBackBtn')){
+  $('vendorSection').insertAdjacentHTML('afterbegin',
+  `<button type="button" id="vendorBackBtn" class="back" style="margin-bottom:16px">←</button>
+   <div class="tag">ACTIVE VENDORS</div>
+   <h2 style="margin:10px 0">Select vendor 🟢</h2>`);
+  $('vendorBackBtn').onclick=()=>{
+    $('vendorSection').classList.add('hidden');
+    sellPageParts.forEach(el=>el&&el.classList.remove('hidden'));
+    window.scrollTo(0,0);
+  };
+}
+
+const oldOpenSell=window.openSell;
+window.openSell=async function(){
+  sellPageParts.forEach(el=>el&&el.classList.remove('hidden'));
+  await oldOpenSell();
+};
+
+window.continueToVendors=async function(){
+  if(!getPayout())return;
+  $('processing').classList.remove('hidden');
+  setTimeout(async()=>{
+    $('processing').classList.add('hidden');
+    sellPageParts.forEach(el=>el&&el.classList.add('hidden'));
+    $('vendorSection').classList.remove('hidden');
+    $('selectedMethodText').textContent=
+      'Payment method: '+selectedMethod+' • Minimum $'+minForMethod();
+    await loadVendors();
+    window.scrollTo(0,0);
+  },2000);
+};
+</script>
