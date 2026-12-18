@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GLOBAL NETWORK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.paystack.co/v2/inline.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#070707;color:#fff}a{color:inherit;text-decoration:none}.hidden{display:none!important}
@@ -21,8 +22,7 @@ h1{font-size:64px;line-height:.95;margin:18px 0}h1 span{color:#d4a017}p{color:#b
 section{padding:70px 6%}h2.title{font-size:42px;margin:14px 0 30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .box{background:#111;border:1px solid #2b2b2b;border-radius:20px;padding:26px}.box b{color:#d4a017;font-size:28px}
-.auth{max-width:480px;margin:50px auto;background:#111;border:1px solid #333;border-radius:24px;padding:32px}
-.wide{max-width:900px}
+.auth{max-width:480px;margin:50px auto;background:#111;border:1px solid #333;border-radius:24px;padding:32px}.wide{max-width:900px}
 input,select,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
 #otpCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
 .auth .btn{width:100%;margin-top:14px}.small{font-size:13px;text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer}
@@ -30,11 +30,11 @@ input,select,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;b
 .member img{width:100%;max-height:420px;object-fit:contain;border-radius:14px;margin:12px 0;background:#000}
 .member button{background:#7f1d1d;color:#fff;border:0;padding:9px 14px;border-radius:20px;margin:10px 8px 0 0;cursor:pointer;font-weight:800}
 .member button.ok{background:#15803d}.member button.gold{background:#d4a017;color:#000}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
-.tabs button{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:16px;padding:13px 4px;font-weight:800;cursor:pointer;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0}
+.tabs button{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:16px;padding:13px 4px;font-weight:800;cursor:pointer;font-size:12px}
 .tabs button.active{background:#d4a017;color:#000}
 .badge{background:#dc2626;color:#fff;border-radius:20px;padding:2px 8px;font-size:12px}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:99;text-align:center;max-width:90%}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:999;text-align:center;max-width:90%}
 footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;justify-content:space-between;flex-wrap:wrap;gap:15px}
 #dashboard,#withdraw,#tasks{max-width:520px;margin:0 auto;padding:22px 18px 110px;background:radial-gradient(circle at 90% 0%,#3a2b00,#070707 45%);min-height:100vh}
 .dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
@@ -45,8 +45,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .pool{background:linear-gradient(135deg,#f5c542,#b8860b 55%,#6b4e00);color:#000;border-radius:26px;padding:24px;box-shadow:0 18px 40px #d4a01733}
 .poolhead{display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .pool .eye{background:none;border:0;font-size:22px;cursor:pointer}
-.poolamount{font-size:42px;font-weight:900;margin:12px 0 4px}
-.pool p{color:#332600;font-size:13px}
+.poolamount{font-size:42px;font-weight:900;margin:12px 0 4px}.pool p{color:#332600;font-size:13px}
 .poolbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
 .poolbtns button{border:0;border-radius:16px;padding:14px;font-weight:900;cursor:pointer}
 .poolbtns .dark{background:#000;color:#fff}.poolbtns .light{background:#ffffffcc;color:#000}
@@ -59,8 +58,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .widecard{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.widecard b{margin:0}
 .referral{margin-top:14px;background:#121212;border:1px solid #d4a01788;border-radius:22px;padding:20px}
 .referral h3{margin-bottom:6px}.referral p{font-size:13px}
-.reflink{display:flex;gap:10px;margin-top:14px}
-.reflink input{margin:0;font-size:13px}
+.reflink{display:flex;gap:10px;margin-top:14px}.reflink input{margin:0;font-size:13px}
 .reflink button{background:#d4a017;color:#000;border:0;border-radius:12px;padding:0 20px;font-weight:900;cursor:pointer}
 .bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(500px,calc(100% - 24px));background:#151515ee;border:1px solid #333;border-radius:26px;display:grid;grid-template-columns:repeat(4,1fr);padding:10px;z-index:50}
 .bottomnav button{background:none;border:0;color:#aaa;font-size:11px;font-weight:800;cursor:pointer;padding:6px}
@@ -68,10 +66,13 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 .back{background:#141414;border:1px solid #333;color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer}
 .banklist{margin-top:14px;display:grid;gap:10px;max-height:46vh;overflow:auto;padding-right:2px}
 .bank{width:100%;text-align:left;background:#121212;border:1px solid #2b2b2b;color:#fff;border-radius:16px;padding:16px;font-weight:800;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.bank.selected{border-color:#d4a017;background:#241b00}
-.bank small{color:#d4a017}
+.bank.selected{border-color:#d4a017;background:#241b00}.bank small{color:#d4a017}
 #withdraw .btn,#tasks .btn{width:100%;margin-top:16px}
 .telegram{position:fixed;right:16px;bottom:96px;z-index:60;background:#229ED9;color:#fff;padding:14px 18px;border-radius:30px;font-weight:900;box-shadow:0 10px 25px #0008}
+.modal{position:fixed;inset:0;background:#000c;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modalbox{background:#141414;border:1px solid #d4a017;border-radius:26px;padding:30px;max-width:420px;width:100%;text-align:center}
+.modalbox h2{margin:12px 0}.modalbox .fee{font-size:44px;font-weight:900;color:#d4a017;margin:16px 0}
+.modalbox .btn{width:100%;margin-top:16px}.modalbox .btn2{width:100%;margin-top:10px}
 @media(max-width:800px){.links{display:none}h1{font-size:44px}.hero{grid-template-columns:1fr}}
 </style>
 </head>
@@ -101,14 +102,14 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <section id="how"><div class="tag">HOW IT WORKS</div><h2 class="title">A simple process.<br>Clear at every step.</h2>
 <div class="grid">
 <div class="box"><b>01</b><h3>Create an account</h3><p>Read the platform rules and complete registration.</p></div>
-<div class="box"><b>02</b><h3>Explore campaigns</h3><p>Review assignments and requirements before participating.</p></div>
-<div class="box"><b>03</b><h3>Submit for review</h3><p>Send the requested answer or evidence for checking.</p></div>
+<div class="box"><b>02</b><h3>Activate your account</h3><p>Pay the one-time activation fee of ₦15,000.</p></div>
+<div class="box"><b>03</b><h3>Explore campaigns</h3><p>Review assignments and submit proof for checking.</p></div>
 <div class="box"><b>04</b><h3>Track your records</h3><p>See approved rewards and eligible withdrawal requests.</p></div>
 </div></section>
 <section id="opp"><div class="tag">MEMBER EXPERIENCE</div><h2 class="title">Your activity, organised in one place.</h2>
 <div class="grid">
 <div class="box"><h3>DAILY TASK EARNINGS</h3><b>₦—</b><p>Approved tasks only</p></div>
-<div class="box"><h3>REFERRAL EARNINGS</h3><b>₦—</b><p>Eligible referrals only</p></div>
+<div class="box"><h3>REFERRAL EARNINGS</h3><b>₦5,000</b><p>Per activated referral, after admin confirmation</p></div>
 <div class="box"><h3>ACTIVE ASSIGNMENTS</h3><b>—</b><p>When campaigns are available</p></div>
 </div></section>
 <section id="contact"><div class="tag">STAY CONNECTED</div><h2 class="title">Build something meaningful with GLOBAL NETWORK.</h2><p>Contact our team for platform information and business campaign enquiries.</p>
@@ -126,7 +127,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 
 <div id="register" class="auth hidden">
 <div class="tag">JOIN THE NETWORK</div><h2 style="margin:12px 0">Create your account.</h2>
-<p>No daily income or investment return is guaranteed. Participation is subject to published platform rules.</p>
+<p>Activation fee na ₦15,000. No daily income or investment return is guaranteed. Participation is subject to published platform rules.</p>
 <form id="registerForm">
 <input id="fullName" placeholder="Full name" required>
 <input id="regEmail" type="email" placeholder="Email address" required>
@@ -154,6 +155,10 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div><small>Welcome back 👋</small><h3 id="dashName">Member</h3></div></div>
 <button class="bell" onclick="notify('No new notifications')">🔔</button>
 </div>
+<div id="activateBanner" class="referral hidden" style="margin:0 0 16px">
+<h3>⚠️ Account never activate</h3><p>Activate to open tasks and withdrawals.</p>
+<button class="btn" style="width:100%;margin-top:12px" onclick="openActivate()">Activate now, ₦15,000</button>
+</div>
 <div class="pool">
 <div class="poolhead"><span>💰 TOTAL POOL BALANCE</span><button type="button" class="eye" id="balanceEye" onclick="toggleBalance()">👁️</button></div>
 <div class="poolamount balance" data-value="₦0.00">₦0.00</div>
@@ -170,11 +175,11 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 </div>
 <div class="stats">
 <div class="stat"><p>DAILY TASKS</p><b class="balance" data-value="₦0.00">₦0.00</b></div>
-<div class="stat"><p>REFERRALS</p><b>₦0.00</b></div>
+<div class="stat"><p>REFERRALS</p><b id="refEarnings">₦0.00</b></div>
 <div class="stat widecard"><p>ACTIVE ASSIGNMENTS</p><b id="activeCount">0</b></div>
 </div>
 <div class="referral" id="referralCard">
-<h3>👥 Invite &amp; Earn</h3><p>Share your referral link with friends.</p>
+<h3>👥 Invite &amp; Earn ₦5,000</h3><p>When person wey you refer pay activation and admin confirm am, ₦5,000 go enter your balance.</p>
 <div class="reflink"><input id="refLink" readonly value="Loading..."><button onclick="copyRef()">Copy</button></div>
 </div>
 <button id="adminBtn" class="btn hidden" style="width:100%;margin-top:20px" onclick="openAdmin()">Open Admin Panel <span id="adminBadge"></span></button>
@@ -219,7 +224,8 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div class="tag">ADMIN PANEL</div><h2 style="margin:12px 0">Control room</h2>
 <p id="adminStats">Loading...</p>
 <div class="tabs">
-<button id="tab-members" class="active" onclick="adminTab('members')">Members</button>
+<button id="tab-payments" class="active" onclick="adminTab('payments')">Payments <span id="payBadge"></span></button>
+<button id="tab-members" onclick="adminTab('members')">Members</button>
 <button id="tab-create" onclick="adminTab('create')">+ Task</button>
 <button id="tab-submissions" onclick="adminTab('submissions')">Proofs <span id="pendingBadge"></span></button>
 <button id="tab-withdrawals" onclick="adminTab('withdrawals')">Withdraw</button>
@@ -229,21 +235,36 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <button class="btn" onclick="logout()">Log out</button>
 </div>
 
+<div id="activateModal" class="modal hidden">
+<div class="modalbox">
+<div class="tag">ACTIVATE YOUR ACCOUNT</div>
+<h2>One step remain 🔓</h2>
+<p>Pay activation fee to open tasks, referrals and withdrawals.</p>
+<div class="fee">₦15,000</div>
+<p style="font-size:13px">Payment na through Paystack. After you pay, admin go confirm am, then your account go activate.</p>
+<button class="btn" onclick="payActivation()">Activate now ↗</button>
+<button class="btn2" onclick="closeActivate()">Later</button>
+</div>
+</div>
+
 <footer id="mainfooter"><span>© <span id="year"></span> GLOBAL NETWORK. All rights reserved.</span><span><a href="https://t.me/Globalnetwork01" target="_blank">✈️ @Globalnetwork01</a></span></footer>
 <a class="telegram" href="https://t.me/Globalnetwork01" target="_blank">✈️ Telegram Support</a>
 <div id="toast"></div>
 
 <script>
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
+const PAYSTACK_KEY="pk_live_fc36002e921e872ceedb9f94408929518098a322";
+const ACTIVATION_FEE=15000, REFERRAL_REWARD=5000;
 const supabaseClient=supabase.createClient(
 "https://miptnmmqxlaxcuigfjkp.supabase.co",
 "sb_publishable_ult4pwhPd2x2RYmEkpmv3w_a0LGnS3A"
 );
 document.getElementById('year').textContent=new Date().getFullYear();
 const BANKS=["Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank","First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank","Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank","Kuda Bank","Moniepoint MFB","Opay","PalmPay","Parallex Bank","Polaris Bank","Premium Trust Bank","Providus Bank","Stanbic IBTC Bank","Standard Chartered Bank","Sterling Bank","SunTrust Bank","Titan Trust Bank","Union Bank of Nigeria","United Bank for Africa (UBA)","Unity Bank","VFD Microfinance Bank","Wema Bank","Zenith Bank"];
-let currentUser=null,balanceVisible=true,pendingEmail='',pendingData={};
+let currentUser=null,currentProfile=null,balanceVisible=true,pendingEmail='',pendingData={};
 
 function money(v){return '₦'+Number(v||0).toLocaleString('en-NG',{minimumFractionDigits:2});}
+function myCode(user){return user.id.replace(/-/g,'').slice(0,8).toUpperCase();}
 function toggleBalance(){
 balanceVisible=!balanceVisible;
 document.querySelectorAll('.balance').forEach(el=>el.textContent=balanceVisible?el.dataset.value:'₦••••••');
@@ -270,7 +291,38 @@ const link=document.getElementById('refLink').value;
 try{await navigator.clipboard.writeText(link);notify('Referral link copied ✅');}
 catch(e){document.getElementById('refLink').select();document.execCommand('copy');notify('Referral link copied ✅');}
 }
-function openWithdraw(){renderBanks();show('withdraw');}
+function isActivated(){return currentProfile?.activated||currentUser?.email===ADMIN_EMAIL;}
+function openActivate(){document.getElementById('activateModal').classList.remove('hidden');}
+function closeActivate(){document.getElementById('activateModal').classList.add('hidden');}
+function requireActivation(){
+if(isActivated())return true;
+openActivate();notify('Activate your account first');
+return false;
+}
+function payActivation(){
+if(!currentUser){notify('Login first');return;}
+closeActivate();
+const reference='GN-'+Date.now()+'-'+Math.floor(Math.random()*100000);
+const popup=new PaystackPop();
+popup.newTransaction({
+key:PAYSTACK_KEY,
+email:currentUser.email,
+amount:ACTIVATION_FEE*100,
+currency:'NGN',
+reference:reference,
+onSuccess:async function(transaction){
+const {error}=await supabaseClient.from('activation_payments').insert({
+user_id:currentUser.id,email:currentUser.email,amount:ACTIVATION_FEE,
+reference:transaction.reference||reference,status:'pending',
+referred_by:currentProfile?.referred_by||null
+});
+if(error){notify(error.message);return;}
+notify('Payment received ✅ Admin go confirm am, your account go activate.');
+},
+onCancel:function(){notify('Payment cancelled');}
+});
+}
+function openWithdraw(){if(!requireActivation())return;renderBanks();show('withdraw');}
 function renderBanks(){
 const q=document.getElementById('bankSearch').value.toLowerCase();
 const selected=document.getElementById('selectedBank').value;
@@ -281,13 +333,29 @@ BANKS.filter(b=>b.toLowerCase().includes(q)).map(b=>
 }
 function selectBank(bank){document.getElementById('selectedBank').value=bank;renderBanks();notify(bank+' selected');}
 async function saveProfile(user){
-if(!user)return;
-await supabaseClient.from('profiles').upsert({
+if(!user)return null;
+const {data:existing}=await supabaseClient.from('profiles').select('*').eq('id',user.id).maybeSingle();
+const referredBy=(user.user_metadata?.referred_by||pendingData.referred_by||'').trim().toUpperCase()||null;
+if(!existing){
+const {data}=await supabaseClient.from('profiles').insert({
 id:user.id,email:user.email,
 full_name:user.user_metadata?.full_name||pendingData.full_name||'',
 phone:user.user_metadata?.phone||pendingData.phone||'',
-role:user.email===ADMIN_EMAIL?'admin':'member'
-});
+role:user.email===ADMIN_EMAIL?'admin':'member',
+activated:user.email===ADMIN_EMAIL,
+referral_code:myCode(user),
+referred_by:referredBy===myCode(user)?null:referredBy
+}).select().single();
+currentProfile=data;
+}else{
+const updates={referral_code:existing.referral_code||myCode(user)};
+if(!existing.referred_by&&referredBy&&referredBy!==myCode(user))updates.referred_by=referredBy;
+if(!existing.full_name&&(user.user_metadata?.full_name||pendingData.full_name))updates.full_name=user.user_metadata?.full_name||pendingData.full_name;
+if(!existing.phone&&(user.user_metadata?.phone||pendingData.phone))updates.phone=user.user_metadata?.phone||pendingData.phone;
+const {data}=await supabaseClient.from('profiles').update(updates).eq('id',user.id).select().single();
+currentProfile=data||existing;
+}
+return currentProfile;
 }
 const refFromUrl=new URLSearchParams(location.search).get('ref');
 if(refFromUrl){document.getElementById('promo').value=refFromUrl;show('register');}
@@ -304,11 +372,11 @@ show('otp');notify('Code sent. Check your email ✅');
 async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData);}
 document.getElementById('registerForm').addEventListener('submit',e=>{
 e.preventDefault();
+const code=document.getElementById('promo').value.trim().toUpperCase();
 sendCode(document.getElementById('regEmail').value,{
 full_name:document.getElementById('fullName').value.trim(),
 phone:document.getElementById('phone').value.trim(),
-promo_code:document.getElementById('promo').value.trim(),
-referred_by:document.getElementById('promo').value.trim()
+promo_code:code,referred_by:code
 });
 });
 document.getElementById('loginForm').addEventListener('submit',e=>{
@@ -324,44 +392,58 @@ await saveProfile(data.user);openDashboard(data.user);notify('Welcome! ✅');
 });
 document.getElementById('withdrawForm').addEventListener('submit',async e=>{
 e.preventDefault();
+if(!requireActivation())return;
 const bank=document.getElementById('selectedBank').value;
 const acct=document.getElementById('accountNumber').value.trim();
+const amount=Number(document.getElementById('withdrawAmount').value);
 if(!bank){notify('Select your bank first');return;}
 if(!/^\d{10}$/.test(acct)){notify('Account number must be 10 digits');return;}
+const {data:profile}=await supabaseClient.from('profiles').select('balance').eq('id',currentUser.id).single();
+if(Number(profile?.balance||0)<amount){notify('Balance no reach that amount');return;}
 notify('Submitting withdrawal...');
+await supabaseClient.from('profiles').update({balance:Number(profile.balance)-amount}).eq('id',currentUser.id);
 const {error}=await supabaseClient.from('withdrawal_requests').insert({
 user_id:currentUser?.id,email:currentUser?.email,bank_name:bank,
 account_number:acct,account_name:document.getElementById('accountName').value.trim(),
-amount:Number(document.getElementById('withdrawAmount').value),status:'pending'
+amount:amount,status:'pending'
 });
-if(error){notify(error.message);return;}
-notify('Withdrawal request submitted ✅');e.target.reset();renderBanks();show('dashboard');
+if(error){
+await supabaseClient.from('profiles').update({balance:Number(profile.balance)}).eq('id',currentUser.id);
+notify(error.message);return;
+}
+notify('Withdrawal request submitted ✅');e.target.reset();renderBanks();show('dashboard');loadBalance();
 });
 
 async function loadBalance(){
 if(!currentUser)return;
-const {data}=await supabaseClient.from('profiles').select('balance').eq('id',currentUser.id).single();
+const {data}=await supabaseClient.from('profiles').select('*').eq('id',currentUser.id).single();
+if(data)currentProfile=data;
 const val=money(data?.balance||0);
 document.querySelectorAll('.balance').forEach(el=>{el.dataset.value=val;el.textContent=balanceVisible?val:'₦••••••';});
+document.getElementById('refEarnings').textContent=money(data?.referral_earnings||0);
+document.getElementById('activateBanner').classList.toggle('hidden',isActivated());
 const {count}=await supabaseClient.from('assignments').select('*',{count:'exact',head:true}).eq('active',true);
 document.getElementById('activeCount').textContent=count||0;
 if(currentUser.email===ADMIN_EMAIL){
 const {count:pending}=await supabaseClient.from('submissions').select('*',{count:'exact',head:true}).eq('status','pending');
-document.getElementById('adminBadge').innerHTML=pending?`<span class="badge">${pending}</span>`:'';
+const {count:payPending}=await supabaseClient.from('activation_payments').select('*',{count:'exact',head:true}).eq('status','pending');
+const total=(pending||0)+(payPending||0);
+document.getElementById('adminBadge').innerHTML=total?`<span class="badge">${total}</span>`:'';
 }
 }
 function openDashboard(user){
 currentUser=user;
-const name=user.user_metadata?.full_name||pendingData.full_name||user.email.split('@')[0];
+const name=currentProfile?.full_name||user.user_metadata?.full_name||pendingData.full_name||user.email.split('@')[0];
 document.getElementById('dashName').textContent=name;
 document.getElementById('avatar').textContent=name.charAt(0).toUpperCase();
-const code=user.id.replace(/-/g,'').slice(0,8).toUpperCase();
+const code=currentProfile?.referral_code||myCode(user);
 document.getElementById('refLink').value=location.origin+location.pathname+'?ref='+code;
 document.getElementById('adminBtn').classList.toggle('hidden',user.email!==ADMIN_EMAIL);
-show('dashboard');loadBalance();
+show('dashboard');
+loadBalance().then(()=>{if(!isActivated())openActivate();});
 }
 
-async function openTasks(){show('tasks');loadTasks();}
+async function openTasks(){if(!requireActivation())return;show('tasks');loadTasks();}
 async function loadTasks(){
 const box=document.getElementById('taskList');
 box.innerHTML='<p>Loading assignments...</p>';
@@ -387,6 +469,9 @@ ${s.proof_url?`<img src="${esc(s.proof_url)}">`:''}
 <p>${new Date(s.created_at).toLocaleString()}</p></div>`).join('')||'<p>You never submit anything yet.</p>';
 }
 async function submitProof(assignmentId){
+const {data:old}=await supabaseClient.from('submissions').select('id,status')
+.eq('assignment_id',assignmentId).eq('user_id',currentUser.id).in('status',['pending','approved']);
+if(old&&old.length){notify('You don already submit this task');return;}
 const file=document.getElementById('file-'+assignmentId).files[0];
 const note=document.getElementById('note-'+assignmentId).value.trim();
 if(!file){notify('Upload screenshot proof first');return;}
@@ -406,24 +491,70 @@ notify('Submitted ✅ Admin go review am');loadTasks();
 async function openAdmin(){
 const {data}=await supabaseClient.auth.getUser();
 if(!data.user||data.user.email!==ADMIN_EMAIL){notify('Admin only');return;}
-show('admin');adminTab('submissions');
+show('admin');adminTab('payments');
 }
 function adminTab(tab){
-['members','create','submissions','withdrawals'].forEach(t=>{
+['payments','members','create','submissions','withdrawals'].forEach(t=>{
 document.getElementById('tab-'+t).classList.toggle('active',t===tab);
 });
+if(tab==='payments')loadPayments();
 if(tab==='members')loadMembers();
 if(tab==='create')showCreateTask();
 if(tab==='submissions')loadSubmissions();
 if(tab==='withdrawals')loadWithdrawals();
 }
+async function loadPayments(){
+document.getElementById('adminStats').textContent='Loading payments...';
+const {data,error}=await supabaseClient.from('activation_payments').select('*').order('created_at',{ascending:false});
+if(error){document.getElementById('adminStats').textContent=error.message;return;}
+const pending=data.filter(p=>p.status==='pending').length;
+document.getElementById('payBadge').innerHTML=pending?`<span class="badge">${pending}</span>`:'';
+document.getElementById('adminStats').textContent='Pending payments: '+pending+' • Total: '+data.length;
+document.getElementById('adminContent').innerHTML=data.map(p=>`
+<div class="member"><b>${money(p.amount)} activation</b>
+<p>${esc(p.email)}</p>
+<p>Reference: ${esc(p.reference)}</p>
+<p>Referred by: ${esc(p.referred_by||'Nobody')}</p>
+<p>Status: <b style="color:#d4a017">${esc(p.status)}</b></p>
+<p>${new Date(p.created_at).toLocaleString()}</p>
+${p.status==='pending'?`
+<button class="ok" onclick="confirmPayment('${p.id}')">✅ Confirm payment</button>
+<button onclick="rejectPayment('${p.id}')">❌ Reject</button>`:''}
+</div>`).join('')||'<p>No payment yet.</p>';
+}
+async function confirmPayment(id){
+const {data:pay}=await supabaseClient.from('activation_payments').select('*').eq('id',id).single();
+if(!pay||pay.status!=='pending'){notify('Already handled');loadPayments();return;}
+if(!confirm('You don confirm for Paystack say '+pay.email+' pay '+money(pay.amount)+'?'))return;
+const {error}=await supabaseClient.from('activation_payments').update({status:'confirmed'}).eq('id',id).eq('status','pending');
+if(error){notify(error.message);return;}
+await supabaseClient.from('profiles').update({activated:true}).eq('id',pay.user_id);
+let msg='Account activated ✅';
+if(pay.referred_by){
+const {data:referrer}=await supabaseClient.from('profiles').select('*').eq('referral_code',pay.referred_by).maybeSingle();
+if(referrer&&referrer.id!==pay.user_id){
+await supabaseClient.from('profiles').update({
+balance:Number(referrer.balance||0)+REFERRAL_REWARD,
+referral_earnings:Number(referrer.referral_earnings||0)+REFERRAL_REWARD
+}).eq('id',referrer.id);
+msg='Activated ✅ Referrer don collect '+money(REFERRAL_REWARD);
+}
+}
+notify(msg);loadPayments();loadBalance();
+}
+async function rejectPayment(id){
+if(!confirm('Reject this payment?'))return;
+const {error}=await supabaseClient.from('activation_payments').update({status:'rejected'}).eq('id',id).eq('status','pending');
+if(error){notify(error.message);return;}
+notify('Payment rejected');loadPayments();
+}
 async function loadMembers(){
 document.getElementById('adminStats').textContent='Loading members...';
 const {data,error}=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false});
 if(error){document.getElementById('adminStats').textContent=error.message;return;}
-document.getElementById('adminStats').textContent='Total members: '+data.length;
+document.getElementById('adminStats').textContent='Total members: '+data.length+' • Activated: '+data.filter(m=>m.activated).length;
 document.getElementById('adminContent').innerHTML=data.map(m=>
-`<div class="member"><b>${esc(m.full_name||'No name')}</b><p>${esc(m.email)}</p><p>${esc(m.phone)}</p><p>Balance: ${money(m.balance)}</p><p>Role: ${esc(m.role||'member')}</p><p>${new Date(m.created_at).toLocaleString()}</p><button onclick="deleteMember('${m.id}')">Delete profile</button></div>`
+`<div class="member"><b>${esc(m.full_name||'No name')}</b><p>${esc(m.email)}</p><p>${esc(m.phone)}</p><p>Activated: ${m.activated?'✅ Yes':'❌ No'}</p><p>Referral code: ${esc(m.referral_code||'')}</p><p>Referred by: ${esc(m.referred_by||'Nobody')}</p><p>Balance: ${money(m.balance)}</p><p>Referral earnings: ${money(m.referral_earnings)}</p><p>Role: ${esc(m.role||'member')}</p><p>${new Date(m.created_at).toLocaleString()}</p><button onclick="deleteMember('${m.id}')">Delete profile</button></div>`
 ).join('')||'<p>No members yet.</p>';
 }
 async function deleteMember(id){
@@ -495,7 +626,7 @@ async function reviewSubmission(id,status){
 const {data:sub}=await supabaseClient.from('submissions')
 .select('*,assignments(reward)').eq('id',id).single();
 if(!sub||sub.status!=='pending'){notify('Already reviewed');loadSubmissions();return;}
-const {error}=await supabaseClient.from('submissions').update({status}).eq('id',id);
+const {error}=await supabaseClient.from('submissions').update({status}).eq('id',id).eq('status','pending');
 if(error){notify(error.message);return;}
 if(status==='approved'){
 const {data:profile}=await supabaseClient.from('profiles').select('balance').eq('id',sub.user_id).single();
@@ -520,18 +651,26 @@ document.getElementById('adminContent').innerHTML=data.map(w=>`
 <p>${new Date(w.created_at).toLocaleString()}</p>
 ${w.status==='pending'?`
 <button class="ok" onclick="reviewWithdrawal('${w.id}','paid')">✅ Mark paid</button>
-<button onclick="reviewWithdrawal('${w.id}','rejected')">❌ Reject</button>`:''}
+<button onclick="reviewWithdrawal('${w.id}','rejected')">❌ Reject + refund</button>`:''}
 </div>`).join('')||'<p>No withdrawal yet.</p>';
 }
 async function reviewWithdrawal(id,status){
-const {error}=await supabaseClient.from('withdrawal_requests').update({status}).eq('id',id);
+const {data:w}=await supabaseClient.from('withdrawal_requests').select('*').eq('id',id).single();
+if(!w||w.status!=='pending'){notify('Already handled');loadWithdrawals();return;}
+const {error}=await supabaseClient.from('withdrawal_requests').update({status}).eq('id',id).eq('status','pending');
 if(error){notify(error.message);return;}
-notify('Withdrawal '+status);loadWithdrawals();
+if(status==='rejected'){
+const {data:profile}=await supabaseClient.from('profiles').select('balance').eq('id',w.user_id).single();
+await supabaseClient.from('profiles')
+.update({balance:Number(profile?.balance||0)+Number(w.amount||0)})
+.eq('id',w.user_id);
+}
+notify('Withdrawal '+status);loadWithdrawals();loadBalance();
 }
 async function logout(){
 await supabaseClient.auth.signOut();
-currentUser=null;pendingEmail='';pendingData={};
-show('home');notify('Logged out.');
+currentUser=null;currentProfile=null;pendingEmail='';pendingData={};
+closeActivate();show('home');notify('Logged out.');
 }
 supabaseClient.auth.getSession().then(async({data})=>{
 if(data.session&&!refFromUrl){await saveProfile(data.session.user);openDashboard(data.session.user);}
