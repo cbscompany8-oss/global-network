@@ -24,6 +24,12 @@ section{padding:70px 6%}h2.title{font-size:42px;margin:14px 0 30px}
 .auth{max-width:480px;margin:50px auto;background:#111;border:1px solid #333;border-radius:24px;padding:32px}
 .wide{max-width:900px}
 input{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
+.passwrap{position:relative}.passwrap input{padding-right:52px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:22px;cursor:pointer;padding:8px}
+.pool{background:linear-gradient(145deg,#2a2000,#111);border:1px solid #d4a017;border-radius:20px;padding:24px;margin:20px 0}
+.poolhead{display:flex;justify-content:space-between;align-items:center}
+.pool .eye{position:static;transform:none}
+.poolamount{font-size:40px;font-weight:900;color:#d4a017;margin:10px 0}
 .auth .btn{width:100%;margin-top:14px}.small{font-size:13px;text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer}
 .member{border:1px solid #333;border-radius:16px;padding:16px;margin:12px 0;background:#0a0a0a}
 .member button{background:#7f1d1d;color:#fff;border:0;padding:9px 14px;border-radius:20px;margin-top:10px;cursor:pointer}
@@ -79,7 +85,10 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 
 <div id="login" class="auth hidden">
 <div class="tag">MEMBER ACCESS</div><h2 style="margin:12px 0">Welcome back.</h2>
-<form id="loginForm"><input id="loginEmail" type="email" placeholder="Email address" required><input id="loginPassword" type="password" placeholder="Password" required><button class="btn">Continue ↗</button></form>
+<form id="loginForm">
+<input id="loginEmail" type="email" placeholder="Email address" required>
+<div class="passwrap"><input id="loginPassword" type="password" placeholder="Password" required><button type="button" class="eye" onclick="togglePass('loginPassword',this)">👁️</button></div>
+<button class="btn">Continue ↗</button></form>
 <p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create account</a></p>
 <p class="small"><a onclick="show('home')">← Back to home</a></p>
 </div>
@@ -91,7 +100,7 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <input id="fullName" placeholder="Full name" required>
 <input id="regEmail" type="email" placeholder="Email address" required>
 <input id="phone" placeholder="Phone number" required>
-<input id="regPassword" type="password" placeholder="Create password" required>
+<div class="passwrap"><input id="regPassword" type="password" placeholder="Create password" required><button type="button" class="eye" onclick="togglePass('regPassword',this)">👁️</button></div>
 <input id="promo" placeholder="Promo code / access key (if you have one)">
 <label style="font-size:13px;color:#bbb"><input type="checkbox" required style="width:auto"> I have read and agree to the platform rules.</label>
 <button class="btn">Create account ↗</button></form>
@@ -102,7 +111,18 @@ footer{padding:35px 6%;border-top:1px solid #2a2a2a;color:#888;display:flex;just
 <div id="dashboard" class="auth hidden">
 <div class="tag">MEMBER SPACE</div><h2 style="margin:12px 0">Welcome to your dashboard</h2>
 <p id="userInfo"></p>
-<div class="box" style="margin:20px 0"><p>DAILY TASK EARNINGS</p><b>₦—</b><p>REFERRAL EARNINGS</p><b>₦—</b><p>ACTIVE ASSIGNMENTS</p><b>—</b></div>
+
+<div class="pool">
+<div class="poolhead"><p>💰 TOTAL POOL BALANCE</p><button type="button" class="eye" id="balanceEye" onclick="toggleBalance()">👁️</button></div>
+<div class="poolamount balance" data-value="₦0.00">₦0.00</div>
+<p>Your approved earnings pool</p>
+</div>
+
+<div class="box" style="margin:20px 0">
+<p>DAILY TASK EARNINGS</p><b class="balance" data-value="₦0.00">₦0.00</b>
+<p>REFERRAL EARNINGS</p><b class="balance" data-value="₦0.00">₦0.00</b>
+<p>ACTIVE ASSIGNMENTS</p><b>0</b>
+</div>
 <button id="adminBtn" class="btn hidden" onclick="openAdmin()">Open Admin Panel</button>
 <button class="btn" onclick="logout()">Log out</button>
 </div>
@@ -127,6 +147,20 @@ const supabaseClient = supabase.createClient(
 );
 document.getElementById('year').textContent = new Date().getFullYear();
 
+let balanceVisible = true;
+function toggleBalance(){
+  balanceVisible = !balanceVisible;
+  document.querySelectorAll('.balance').forEach(el=>{
+    el.textContent = balanceVisible ? el.dataset.value : '₦••••••';
+  });
+  document.getElementById('balanceEye').textContent = balanceVisible ? '👁️' : '🙈';
+}
+function togglePass(id,btn){
+  const input = document.getElementById(id);
+  const showPass = input.type === 'password';
+  input.type = showPass ? 'text' : 'password';
+  btn.textContent = showPass ? '🙈' : '👁️';
+}
 function notify(msg){
   const t=document.getElementById('toast');
   t.textContent=msg; t.style.display='block';
