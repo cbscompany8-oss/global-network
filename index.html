@@ -1178,7 +1178,7 @@
   });
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault(); notify('Logging in...');
-    const r = await supabaseClient.auth.signInWithPassword({ email: $('loginEmail').value.trim().toLowerCase(), password: $('loginPassword').value });
+    
     if (r.error) { notify(r.error.message); return; }
     await saveProfile(r.data.user); openDashboard(r.data.user); notify('Welcome back ✅');
   });
