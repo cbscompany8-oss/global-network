@@ -60,54 +60,48 @@ input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;b
 #mfaQr{width:220px;height:220px;background:#fff;padding:10px;border-radius:16px;margin:16px auto;display:block}
 @media(max-width:800px){h1{font-size:42px}}
 </style></head><body>
-<div class="top" id="topbar">Assignments at 9am and 7pm • Standard $3/day • Professional $7/day</div>
-<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
+<div class="top" id="topbar">Assignments drop 9am &amp; 7pm • Standard $3/day • Professional $7/day</div>
+<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><button class="btn2" onclick="show('login')">Log in</button> <button class="btn" onclick="show('register')">Get started ↗</button></div></nav>
 
 <main id="home"><div class="hero"><div class="tag">CONNECT • PARTICIPATE • GROW</div><h1>Opportunity moves<br>when we <span>connect.</span></h1>
-<p>Complete assignments at 9am and 7pm, earn in dollars, sell your earnings to verified vendors, and receive payment.</p>
+<p>Do assignments 9am and 7pm, earn dollars, sell your dollar to vendors and collect real money.</p>
 <div style="margin-top:28px"><button class="btn" onclick="show('register')">Create your account ↗</button></div>
-<div class="card"><h3>How it works</h3><p>01 Activate your account with ₦25,000 via Paystack<br>02 Standard members earn $3 per day<br>03 Upgrade to Professional for ₦50,000 and earn $7 per day<br>04 Morning assignments open at 9am and close at 11am<br>05 Evening assignments open at 7pm and close at 9pm<br>06 Minimum withdrawal to a Nigerian bank account: $5<br>07 Minimum withdrawal via PayPal, Bitcoin or USDT: $50<br>08 Earn $3 per referral as a Standard member, or $5 per referral as a Professional member, when they activate their account<br>09 Vendor activation: ₦10,000</p></div></div></main>
+<div class="card"><h3>How e dey work</h3><p>01 Activate with ₦15,000 through Paystack<br>02 Standard level earn $3 per day<br>03 Upgrade to Professional ₦25,000, earn $7 per day<br>04 Assignment drop 9am, disappear 11am<br>05 Another drop 7pm, disappear 9pm<br>06 NGN minimum $5<br>07 PayPal, Bitcoin, USDT minimum $50<br>08 Refer person, earn $3<br>09 Vendor activation na ₦10,000</p></div></div></main>
 
 <div id="login" class="auth hidden"><div class="box"><div class="tag">MEMBER ACCESS</div><h2>Welcome back.</h2>
 <form id="loginForm"><input id="loginEmail" type="email" placeholder="Gmail address" required=""><button class="btn full">Send code ↗</button></form>
 <p class="small">New here? <a onclick="show('register')">Create account</a></p><p class="small"><a onclick="show('home')">← Home</a></p></div></div>
 
-<div id="register" class="auth hidden"><div class="box"><div class="tag">JOIN THE NETWORK</div><h2>Create your account.</h2><p>The activation fee is ₦25,000. Standard members earn $3 per day.</p>
+<div id="register" class="auth hidden"><div class="box"><div class="tag">JOIN THE NETWORK</div><h2>Create your account.</h2><p>Activation fee na ₦15,000. Standard level earn $3/day.</p>
 <form id="registerForm"><input id="fullName" placeholder="Full name" required=""><input id="regEmail" type="email" placeholder="Gmail" required=""><input id="phone" placeholder="Phone number" required=""><input id="promo" placeholder="Referral code (if you have one)">
 <label style="font-size:13px;color:#bbb"><input type="checkbox" required="" style="width:auto"> I agree to platform rules.</label>
-<button class="btn full">Create account and send code ↗</button></form>
+<button class="btn full">Create account &amp; send code ↗</button></form>
 <p class="small">Already registered? <a onclick="show('login')">Log in</a></p><p class="small"><a onclick="show('home')">← Home</a></p></div></div>
 
 <div id="otp" class="auth hidden"><div class="box"><div class="tag">EMAIL CODE</div><h2>Enter your code.</h2><p id="otpText"></p>
 <form id="otpForm"><input id="otpCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn full">Verify &amp; Enter ↗</button></form>
-<p class="small">Did not receive the code? Please check your spam folder, or <a onclick="resendCode()">resend</a></p></div></div>
+<p class="small">No see code? Check Spam, or <a onclick="resendCode()">resend</a></p></div></div>
 
 <div id="mfaLogin" class="auth hidden"><div class="box"><div class="tag">TWO-FACTOR</div><h2>Authenticator code.</h2><p>Enter 6-digit code from your authenticator app.</p>
 <form id="mfaLoginForm"><input id="mfaLoginCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn full">Verify two-factor ↗</button></form></div></div>
 
 <div id="dashboard" class="hidden">
-<div class="dashhead"><div class="profile"><div class="avatar" id="avatar">G</div><div><small style="color:#aaa">Welcome back</small><h3 id="dashName">Member</h3><span class="levelbadge" id="levelBadge">Standard • $3/day</span></div></div><button class="back" onclick="openNotifications()">🔔</button></div>
-<div id="activateBanner" class="referral hidden"><h3>⚠️ Your account is not yet activated</h3><p>Activate your account to access assignments, the Friday Spin, and dollar sales.</p><button class="btn full" onclick="openActivate()">Activate now, ₦25,000</button></div>
-<div class="pool"><b>💵 DOLLAR BALANCE</b><div class="poolamount" id="dollarBalance">$0.00</div><p id="nairaBalance" style="font-weight:900"></p><p id="earningText">Standard level: $3 per day</p>
+<div class="dashhead"><div class="profile"><div class="avatar" id="avatar">G</div><div><small style="color:#aaa">Welcome back 👋</small><h3 id="dashName">Member</h3><span class="levelbadge" id="levelBadge">Standard • $3/day</span></div></div><button class="back" onclick="notify('Assignments: 9am-11am and 7pm-9pm')">🔔</button></div>
+<div id="activateBanner" class="referral hidden"><h3>⚠️ Account never activate</h3><p>Activate to open assignments, spin and sell dollar.</p><button class="btn full" onclick="openActivate()">Activate now, ₦15,000</button></div>
+<div class="pool"><b>💵 DOLLAR BALANCE</b><div class="poolamount" id="dollarBalance">$0.00</div><p id="earningText">Standard level: earn $3 per day</p>
 <div class="poolbtns"><button class="dark" onclick="openSell()">Sell Dollar</button><button class="light" onclick="openTasks()">Assignments</button></div></div>
-<div class="procard"><h3>⭐ Professional Level</h3><div id="upgradeLocked"><p>Professional members earn <b style="color:#d4a017">$7 per day</b>. The upgrade fee is ₦50,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional, ₦50,000 ⭐</button></div>
-<div id="upgradeDone" class="hidden"><p style="color:#22c55e;font-weight:900">✅ You are a Professional Member.</p></div></div>
-<div class="quick"><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="show('profilePage');loadProfilePage()"><span>👤</span>Profile</button><button onclick="location.href='support.html'"><span>🆘</span>Support</button></div>
+<div class="procard"><h3>⭐ Professional Level</h3><div id="upgradeLocked"><p>Professional dey earn <b style="color:#d4a017">$7 per day</b>. Upgrade fee na ₦25,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional, ₦25,000 ⭐</button></div>
+<div id="upgradeDone" class="hidden"><p style="color:#22c55e;font-weight:900">✅ You be Professional Member ⭐</p></div></div>
+<div class="quick"><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="show('profilePage');loadProfilePage()"><span>👤</span>Profile</button><button onclick="document.getElementById('vendorCard').scrollIntoView({behavior:'smooth'})"><span>🏪</span>Vendor</button></div>
 <div class="stats"><div class="stat"><p>REFERRALS</p><b id="refEarnings">$0.00</b></div><div class="stat"><p>DAILY EARNING</p><b id="dailyEarning">$3.00</b></div></div>
-<div class="referral" style="border-color:#d4a017"><h3>🏆 Referral Competition</h3><p>The members who refer the most activated users win:<br>🥇 1st $100 &nbsp; 🥈 2nd $70 &nbsp; 🥉 3rd $40<br>4th $30 &nbsp; 5th $15</p><p id="compAnnounce" style="color:#d4a017;font-weight:800"></p><p id="myRefCount"></p><button class="btn full" onclick="openCompetition()">View Leaderboard 🏆</button></div>
-<div class="referral"><h3>Friday Spin</h3><p>Every Friday, activated members may spin once for a chance to win up to $3, credited directly to their dollar balance.</p><button class="btn full" onclick="openSpin()">Open Friday Spin</button></div>
-<div class="referral"><h3>Invite and Earn up to $5</h3><p>Standard members earn $3 per referral. Professional members earn $5 per referral. The reward is credited when the person you referred activates their account.</p><div class="reflink"><input id="refLink" readonly=""><button onclick="copyRef()">Copy</button></div></div>
-<div class="referral" id="vendorCard"><h3>🏪 Vendor Place</h3><div id="vendorLocked"><p>Pay the ₦10,000 vendor activation fee to go online and purchase dollars from members.</p><button class="btn full" onclick="payVendorActivation()">Activate Vendor, ₦10,000</button></div>
-<div id="vendorArea" class="hidden"><p style="color:#22c55e;font-weight:900">✅ Vendor Activated</p><input id="vendorRate" type="number" placeholder="Your rate in naira for $1, for example 1450">
-<label style="color:#bbb"><input id="vendorOnline" type="checkbox" style="width:auto"> I am online and available to buy dollars</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
-<a href="support.html"><button class="btn2 full">Contact Support</button></a>
+<div class="referral"><h3>👥 Invite &amp; Earn $3</h3><p>When person wey you refer activate, $3 go enter your balance.</p><div class="reflink"><input id="refLink" readonly=""><button onclick="copyRef()">Copy</button></div></div>
+<div class="referral" id="vendorCard"><h3>🏪 Vendor Place</h3><div id="vendorLocked"><p>Pay ₦10,000 vendor activation to go online and buy dollar.</p><button class="btn full" onclick="payVendorActivation()">Activate Vendor, ₦10,000</button></div>
+<div id="vendorArea" class="hidden"><p style="color:#22c55e;font-weight:900">✅ Vendor Activated</p><input id="vendorRate" type="number" placeholder="Your NGN rate for $1, e.g. 1450">
+<label style="color:#bbb"><input id="vendorOnline" type="checkbox" style="width:auto"> I dey online, I dey buy dollar</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
+<button id="adminBtn" class="btn full hidden" onclick="openAdmin()">Open Admin Panel</button>
 <div class="bottomnav"><button class="active"><span>🏠</span>Home</button><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="show('profilePage');loadProfilePage()"><span>👤</span>Profile</button></div>
 </div>
 
-<div id="competitionPage" class="hidden" style="max-width:520px;margin:auto;padding:22px 18px 110px;min-height:100vh"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Referral Competition 🏆</h3><span></span></div>
-<div class="card"><h3>Prizes</h3><p>🥇 1st place: $100<br>🥈 2nd place: $70<br>🥉 3rd place: $40<br>4th place: $30<br>5th place: $15</p><p>Only referrals who have activated their account are counted. Winners will be announced and credited to their dollar balance after approval.</p></div>
-<div id="leaderboard"><p>Loading leaderboard...</p></div></div>
-<div id="notificationsPage" class="hidden" style="max-width:520px;margin:auto;padding:22px 18px 110px;min-height:100vh"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Notifications</h3><span></span></div><div id="notifList"><p>Loading...</p></div></div>
 <div id="profilePage" class="hidden">
 <div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>My Profile</h3><span></span></div>
 <div class="card"><div class="profile"><div class="avatar" id="profileAvatar">G</div><div><h3 id="profileName">Member</h3><span class="levelbadge" id="profileLevel">Standard</span></div></div>
@@ -120,45 +114,42 @@ input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;b
 <div class="infoRow"><span>Referral code</span><b id="infoRef">-</b></div>
 <div class="infoRow"><span>Two-factor</span><b id="infoMfa">Checking...</b></div>
 </div></div>
-<div class="card"><h3>✏️ Edit your profile</h3><input id="editName" placeholder="Full name"><input id="editPhone" placeholder="Phone number"><button class="btn full" onclick="saveProfileInfo()">Save changes</button></div>
-<div class="card"><h3>🔐 Two-factor authentication</h3><p id="mfaStatus">Use Google Authenticator or another authenticator app. Once enabled, signing in will require both your email code and an authenticator code.</p>
-<div id="mfaSetup" class="hidden"><img id="mfaQr" alt="Two-factor QR code"><p>Please scan the QR code with your authenticator app., or enter secret manually:</p><p id="mfaSecret" style="word-break:break-all;color:#d4a017;font-weight:900"></p>
-<input id="mfaCode" inputmode="numeric" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify and enable two-factor authentication</button></div>
-<button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor authentication</button>
-<button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Disable two-factor authentication</button></div>
-<a href="support.html"><button class="btn full">Contact Support</button></a><button class="btn2 full" onclick="logout()">Log out</button>
+<div class="card"><h3>✏️ Edit profile information</h3><input id="editName" placeholder="Full name"><input id="editPhone" placeholder="Phone number"><button class="btn full" onclick="saveProfileInfo()">Save profile</button></div>
+<div class="card"><h3>🔐 Two-factor authentication</h3><p id="mfaStatus">Use Google Authenticator or another authenticator app. After setup, login go ask email code + authenticator code.</p>
+<div id="mfaSetup" class="hidden"><img id="mfaQr" alt="Two-factor QR code"><p>Scan QR code, or enter secret manually:</p><p id="mfaSecret" style="word-break:break-all;color:#d4a017;font-weight:900"></p>
+<input id="mfaCode" inputmode="numeric" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify &amp; turn on two-factor</button></div>
+<button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor</button>
+<button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Turn off two-factor</button></div>
+<button class="btn2 full" onclick="logout()">Log out</button>
 <div class="bottomnav"><button onclick="show('dashboard')"><span>🏠</span>Home</button><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button class="active"><span>👤</span>Profile</button></div>
 </div>
 
-<div id="tasks" class="hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Assignments</h3><span></span></div><div class="tag">9AM-11AM • 7PM-9PM</div><h2 style="margin:10px 0">Complete your assignments before they close</h2><div id="taskList"><p>Loading...</p></div></div>
-<div id="sell" class="hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Sell Dollar</h3><span></span></div><p>Minimum sale: $5. Available vendors are listed below.</p><div id="vendorList"><p>Loading vendors...</p></div></div>
-<div id="spin" class="hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Friday Spin</h3><span></span></div>
-<div style="text-align:center"><div style="font-size:34px">▼</div>
-<div id="wheel" style="width:280px;height:280px;margin:10px auto;border-radius:50%;border:8px solid #d4a017;transition:transform 5s cubic-bezier(.15,.9,.25,1);background:conic-gradient(#d4a017 0 45deg,#222 45deg 90deg,#f5c542 90deg 135deg,#333 135deg 180deg,#d4a017 180deg 225deg,#222 225deg 270deg,#f5c542 270deg 315deg,#111 315deg 360deg);display:flex;align-items:center;justify-content:center"><div style="background:#000;color:#d4a017;width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center">GLOBAL<br>NETWORK</div></div>
-<p>$0.20 • $0.50 • $1 • $2 • $3 • Try again</p><p id="spinStatus"></p>
-<button class="btn full" id="spinBtn" onclick="doSpin()">Spin Now</button></div></div>
-<div id="activateModal" class="modal hidden"><div class="modalbox"><div class="tag">ACTIVATE ACCOUNT</div><h2>One final step</h2><div class="fee">₦25,000</div><button class="btn" onclick="payActivation()">Activate now ↗</button><button class="btn2" onclick="closeActivate()">Later</button></div></div>
+<div id="tasks" class="hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Assignments</h3><span></span></div><div class="tag">9AM-11AM • 7PM-9PM</div><h2 style="margin:10px 0">Do am before e disappear</h2><div id="taskList"><p>Loading...</p></div></div>
+<div id="sell" class="hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Sell Dollar</h3><span></span></div><p>NGN minimum $5. Active vendors go show here.</p><div id="vendorList"><p>Loading vendors...</p></div></div>
+<div id="spin" class="hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Friday Spin 🎡</h3><span></span></div><p>Spin coming for dashboard.</p></div>
+<div id="admin" class="auth hidden"><div class="tag">ADMIN PANEL</div><h2>Control room</h2><p id="adminStats"></p><div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button></div><div id="adminContent"></div><button class="btn full" onclick="show('dashboard')">Back to dashboard</button></div>
+<div id="activateModal" class="modal hidden"><div class="modalbox"><div class="tag">ACTIVATE ACCOUNT</div><h2>One step remain 🔓</h2><div class="fee">₦15,000</div><button class="btn" onclick="payActivation()">Activate now ↗</button><button class="btn2" onclick="closeActivate()">Later</button></div></div>
 <div id="toast"></div>
 <script>
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
 const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
-const ACTIVATION_FEE=25000,VENDOR_FEE=10000,UPGRADE_FEE=50000,REFERRAL_REWARD=3;
+const ACTIVATION_FEE=15000,VENDOR_FEE=10000,UPGRADE_FEE=25000,REFERRAL_REWARD=3;
 const supabaseClient=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let currentUser=null,currentProfile=null,pendingEmail='',pendingData={},pendingRegister=false,mfaFactorId='';
+let currentUser=null,currentProfile=null,pendingEmail='',pendingData={},mfaFactorId='';
 const $=id=>document.getElementById(id);
 const usd=v=>'$'+Number(v||0).toFixed(2);
 const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const myCode=u=>u.id.replace(/-/g,'').slice(0,8).toUpperCase();
 function notify(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4500)}
-function show(page){['home','login','register','otp','mfaLogin','dashboard','tasks','sell','spin','profilePage','notificationsPage','competitionPage','competitionPage'].forEach(id=>$(id).classList.toggle('hidden',id!==page));
-const app=['dashboard','tasks','sell','spin','profilePage','notificationsPage','competitionPage','competitionPage'].includes(page);$('topbar').classList.toggle('hidden',app);$('mainnav').classList.toggle('hidden',app);window.scrollTo(0,0)}
+function show(page){['home','login','register','otp','mfaLogin','dashboard','tasks','sell','spin','admin','profilePage'].forEach(id=>$(id).classList.toggle('hidden',id!==page));
+const app=['dashboard','tasks','sell','spin','profilePage'].includes(page);$('topbar').classList.toggle('hidden',app);$('mainnav').classList.toggle('hidden',app);window.scrollTo(0,0)}
 const isActivated=()=>currentProfile?.activated||currentUser?.email===ADMIN_EMAIL;
 const isVendorActivated=()=>currentProfile?.vendor_activated||currentUser?.email===ADMIN_EMAIL;
 const isProfessional=()=>currentProfile?.account_level==='professional';
 const openActivate=()=>$('activateModal').classList.remove('hidden');
 const closeActivate=()=>$('activateModal').classList.add('hidden');
-function requireActivation(){if(isActivated())return true;openActivate();notify('Please activate your account first.');return false}
-async function copyRef(){try{await navigator.clipboard.writeText($('refLink').value)}catch(e){}notify('Referral link copied.')}
+function requireActivation(){if(isActivated())return true;openActivate();notify('Activate your account first');return false}
+async function copyRef(){try{await navigator.clipboard.writeText($('refLink').value)}catch(e){}notify('Referral link copied ✅')}
 async function saveProfile(user){if(!user)return null;
 const ex=await supabaseClient.from('profiles').select('*').eq('id',user.id).maybeSingle();
 const referredBy=(user.user_metadata?.referred_by||pendingData.referred_by||'').trim().toUpperCase()||null;
@@ -169,37 +160,37 @@ if(!ex.data.full_name&&(user.user_metadata?.full_name||pendingData.full_name))u.
 if(!ex.data.phone&&(user.user_metadata?.phone||pendingData.phone))u.phone=user.user_metadata?.phone||pendingData.phone;
 const upd=await supabaseClient.from('profiles').update(u).eq('id',user.id).select().single();currentProfile=upd.data||ex.data}
 return currentProfile}
-async function sendCode(email,data={},isRegister=false){pendingEmail=email.trim().toLowerCase();pendingData=data;pendingRegister=isRegister;notify('Sending your code...');
-const r=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:isRegister,data,emailRedirectTo:location.origin+location.pathname}});
-if(r.error){notify(isRegister?r.error.message:'This email is not registered. Please create an account first.');return}$('otpText').textContent='We sent a 6-digit code to '+pendingEmail;$('otpCode').value='';show('otp');notify('Code sent. Please check your email.')}
-async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData,pendingRegister)}
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('loginEmail').value,{},false)});
-$('registerForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('regEmail').value,{full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),referred_by:$('promo').value.trim().toUpperCase()},true)});
-$('otpForm').addEventListener('submit',async e=>{e.preventDefault();notify('Verifying your code...');
+async function sendCode(email,data={}){pendingEmail=email.trim().toLowerCase();pendingData=data;notify('Sending code...');
+const r=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true,data,emailRedirectTo:location.origin+location.pathname}});
+if(r.error){notify(r.error.message);return}$('otpText').textContent='We sent a 6-digit code to '+pendingEmail;$('otpCode').value='';show('otp');notify('Code sent ✅')}
+async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData)}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('loginEmail').value)});
+$('registerForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('regEmail').value,{full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),referred_by:$('promo').value.trim().toUpperCase()})});
+$('otpForm').addEventListener('submit',async e=>{e.preventDefault();notify('Checking code...');
 const r=await supabaseClient.auth.verifyOtp({email:pendingEmail,token:$('otpCode').value.trim(),type:'email'});
 if(r.error){notify(r.error.message);return}currentUser=r.data.user;await saveProfile(currentUser);
 const aal=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
 if(aal.data&&aal.data.nextLevel==='aal2'&&aal.data.currentLevel!=='aal2'){show('mfaLogin');notify('Enter two-factor code');return}
-openDashboard(currentUser);notify('Welcome to GLOBAL NETWORK.')});
+openDashboard(currentUser);notify('Welcome ✅')});
 $('mfaLoginForm').addEventListener('submit',async e=>{e.preventDefault();
 const f=await supabaseClient.auth.mfa.listFactors();const factor=f.data?.totp?.find(x=>x.status==='verified');
-if(!factor){notify('No two-factor authenticator was found for this account.');return}
+if(!factor){notify('Two-factor factor no found');return}
 const ch=await supabaseClient.auth.mfa.challenge({factorId:factor.id});if(ch.error){notify(ch.error.message);return}
 const v=await supabaseClient.auth.mfa.verify({factorId:factor.id,challengeId:ch.data.id,code:$('mfaLoginCode').value.trim()});
-if(v.error){notify(v.error.message);return}await saveProfile(currentUser);openDashboard(currentUser);notify('Two-factor authentication verified.')});
+if(v.error){notify(v.error.message);return}await saveProfile(currentUser);openDashboard(currentUser);notify('Two-factor verified ✅')});
 function openDashboard(user){currentUser=user;show('dashboard');loadBalance()}
 async function loadBalance(){if(!currentUser)return;await saveProfile(currentUser);const p=currentProfile||{};
 const name=p.full_name||currentUser.user_metadata?.full_name||'Member';
 $('dashName').textContent=name;$('avatar').textContent=(name[0]||'G').toUpperCase();
 $('levelBadge').textContent=isProfessional()?'Professional • $7/day':'Standard • $3/day';
-$('dollarBalance').textContent=usd(p.dollar_balance);loadMyRefCount();$('refEarnings').textContent=usd(p.referral_earnings);
-$('dailyEarning').textContent=isProfessional()?'$7.00':'$3.00';$('earningText').textContent=isProfessional()?'Professional level: $7 per day':'Standard level: $3 per day';
+$('dollarBalance').textContent=usd(p.dollar_balance);$('refEarnings').textContent=usd(p.referral_earnings);
+$('dailyEarning').textContent=isProfessional()?'$7.00':'$3.00';$('earningText').textContent=isProfessional()?'Professional level: earn $7 per day':'Standard level: earn $3 per day';
 $('refLink').value=location.origin+location.pathname+'?ref='+(p.referral_code||myCode(currentUser));
 $('activateBanner').classList.toggle('hidden',isActivated());
 $('upgradeLocked').classList.toggle('hidden',isProfessional());$('upgradeDone').classList.toggle('hidden',!isProfessional());
 $('vendorLocked').classList.toggle('hidden',isVendorActivated());$('vendorArea').classList.toggle('hidden',!isVendorActivated());
 if(p.vendor_rate)$('vendorRate').value=p.vendor_rate;$('vendorOnline').checked=!!p.vendor_online;
-}
+$('adminBtn').classList.toggle('hidden',currentUser.email!==ADMIN_EMAIL)}
 async function loadProfilePage(){if(!currentUser)return;await saveProfile(currentUser);const p=currentProfile||{};
 const name=p.full_name||currentUser.user_metadata?.full_name||'Member';
 $('profileName').textContent=name;$('profileAvatar').textContent=(name[0]||'G').toUpperCase();
@@ -207,134 +198,63 @@ $('profileLevel').textContent=isProfessional()?'Professional • $7/day':'Standa
 $('infoName').textContent=name;$('infoEmail').textContent=currentUser.email||p.email||'-';
 $('infoPhone').textContent=p.phone||currentUser.user_metadata?.phone||'Not added';
 $('infoLevel').textContent=isProfessional()?'Professional':'Standard';
-$('infoActivated').textContent=isActivated()?'Activated':'Not activated';
+$('infoActivated').textContent=isActivated()?'Activated ✅':'Not activated';
 $('infoRef').textContent=p.referral_code||myCode(currentUser);
 $('editName').value=name==='Member'?'':name;$('editPhone').value=p.phone||currentUser.user_metadata?.phone||'';
 const f=await supabaseClient.auth.mfa.listFactors();const verified=f.data?.totp?.find(x=>x.status==='verified');
-$('infoMfa').textContent=verified?'On':'Off';
-$('mfaStatus').textContent=verified?'Two-factor authentication is on. Login go ask authenticator code after email code.':'Use Google Authenticator or another authenticator app. Once enabled, signing in will require both your email code and an authenticator code.';
+$('infoMfa').textContent=verified?'On ✅':'Off';
+$('mfaStatus').textContent=verified?'Two-factor dey ON. Login go ask authenticator code after email code.':'Use Google Authenticator or another authenticator app. After setup, login go ask email code + authenticator code.';
 $('mfaBtn').classList.toggle('hidden',!!verified);$('mfaOffBtn').classList.toggle('hidden',!verified);
 if(verified)mfaFactorId=verified.id}
 async function saveProfileInfo(){const name=$('editName').value.trim(),phone=$('editPhone').value.trim();
-if(!name||!phone){notify('Please enter your full name and phone number.');return}
+if(!name||!phone){notify('Enter name and phone number');return}
 const r=await supabaseClient.from('profiles').update({full_name:name,phone:phone,email:currentUser.email}).eq('id',currentUser.id).select().single();
 if(r.error){notify(r.error.message);return}currentProfile=r.data;await supabaseClient.auth.updateUser({data:{full_name:name,phone:phone}});
-loadProfilePage();loadBalance();notify('Your profile has been saved.')}
-async function startMfaSetup(){notify('Setting up two-factor authentication...');
+loadProfilePage();loadBalance();notify('Profile saved ✅')}
+async function startMfaSetup(){notify('Creating two-factor...');
 const f=await supabaseClient.auth.mfa.listFactors();
 for(const x of (f.data?.totp||[])){if(x.status!=='verified')await supabaseClient.auth.mfa.unenroll({factorId:x.id})}
 const r=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'GLOBAL NETWORK'});
 if(r.error){notify(r.error.message);return}mfaFactorId=r.data.id;
 $('mfaQr').src=r.data.totp.qr_code;$('mfaSecret').textContent=r.data.totp.secret;
-$('mfaSetup').classList.remove('hidden');$('mfaBtn').classList.add('hidden');notify('Please scan the QR code with your authenticator app.')}
-async function verifyMfaSetup(){const code=$('mfaCode').value.trim();if(!mfaFactorId||!code){notify('Please enter the code from your authenticator app.');return}
+$('mfaSetup').classList.remove('hidden');$('mfaBtn').classList.add('hidden');notify('Scan QR code')}
+async function verifyMfaSetup(){const code=$('mfaCode').value.trim();if(!mfaFactorId||!code){notify('Enter authenticator code');return}
 const ch=await supabaseClient.auth.mfa.challenge({factorId:mfaFactorId});if(ch.error){notify(ch.error.message);return}
 const v=await supabaseClient.auth.mfa.verify({factorId:mfaFactorId,challengeId:ch.data.id,code});
-if(v.error){notify(v.error.message);return}$('mfaSetup').classList.add('hidden');loadProfilePage();notify('Two-factor authentication is now enabled.')}
-async function turnOffMfa(){if(!confirm('Disable two-factor authentication?'))return;
+if(v.error){notify(v.error.message);return}$('mfaSetup').classList.add('hidden');loadProfilePage();notify('Two-factor ON ✅')}
+async function turnOffMfa(){if(!confirm('Turn off two-factor?'))return;
 const r=await supabaseClient.auth.mfa.unenroll({factorId:mfaFactorId});if(r.error){notify(r.error.message);return}
-loadProfilePage();notify('Two-factor authentication has been disabled.')}
-async function logout(){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;show('home');notify('You have been signed out.')}
-function pay(amount,table,refPrefix,onDone){if(!currentUser){notify('Please sign in first.');return}
+loadProfilePage();notify('Two-factor off')}
+async function logout(){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;show('home');notify('Logged out')}
+function pay(amount,table,refPrefix,onDone){if(!currentUser){notify('Login first');return}
 const reference=refPrefix+Date.now()+'-'+Math.floor(Math.random()*100000);
 new PaystackPop().newTransaction({key:PAYSTACK_KEY,email:currentUser.email,amount:amount*100,currency:'NGN',reference,
 onSuccess:async tx=>{await supabaseClient.from(table).insert({user_id:currentUser.id,email:currentUser.email,amount:amount,reference:tx.reference||reference,status:'confirmed'});await onDone()},
-onCancel:()=>notify('Payment cancelled.')})}
-function payActivation(){if(isActivated()){notify('Your account is already activated.');return}closeActivate();
-pay(ACTIVATION_FEE,'activation_payments','GN-',async()=>{const r=await supabaseClient.from('profiles').update({activated:true,activated_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;await payReferralReward();loadBalance();notify('Your account has been activated.')})}
+onCancel:()=>notify('Payment cancelled')})}
+function payActivation(){if(isActivated()){notify('Already activated ✅');return}closeActivate();
+pay(ACTIVATION_FEE,'activation_payments','GN-',async()=>{const r=await supabaseClient.from('profiles').update({activated:true}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Account activated ✅')})}
 function payUpgrade(){if(!requireActivation()||isProfessional())return;
-pay(UPGRADE_FEE,'upgrade_payments','GN-PRO-',async()=>{const r=await supabaseClient.from('profiles').update({account_level:'professional',professional_paid_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Welcome to the Professional level.')})}
+pay(UPGRADE_FEE,'upgrade_payments','GN-PRO-',async()=>{const r=await supabaseClient.from('profiles').update({account_level:'professional',professional_paid_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Professional ⭐')})}
 function payVendorActivation(){if(!requireActivation()||isVendorActivated())return;
-pay(VENDOR_FEE,'vendor_payments','GN-VENDOR-',async()=>{const r=await supabaseClient.from('profiles').update({vendor_activated:true,is_vendor:true,vendor_paid_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Your vendor account has been activated.')})}
+pay(VENDOR_FEE,'vendor_payments','GN-VENDOR-',async()=>{const r=await supabaseClient.from('profiles').update({vendor_activated:true,is_vendor:true,vendor_paid_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Vendor activated ✅')})}
 async function saveVendor(){const r=await supabaseClient.from('profiles').update({vendor_rate:Number($('vendorRate').value||0),vendor_online:$('vendorOnline').checked,is_vendor:true}).eq('id',currentUser.id).select().single();
-if(r.error){notify(r.error.message);return}currentProfile=r.data;notify('Your vendor rate has been saved.')}
+if(r.error){notify(r.error.message);return}currentProfile=r.data;notify('Vendor rate saved ✅')}
 async function openTasks(){if(!requireActivation())return;show('tasks');
 const r=await supabaseClient.from('assignments').select('*').order('created_at',{ascending:false}).limit(20);
-if(r.error||!r.data?.length){$('taskList').innerHTML='<div class="card"><p>No assignments are available at the moment. Please check again at 9am or 7pm.</p></div>';return}
+if(r.error||!r.data?.length){$('taskList').innerHTML='<div class="card"><p>No assignment dey now. Check 9am or 7pm.</p></div>';return}
 $('taskList').innerHTML=r.data.map(a=>'<div class="card"><h3>'+esc(a.title||'Assignment')+'</h3><p>'+esc(a.description||a.instructions||'')+'</p><p style="color:#d4a017;font-weight:900">'+usd(a.reward||a.amount||1.5)+'</p></div>').join('')}
 async function openSell(){if(!requireActivation())return;show('sell');
 const r=await supabaseClient.from('profiles').select('*').eq('is_vendor',true).eq('vendor_online',true);
-if(r.error||!r.data?.length){$('vendorList').innerHTML='<div class="card"><p>No vendors are online at the moment.</p></div>';return}
-$('vendorList').innerHTML=r.data.map(v=>'<div class="card"><h3>'+esc(v.full_name||'Vendor')+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||'')+'</p><button class="btn2 full" onclick="reportVendor(\''+v.id+'\',\''+esc(v.email||'')+'\')">Report this vendor</button></div>').join('')}
-async function reportVendor(vendorId,vendorEmail){const reason=prompt('Please tell us why you are reporting this vendor.');if(!reason)return;
-const r=await supabaseClient.from('support_messages').insert({name:currentProfile?.full_name||'',email:currentUser.email,subject:'VENDOR REPORT: '+vendorEmail,message:'Vendor ID: '+vendorId+' | Vendor: '+vendorEmail+' | Reporter: '+currentUser.email+' | Reason: '+reason});
-notify(r.error?r.error.message:'Report submitted. Our team will review it.')}
-
-
-
-
-async function payReferralReward(){try{const p=currentProfile;if(!p||!p.referred_by||p.referral_reward_paid)return;
-const r=await supabaseClient.from('profiles').select('*').eq('referral_code',p.referred_by).maybeSingle();
-if(!r.data||r.data.id===currentUser.id)return;
-await supabaseClient.from('profiles').update({dollar_balance:Number(r.data.dollar_balance||0)+(r.data.account_level==='professional'?5:3),referral_earnings:Number(r.data.referral_earnings||0)+(r.data.account_level==='professional'?5:3)}).eq('id',r.data.id);
-await supabaseClient.from('profiles').update({referral_reward_paid:true}).eq('id',currentUser.id)}catch(e){}}
-async function openNotifications(){show('notificationsPage');
-const an=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_ANNOUNCEMENT').order('created_at',{ascending:false}).limit(5);
-const m=await supabaseClient.from('support_messages').select('*').eq('subject','ADMIN MESSAGE TO: '+currentUser.email).order('created_at',{ascending:false}).limit(20);
-const r=await supabaseClient.from('assignments').select('*').order('created_at',{ascending:false}).limit(30);
-let html=(an.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>🏆 Referral Competition Announcement</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="openCompetition()">View Competition</button></div>').join('');
-html+=(m.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>Message from the GLOBAL NETWORK Team</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="replyToAdmin()">Reply to the team</button></div>').join('');
-html+=(r.data||[]).map(a=>'<div class="card"><h3>New assignment available</h3><p><b style="color:#fff">'+esc(a.title||'Assignment')+'</b><br>'+esc(a.description||a.instructions||'')+'</p><button class="btn full" onclick="openTasks()">View Assignments</button></div>').join('');
-$('notifList').innerHTML=html||'<div class="card"><p>You have no notifications yet.</p></div>'}
-async function replyToAdmin(){const msg=prompt('Please explain what happened between you and the member.');if(!msg)return;
-const r=await supabaseClient.from('support_messages').insert({name:currentProfile?.full_name||'',email:currentUser.email,subject:'VENDOR REPLY FROM: '+currentUser.email,message:msg});
-notify(r.error?r.error.message:'Your reply has been sent.')}
-
-
-let spinning=false,wheelDeg=0;
-function openSpin(){if(!requireActivation())return;show('spin');spinStatus()}
-function spinStatus(){const today=new Date(),isFri=today.getDay()===5,admin=currentUser?.email===ADMIN_EMAIL;
-const last=currentProfile?.last_spin_date,todayStr=today.toISOString().slice(0,10);
-$('spinStatus').textContent=admin?'Administrator test mode: you may spin on any day.':(!isFri?'The spin is available every Friday. Please return on Friday.':(last===todayStr?'You have already spun today. Please return next Friday.':'Your Friday spin is ready.'));
-$('spinBtn').disabled=spinning||(!admin&&(!isFri||last===todayStr));$('spinBtn').style.opacity=$('spinBtn').disabled?.5:1}
-async function doSpin(){if(spinning||!requireActivation())return;await saveProfile(currentUser);
-const today=new Date(),todayStr=today.toISOString().slice(0,10),admin=currentUser.email===ADMIN_EMAIL;
-if(!admin&&today.getDay()!==5){notify('The spin is available on Fridays only.');return}
-if(!admin&&currentProfile?.last_spin_date===todayStr){notify('You have already spun today.');return}
-spinning=true;spinStatus();
-const prizes=[0.20,0.50,1,0.20,2,0.50,3,0],weights=[30,25,15,30,5,25,2,18];
-let total=weights.reduce((a,b)=>a+b,0),roll=Math.random()*total,idx=0;
-for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<=0){idx=i;break}}
-const prize=prizes[idx];
-wheelDeg+=360*6+(360-idx*45-22.5)-(wheelDeg%360);
-$('wheel').style.transform='rotate('+wheelDeg+'deg)';
-setTimeout(async()=>{
-const upd={dollar_balance:Number(currentProfile.dollar_balance||0)+prize};
-if(!admin)upd.last_spin_date=todayStr;
-const r=await supabaseClient.from('profiles').update(upd).eq('id',currentUser.id).select().single();
-spinning=false;
-if(r.error){notify(r.error.message);spinStatus();return}
-currentProfile=r.data;loadBalance();spinStatus();
-notify(prize>0?'Congratulations, you won $'+prize.toFixed(2)+'. It has been added to your balance.':'No prize this time. Please try again next Friday.');
-},5200)}
-
-
-const PRIZES=[100,70,40,30,15];
-async function getLeaderboard(){
-const r=await supabaseClient.from('profiles').select('id,full_name,email,referral_code,referred_by,activated,activated_at,dollar_balance,competition_paid');
-const all=r.data||[];
-const st=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_START').order('created_at',{ascending:false}).limit(1);
-window.compStart=st.data?.[0]?.message||null;
-const counts={};
-all.forEach(x=>{if(x.activated&&x.referred_by&&(!window.compStart||(x.activated_at&&x.activated_at>=window.compStart)))counts[x.referred_by]=(counts[x.referred_by]||0)+1});
-return all.map(x=>({...x,refCount:counts[x.referral_code]||0})).filter(x=>x.refCount>0).sort((a,b)=>b.refCount-a.refCount)}
-async function loadMyRefCount(){try{
-const an=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_ANNOUNCEMENT').order('created_at',{ascending:false}).limit(1);
-if(an.data?.[0])$('compAnnounce').textContent='📢 '+an.data[0].message;const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
-const rank=me?lb.indexOf(me)+1:null;
-$('myRefCount').textContent=me?('You have '+me.refCount+' activated referral(s). Your current position: #'+rank):'You have 0 activated referrals yet. Share your referral link to enter.'}catch(e){}}
-async function openCompetition(){show('competitionPage');
-const lb=await getLeaderboard();const medals=['🥇','🥈','🥉','4th','5th'];
-$('leaderboard').innerHTML=lb.length?lb.slice(0,20).map((x,i)=>{
-const name=(x.full_name||'Member').split(' ')[0]+' '+(x.full_name?.split(' ')[1]?.[0]?x.full_name.split(' ')[1][0]+'.':'');
-return '<div class="card"'+(x.id===currentUser.id?' style="border-color:#d4a017"':'')+'><h3>'+(medals[i]||('#'+(i+1)))+' '+esc(name)+(x.id===currentUser.id?' (You)':'')+'</h3><p>'+x.refCount+' activated referral(s)'+(i<5?' • Prize: $'+PRIZES[i]:'')+'</p></div>'}).join('')
-:'<div class="card"><p>No activated referrals yet. Be the first on the leaderboard.</p></div>'}
-
-
-
-
-
-
+if(r.error||!r.data?.length){$('vendorList').innerHTML='<div class="card"><p>No vendor online now.</p></div>';return}
+$('vendorList').innerHTML=r.data.map(v=>'<div class="card"><h3>'+esc(v.full_name||'Vendor')+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||'')+'</p></div>').join('')}
+function openAdmin(){if(currentUser?.email!==ADMIN_EMAIL)return;show('admin');adminTab('members')}
+async function adminTab(tab){$('adminContent').innerHTML='<p>Loading...</p>';
+if(tab==='members'){const r=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminStats').textContent=(r.data?.length||0)+' members';
+$('adminContent').innerHTML=(r.data||[]).map(p=>'<div class="member"><b>'+esc(p.full_name||'Member')+'</b><p>'+esc(p.email||'')+'<br>'+esc(p.phone||'')+'<br>Balance '+usd(p.dollar_balance)+' • '+(p.activated?'Activated':'Not activated')+'</p></div>').join('')||'<p>No members</p>';return}
+const table=tab==='payments'?'activation_payments':'profiles';
+let q=supabaseClient.from(table).select('*').limit(100);if(tab==='vendors')q=q.eq('is_vendor',true);
+const r=await q;$('adminContent').innerHTML=(r.data||[]).map(x=>'<div class="member"><p>'+esc(x.email||x.full_name||'')+'<br>'+esc(x.reference||x.phone||'')+'<br>'+esc(x.amount?('₦'+Number(x.amount).toLocaleString()):'')+'</p></div>').join('')||'<p>Nothing here</p>'}
 const refFromUrl=new URLSearchParams(location.search).get('ref');if(refFromUrl){$('promo').value=refFromUrl;show('register')}
 (async()=>{const s=await supabaseClient.auth.getSession();if(s.data.session?.user){currentUser=s.data.session.user;await saveProfile(currentUser);
 const aal=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
