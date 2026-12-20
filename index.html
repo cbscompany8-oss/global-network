@@ -20,361 +20,136 @@
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GLOBAL NETWORK</title>
+<title>GLOBAL NETWORK Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://js.paystack.co/v2/inline.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}body{background:#070707;color:#fff;-webkit-font-smoothing:antialiased}
-.hidden{display:none!important}.top{background:#d4a017;color:#000;text-align:center;padding:10px 14px;font-size:12px;font-weight:800;letter-spacing:.4px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 6%;border-bottom:1px solid #242424;background:#0a0a0a}
-.logo{font-weight:900;letter-spacing:2.5px;font-size:15px}.logo span,h1 span,.tag{color:#d4a017}.tag{letter-spacing:3.5px;font-size:11px;font-weight:900}
-.btn{background:linear-gradient(135deg,#f0c33c,#c99612);color:#000;border:0;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;letter-spacing:.2px}
-.btn2{background:#111;color:#fff;border:1px solid #3a3a3a;padding:14px 22px;border-radius:14px;font-weight:800;cursor:pointer}
-.full{width:100%;margin-top:14px}.hero{padding:76px 6%;max-width:900px}h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:18px 0}p{color:#b8b8b8;line-height:1.75;font-size:15px}
-.card,.box,.stat{background:linear-gradient(180deg,#141414,#101010);border:1px solid #292929;border-radius:20px;padding:24px;margin:14px 0;box-shadow:0 18px 40px rgba(0,0,0,.28)}
-.card h3{font-size:17px;letter-spacing:.2px;margin-bottom:8px}
-.auth{max-width:520px;margin:42px auto;padding:20px}.auth h2{font-size:34px;letter-spacing:-.8px;margin:10px 0}
-input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:14px;border:1px solid #333;background:#080808;color:#fff;font-size:15px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:#d4a017}
-#otpCode,#mfaCode,#mfaLoginCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
-.small{text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer;font-weight:700}
-.page{max-width:540px;margin:auto;padding:24px 18px 112px;min-height:100vh}
-.dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f0c33c,#b9870d);color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;border:2px solid #3a2d08}
-.profile{display:flex;gap:13px;align-items:center}.badge{display:inline-block;margin-top:5px;background:#d4a017;color:#000;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.3px}
-.pool{background:linear-gradient(135deg,#f5c542,#9a720c);color:#000;border-radius:24px;padding:26px;box-shadow:0 22px 45px rgba(212,160,23,.16)}.pool p{color:#332600}
-.amount{font-size:44px;font-weight:900;letter-spacing:-1px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}.quick button{background:#121212;border:1px solid #2b2b2b;color:#e8e8e8;border-radius:16px;padding:15px 3px;font-weight:800;cursor:pointer;font-size:11px;line-height:1.25}
-.quick span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 7px;border-radius:50%;background:#1d1a10;color:#d4a017;font-size:18px;border:1px solid #3a2d08}
-.reflink{display:flex;gap:10px}.reflink input{margin:0}
-.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(520px,calc(100% - 24px));background:rgba(18,18,18,.96);border:1px solid #333;border-radius:22px;display:grid;grid-template-columns:repeat(4,1fr);padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.bottom button{background:none;border:0;color:#aaa;font-weight:800;cursor:pointer;font-size:12px}.bottom span{display:block;font-size:21px;color:#d4a017;margin-bottom:3px}
-.back{background:#141414;border:1px solid #333;color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer}
-.row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #2b2b2b}.row span{color:#999}.row b{text-align:right;word-break:break-all}
-#toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:999px;font-weight:900;display:none;z-index:99;text-align:center;max-width:90%}
-#mfaQr{width:220px;height:220px;background:#fff;padding:10px;border-radius:16px;margin:16px auto;display:block}
-#wheel{width:280px;height:280px;margin:16px auto;border-radius:50%;border:8px solid #d4a017;transition:transform 5s;background:conic-gradient(#d4a017 0 45deg,#222 45deg 90deg,#f5c542 90deg 135deg,#333 135deg 180deg,#d4a017 180deg 225deg,#222 225deg 270deg,#f5c542 270deg 315deg,#111 315deg 360deg);display:flex;align-items:center;justify-content:center;color:#d4a017;font-weight:900;text-align:center}
-#processingOverlay{position:fixed;inset:0;background:#070707;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center}
-.spinner{width:90px;height:90px;margin:0 auto 22px;border-radius:50%;border:8px solid #2b2b2b;border-top-color:#d4a017;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:420px){h1{font-size:42px}.quick button{font-size:10px}.amount{font-size:38px}}
-.dot{display:none;width:9px;height:9px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 10px #ff2d2d;margin:4px auto 0}.dot.on{display:block}
-.payopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#0d0d0d;border:1px solid #3a2f10;color:#fff;border-radius:18px;padding:16px;margin:10px 0;cursor:pointer}.payopt:active{border-color:#d4a017}.paylogo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff}.payopt b{font-size:18px}.payopt small{display:block;color:#aaa;margin-top:3px}.payarrow{margin-left:auto;color:#d4a017;font-size:24px}
-.lockedDash .pool,.lockedDash .quick,.lockedDash>.grid,.lockedDash .bottom,.lockedDash>a{display:none!important}
-</style></head><body>
-<div class="top" id="topbar">Assignments at 9am and 7pm • Standard $3/day • Professional $7/day</div>
-<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#070707;color:#fff}
+.hidden{display:none!important}.wrap{max-width:760px;margin:auto;padding:24px 18px 60px}
+.tag{color:#d4a017;letter-spacing:3px;font-size:12px;font-weight:800}h1{margin:10px 0}p{color:#bbb;line-height:1.7}
+.card,.member{background:#121212;border:1px solid #2b2b2b;border-radius:20px;padding:22px;margin:14px 0}
+input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
+#otpCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
+.btn{background:#d4a017;color:#000;border:0;padding:13px 22px;border-radius:30px;font-weight:800;cursor:pointer;width:100%;margin-top:12px}
+.btn2{background:transparent;color:#fff;border:1px solid #555;padding:13px 22px;border-radius:30px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.tabs button{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:16px;padding:13px 2px;font-weight:800;cursor:pointer;font-size:12px}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:999;text-align:center;max-width:90%}
+</style></head><body><div class="wrap">
+<div class="tag">GLOBAL NETWORK</div><h1>Admin Panel</h1><p>Authorised access only.</p>
 
-<main id="home"><div class="hero"><div class="tag">CONNECT • PARTICIPATE • GROW</div><h1>Opportunity moves when we <span>connect.</span></h1>
-<p>Complete assignments at 9am and 7pm, earn in dollars, sell your earnings to verified vendors, and receive payment.</p>
-<p style="margin-top:24px"><button class="btn" onclick="show('register')">Create your account</button></p>
-<div class="card"><h3>How it works</h3><p>Activation: ₦25,000. Standard members earn $3 per day. Professional upgrade: ₦50,000, earn $7 per day. Vendor activation: ₦10,000. Referral reward: $3 for Standard members and $5 for Professional members when the referred person activates.</p></div></div></main>
+<div id="loginBox" class="card"><h3>Admin sign in</h3>
+<form id="loginForm"><input id="loginEmail" type="email" placeholder="Admin Gmail address" required=""><button class="btn">Send code</button></form></div>
 
-<div id="login" class="auth hidden"><div class="box"><div class="tag">MEMBER ACCESS</div><h2 id="loginWelcome">Welcome back.</h2>
-<p>Sign in securely with the Gmail address you registered with. We will send you a one-time sign-in code.</p>
-<form id="loginForm"><input id="loginEmail" type="email" placeholder="Gmail address" required=""><button class="btn full">Send sign-in code</button></form>
-<p class="small">New to GLOBAL NETWORK? <a onclick="show('register')">Create an account</a></p><p class="small"><a onclick="show('home')">Return to homepage</a></p></div></div>
+<div id="otpBox" class="card hidden"><h3>Enter your code</h3><p id="otpText"></p>
+<form id="otpForm"><input id="otpCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn">Verify and enter</button></form></div>
 
-<div id="register" class="auth hidden"><div class="box"><div class="tag">JOIN THE NETWORK</div><h2>Create your account.</h2><p>Activation fee: ₦25,000.</p>
-<form id="registerForm"><input id="fullName" placeholder="Full name" required=""><input id="regEmail" type="email" placeholder="Gmail" required=""><input id="phoneInput" placeholder="Phone number" required=""><input id="promo" placeholder="Referral code (if you have one)">
-<label><input type="checkbox" required="" style="width:auto"> I agree to platform rules.</label><button class="btn full">Create account and send code</button></form>
-<p class="small">Already registered? <a onclick="show('login')">Log in</a></p></div></div>
-
-<div id="otp" class="auth hidden"><div class="box"><div class="tag">EMAIL CODE</div><h2>Enter your code.</h2><p id="otpText"></p>
-<form id="otpForm"><input id="otpCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn full">Verify and enter</button></form>
-<p class="small"><a onclick="resendCode()">Resend code</a></p></div></div>
-
-<div id="mfaLogin" class="auth hidden"><div class="box"><div class="tag">TWO-FACTOR</div><h2>Authenticator code.</h2>
-<form id="mfaLoginForm"><input id="mfaLoginCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn full">Verify two-factor</button></form></div></div>
-
-<div id="dashboard" class="page hidden">
-<div class="dashhead"><div class="profile"><div class="avatar" id="avatar" onclick="openProfile()" style="cursor:pointer" title="Profile">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()" style="position:relative">◔<i class="dot" id="notifDot" style="position:absolute;top:6px;right:8px;margin:0"></i></button></div>
-<div id="activateBanner" class="card hidden" style="text-align:center;border-color:#d4a017"><div style="font-size:42px;color:#d4a017">⬢</div><h3>Account Locked</h3><p>Kindly activate your account to unlock assignments, Friday Spin, Sell Dollar and other member features.</p><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
-<div class="pool"><div style="display:flex;justify-content:space-between;align-items:center"><b>DOLLAR BALANCE</b><button id="balanceEye" onclick="toggleBalance()" style="background:none;border:0;font-size:26px;cursor:pointer">👁️</button></div><div class="amount" id="dollarBalance">****</div><p id="earningText"></p>
-</div>
-<div class="quick"><button onclick="openTasks()"><span>▦</span>Tasks<i class="dot" id="taskDot"></i></button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="location.href='support.html'"><span>✉</span>Support</button><button onclick="openHistory()"><span>↺</span>History</button></div>
-<div class="quick" id="featureMenu"><button onclick="show('upgradePage')"><span>↑</span>Upgrade</button><button onclick="openCompetition()"><span>♛</span>Competition<i class="dot" id="compDot"></i></button><button onclick="openSpin()"><span>◎</span>Friday Spin</button><button onclick="show('invitePage')"><span>＋</span>Invite</button><button onclick="show('vendorPage')"><span>⬢</span>Vendor</button></div>
-<div class="grid"><div class="stat"><p>REFERRALS</p><b id="refEarnings">$0.00</b></div><div class="stat"><p>DAILY EARNING</p><b id="dailyEarning">$3.00</b></div></div>
-
-</div>
-
-<div id="upgradePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Upgrade to Professional</h3><span></span></div><div class="card" id="upgradeCard"><h3>Upgrade to Professional</h3><div id="upgradeLocked"><p>Earn $7 per day. Upgrade fee: ₦50,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional</button></div><p id="upgradeDone" class="hidden">You are a Professional Member.</p></div>
-</div>
-<div id="invitePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Invite and Earn</h3><span></span></div><div class="card" id="inviteCard"><h3>Invite and Earn up to $5</h3><p>Standard: $3 per activated referral. Professional: $5.</p><div class="reflink"><input id="refLink" readonly=""><button class="btn" onclick="copyRef()">Copy</button></div></div>
-</div>
-<div id="vendorPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Vendor</h3><span></span></div><div class="card" id="vendorCard"><h3>Vendor</h3><div id="vendorLocked"><p>Vendor activation: ₦10,000.</p><button class="btn full" onclick="payVendor()">Activate Vendor</button></div>
-<div id="vendorArea" class="hidden"><p>Vendor activated.</p><input id="vendorRate" type="number" placeholder="Dollar price / rate in naira for $1"><input id="vendorCall" placeholder="Call number"><input id="vendorWhatsapp" placeholder="WhatsApp number"><label><input id="vendorOnline" type="checkbox" style="width:auto"> I am online</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
-</div>
-<div id="tasks" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Assignments</h3><span></span></div><div id="taskList"></div></div>
-<div id="sell" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Sell Dollar</h3><span></span></div><div id="vendorList"></div></div>
-<div id="spin" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Friday Spin</h3><span></span></div><div id="wheel">GLOBAL<br>NETWORK</div><p id="spinStatus" style="text-align:center"></p><button class="btn full" id="spinBtn" onclick="doSpin()">Spin Now</button></div>
-<div id="competitionPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Referral Competition</h3><span></span></div><div id="leaderboard"></div></div>
-<div id="historyPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>My History</h3><span></span></div><div id="historyList"></div></div>
-<div id="notificationsPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Notifications</h3><span></span></div><div id="notifList"></div></div>
-
-<div id="profilePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>My Profile</h3><span></span></div>
-<div class="card"><div class="profile"><div class="avatar" id="profileAvatar">G</div><div><h3 id="profileName">Member</h3><span class="badge" id="profileLevel">Standard</span></div></div>
-<div class="row"><span>Full name</span><b id="infoName">-</b></div><div class="row"><span>Gmail</span><b id="infoEmail">-</b></div>
-<div class="row"><span>Phone number</span><b id="infoPhone">-</b></div><div class="row"><span>Level</span><b id="infoLevel">-</b></div>
-<div class="row"><span>Activation</span><b id="infoActivated">-</b></div><div class="row"><span>Referral code</span><b id="infoRef">-</b></div>
-<div class="row"><span>Two-factor</span><b id="infoMfa">-</b></div></div>
-<div class="card"><h3>Edit profile</h3><input id="editName" placeholder="Full name"><input id="editPhone" placeholder="Phone number"><button class="btn full" onclick="saveProfileInfo()">Save changes</button></div>
-<div class="card"><h3>Two-factor authentication</h3><p id="mfaStatus"></p><div id="mfaSetup" class="hidden"><img id="mfaQr" alt="QR code"><p id="mfaSecret"></p><input id="mfaCode" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify and enable</button></div>
-<button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor</button><button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Disable two-factor</button></div>
-<a href="support.html"><button class="btn full">Contact Support</button></a><button class="btn2 full" onclick="logout()">Log out</button></div>
-<div id="processingOverlay"><div><div class="spinner"></div><div class="tag">GLOBAL NETWORK</div><h2 id="processingTitle" style="margin:12px 0">Activation processing</h2><p id="processingText">Please wait...</p></div></div>
-<div id="toast"></div>
+<div id="panel" class="hidden">
+<div class="card"><h3>Publish Assignment and Notify All Members</h3>
+<input id="adminTaskTitle" placeholder="Assignment title"><textarea id="adminTaskDesc" placeholder="Instructions / link"></textarea>
+<input id="adminTaskReward" type="number" step="0.01" placeholder="Reward in USD, e.g. 1.50">
+<button class="btn" onclick="adminAddAssignment()">Publish and notify all members</button></div>
+<div class="card"><h3>Announce Referral Competition</h3><p>Tell all members the date the competition will start.</p><input id="compDate" type="date"><textarea id="compMsg">Refer the most activated members and win $100, $70, $40, $30 or $15.</textarea><button class="btn" onclick="announceCompetition()">Send announcement to all members</button></div>
+<p id="adminStats"></p>
+<div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button><button onclick="adminTab('status')">Status Posts</button><button onclick="adminTab('submissions')">Submissions</button><button onclick="adminTab('sales')">Dollar Sales</button></div>
+<div id="adminContent"></div>
+<button class="btn2" onclick="logout()">Log out</button>
+<a href="index.html"><button class="btn2">Back to main site</button></a>
+</div></div><div id="toast"></div>
 <script>
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
-const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
-const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let balanceHidden=true;let payoutMethod="",payoutDetails="";let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
-const $=id=>document.getElementById(id);
-const usd=v=>"$"+Number(v||0).toFixed(2);
-const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const myCode=u=>u.id.replace(/-/g,"").slice(0,8).toUpperCase();
-function showProcessing(title,text,ms,done){$("processingTitle").textContent=title;$("processingText").textContent=text||"Please wait...";$("processingOverlay").style.display="flex";setTimeout(()=>{$("processingOverlay").style.display="none";if(done)done()},ms||2500)}
-function notify(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4500)}
-function show(page){if(page==="login"){const n=localStorage.getItem("gn_name");if(n)$("loginWelcome").textContent="Welcome back, "+n+"."}
-["home","login","register","otp","mfaLogin","dashboard","upgradePage","invitePage","vendorPage","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage"].forEach(id=>$(id).classList.toggle("hidden",id!==page));
-const app=["dashboard","upgradePage","invitePage","vendorPage","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage"].includes(page);
-$("topbar").classList.toggle("hidden",app);$("mainnav").classList.toggle("hidden",app);window.scrollTo(0,0)}
-const isActivated=()=>!!currentProfile?.activated||currentUser?.email===ADMIN_EMAIL||(currentUser&&localStorage.getItem("gn_activated_"+currentUser.id)==="1");
-const isVendor=()=>!!currentProfile?.vendor_activated||currentUser?.email===ADMIN_EMAIL;
-const isPro=()=>currentProfile?.account_level==="professional";
-function toggleBalance(){balanceHidden=!balanceHidden;loadBalance()}
-function scrollToCard(id){document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"start"})}
-function requireActivation(){if(isActivated())return true;notify("Please activate your account first.");return false}
-async function copyRef(){try{await navigator.clipboard.writeText($("refLink").value)}catch(e){}notify("Referral link copied.")}
-async function saveProfile(user){if(!user)return null;
-const ex=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
-const ref=(user.user_metadata?.referred_by||pendingData.referred_by||"").trim().toUpperCase()||null;
-if(!ex.data){const ins=await db.from("profiles").insert({id:user.id,email:user.email,full_name:user.user_metadata?.full_name||pendingData.full_name||"",phone:user.user_metadata?.phone||pendingData.phone||"",role:user.email===ADMIN_EMAIL?"admin":"member",activated:user.email===ADMIN_EMAIL,vendor_activated:user.email===ADMIN_EMAIL,account_level:"standard",referral_code:myCode(user),referred_by:ref===myCode(user)?null:ref,dollar_balance:0}).select().single();currentProfile=ins.data}
-else{const u={referral_code:ex.data.referral_code||myCode(user),account_level:ex.data.account_level||"standard",email:user.email};
-if(!ex.data.referred_by&&ref&&ref!==myCode(user))u.referred_by=ref;
-if(!ex.data.full_name&&(user.user_metadata?.full_name||pendingData.full_name))u.full_name=user.user_metadata?.full_name||pendingData.full_name;
-if(!ex.data.phone&&(user.user_metadata?.phone||pendingData.phone))u.phone=user.user_metadata?.phone||pendingData.phone;
-const upd=await db.from("profiles").update(u).eq("id",user.id).select().single();currentProfile=upd.data||ex.data}
-return currentProfile}
-async function sendCode(email,data,isRegister){pendingEmail=email.trim().toLowerCase();pendingData=data||{};pendingRegister=!!isRegister;notify("Sending your code...");
-const r=await db.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:pendingRegister,data:pendingData,emailRedirectTo:location.origin+location.pathname}});
-if(r.error){notify(pendingRegister?r.error.message:"This email is not registered. Please create an account first.");return}
-$("otpText").textContent="We sent a 6-digit code to "+pendingEmail;show("otp");notify("Code sent.")}
-function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData,pendingRegister)}
-$("loginForm").addEventListener("submit",e=>{e.preventDefault();sendCode($("loginEmail").value,{},false)});
-$("registerForm").addEventListener("submit",e=>{e.preventDefault();showProcessing("Creating your account","GLOBAL NETWORK is processing your registration...",2500,()=>sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone:$("phoneInput").value.trim(),referred_by:$("promo").value.trim().toUpperCase()},true))});
-$("otpForm").addEventListener("submit",async e=>{e.preventDefault();
-const r=await db.auth.verifyOtp({email:pendingEmail,token:$("otpCode").value.trim(),type:"email"});
-if(r.error){notify(r.error.message);return}currentUser=r.data.user;await saveProfile(currentUser);
-const aal=await db.auth.mfa.getAuthenticatorAssuranceLevel();
-if(aal.data&&aal.data.nextLevel==="aal2"&&aal.data.currentLevel!=="aal2"){show("mfaLogin");return}
-openDashboard()});
-$("mfaLoginForm").addEventListener("submit",async e=>{e.preventDefault();
-const f=await db.auth.mfa.listFactors();const factor=f.data?.totp?.find(x=>x.status==="verified");
-if(!factor){notify("No authenticator found.");return}
-const ch=await db.auth.mfa.challenge({factorId:factor.id});if(ch.error){notify(ch.error.message);return}
-const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:ch.data.id,code:$("mfaLoginCode").value.trim()});
-if(v.error){notify(v.error.message);return}openDashboard()});
-function openDashboard(){show("dashboard");loadBalance()}
-async function checkActivationPayment(){if(currentProfile?.activated)return;const r=await db.from("activation_payments").select("*").eq("user_id",currentUser.id).limit(1);if(r.data?.length){const u=await db.from("profiles").update({activated:true}).eq("id",currentUser.id).select().single();if(u.data)currentProfile=u.data}}
-async function loadIndicators(){try{const a=await db.from("assignments").select("id").limit(1);document.getElementById("taskDot")?.classList.toggle("on",!!a.data?.length);
-const c=await db.from("support_messages").select("id").eq("subject","COMPETITION_START").limit(1);document.getElementById("compDot")?.classList.toggle("on",!!c.data?.length);
-const m=await db.from("support_messages").select("id").eq("subject","ADMIN MESSAGE TO: "+currentUser.email).limit(1);
-const sale=await db.from("dollar_sales").select("id").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).in("status",["vendor_paid","completed","disputed"]).limit(1);
-document.getElementById("notifDot")?.classList.toggle("on",!!(m.data?.length||sale.data?.length))}catch(e){}}
-async function loadBalance(){if(!currentUser)return;await saveProfile(currentUser);await checkActivationPayment();const p=currentProfile||{};
-const name=(p.full_name||currentUser.user_metadata?.full_name||currentUser.email.split("@")[0]).trim();
-const first=name.split(" ")[0];localStorage.setItem("gn_name",first);
-$("dashName").textContent="Welcome back, "+first;$("avatar").textContent=(name[0]||"G").toUpperCase();
-$("levelBadge").textContent=isPro()?"Professional • $7/day":"Standard • $3/day";
-$("dollarBalance").textContent=balanceHidden?"****":usd(p.dollar_balance);$("balanceEye").textContent=balanceHidden?"👁️":"🙈";$("refEarnings").textContent=usd(p.referral_earnings);
-$("dailyEarning").textContent=isPro()?"$7.00":"$3.00";$("earningText").textContent=isPro()?"Professional level: $7 per day":"Standard level: $3 per day";
-$("refLink").value=location.origin+location.pathname+"?ref="+(p.referral_code||myCode(currentUser));
-$("activateBanner").classList.toggle("hidden",isActivated());document.getElementById("dashboard").classList.toggle("lockedDash",!isActivated());
-$("upgradeLocked").classList.toggle("hidden",isPro());$("upgradeDone").classList.toggle("hidden",!isPro());
-$("vendorLocked").classList.toggle("hidden",isVendor());$("vendorArea").classList.toggle("hidden",!isVendor());
-if(p.vendor_rate)$("vendorRate").value=p.vendor_rate;if(p.phone)$("vendorCall").value=p.phone;if(p.whatsapp)$("vendorWhatsapp").value=p.whatsapp;$("vendorOnline").checked=!!p.vendor_online;loadMyRefCount();loadIndicators()}
-function openProfile(){if(!requireActivation())return;show("profilePage");loadProfilePage()}
-async function loadProfilePage(){await saveProfile(currentUser);const p=currentProfile||{};
-const name=p.full_name||currentUser.user_metadata?.full_name||"Member";
-$("profileName").textContent=name;$("profileAvatar").textContent=(name[0]||"G").toUpperCase();
-$("profileLevel").textContent=isPro()?"Professional":"Standard";
-$("infoName").textContent=name;$("infoEmail").textContent=currentUser.email;
-$("infoPhone").textContent=p.phone||currentUser.user_metadata?.phone||"Not added";
-$("infoLevel").textContent=isPro()?"Professional":"Standard";
-$("infoActivated").textContent=isActivated()?"Activated":"Not activated";
-$("infoRef").textContent=p.referral_code||myCode(currentUser);
-$("editName").value=name==="Member"?"":name;$("editPhone").value=p.phone||"";
-const f=await db.auth.mfa.listFactors();const verified=f.data?.totp?.find(x=>x.status==="verified");
-$("infoMfa").textContent=verified?"On":"Off";
-$("mfaStatus").textContent=verified?"Two-factor authentication is on.":"Set up an authenticator app for extra security.";
-$("mfaBtn").classList.toggle("hidden",!!verified);$("mfaOffBtn").classList.toggle("hidden",!verified);
-if(verified)mfaFactorId=verified.id}
-async function saveProfileInfo(){const nm=$("editName").value.trim();const ph=$("editPhone").value.trim();
-if(!nm||!ph){notify("Enter your full name and phone number.");return}
-const r=await db.from("profiles").update({full_name:nm,phone:ph,email:currentUser.email}).eq("id",currentUser.id).select().single();
-if(r.error){notify(r.error.message);return}currentProfile=r.data;
-await db.auth.updateUser({data:{full_name:nm,phone:ph}});
-loadProfilePage();loadBalance();notify("Your profile has been saved.")}
-async function startMfaSetup(){const f=await db.auth.mfa.listFactors();
-for(const x of (f.data?.totp||[])){if(x.status!=="verified")await db.auth.mfa.unenroll({factorId:x.id})}
-const r=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"GLOBAL NETWORK"});
-if(r.error){notify(r.error.message);return}mfaFactorId=r.data.id;
-$("mfaQr").src=r.data.totp.qr_code;$("mfaSecret").textContent=r.data.totp.secret;
-$("mfaSetup").classList.remove("hidden");$("mfaBtn").classList.add("hidden")}
-async function verifyMfaSetup(){const ch=await db.auth.mfa.challenge({factorId:mfaFactorId});
-if(ch.error){notify(ch.error.message);return}
-const v=await db.auth.mfa.verify({factorId:mfaFactorId,challengeId:ch.data.id,code:$("mfaCode").value.trim()});
-if(v.error){notify(v.error.message);return}$("mfaSetup").classList.add("hidden");loadProfilePage();notify("Two-factor enabled.")}
-async function turnOffMfa(){if(!confirm("Disable two-factor?"))return;
-const r=await db.auth.mfa.unenroll({factorId:mfaFactorId});if(r.error){notify(r.error.message);return}loadProfilePage()}
-async function logout(){await db.auth.signOut();currentUser=null;currentProfile=null;show("home")}
-function pay(amount,table,prefix,done){const reference=prefix+Date.now();
-new PaystackPop().newTransaction({key:PAYSTACK_KEY,email:currentUser.email,amount:amount*100,currency:"NGN",reference,
-onSuccess:async tx=>{await db.from(table).insert({user_id:currentUser.id,email:currentUser.email,amount:amount,reference:tx.reference||reference,status:"confirmed"});await done()},
-onCancel:()=>notify("Payment cancelled.")})}
-function unlockActivationUI(){if(currentUser)localStorage.setItem("gn_activated_"+currentUser.id,"1");currentProfile={...(currentProfile||{}),activated:true};$("activateBanner")?.classList.add("hidden");$("processingOverlay").style.display="none";show("dashboard")}
-function payActivation(){if(isActivated()){notify("Already activated.");return}
-$("processingTitle").textContent="Activation processing";$("processingText").textContent="Please wait...";$("processingOverlay").style.display="flex";
-setTimeout(()=>{$("processingOverlay").style.display="none";
-pay(25000,"activation_payments","GN-",async()=>{unlockActivationUI();notify("Account activated.");let r=await db.from("profiles").update({activated:true,activated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();if(r.error)r=await db.from("profiles").update({activated:true}).eq("id",currentUser.id).select().single();if(r.data)currentProfile={...r.data,activated:true};unlockActivationUI();await payReferralReward();loadBalance()})},3000)}
-function payUpgrade(){if(!requireActivation()||isPro())return;
-pay(50000,"upgrade_payments","GN-PRO-",async()=>{const r=await db.from("profiles").update({account_level:"professional",professional_paid_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;loadBalance();notify("Professional level activated.")})}
-function payVendor(){if(!requireActivation()||isVendor())return;
-pay(10000,"vendor_payments","GN-VENDOR-",async()=>{const r=await db.from("profiles").update({vendor_activated:true,is_vendor:true,vendor_paid_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;loadBalance();notify("Vendor activated.")})}
-async function saveVendor(){const call=$("vendorCall").value.trim();const wa=$("vendorWhatsapp").value.trim();if(!call||!wa){notify("Enter your call number and WhatsApp number.");return}const r=await db.from("profiles").update({vendor_rate:Number($("vendorRate").value||0),vendor_online:$("vendorOnline").checked,is_vendor:true,phone:call,whatsapp:wa}).eq("id",currentUser.id).select().single();
-if(r.error){notify(r.error.message);return}currentProfile=r.data;notify("Vendor rate saved.")}
-async function submitProof(id,title,reward){const proof=$("proof-"+id).value.trim();if(!proof){notify("Paste your proof link or write your proof first.");return}
-const r=await db.from("assignment_submissions").insert({assignment_id:id,assignment_title:title,reward:reward,user_id:currentUser.id,email:currentUser.email,proof:proof,status:"pending"});
-if(r.error){notify(r.error.message);return}notify("Proof submitted. Waiting for admin approval.");openTasks()}
-async function openTasks(){if(!requireActivation())return;show("tasks");
-const r=await db.from("assignments").select("*").order("created_at",{ascending:false}).limit(20);
-const sub=await db.from("assignment_submissions").select("*").eq("user_id",currentUser.id);
-const mine={};(sub.data||[]).forEach(x=>mine[x.assignment_id]=x);
-$("taskList").innerHTML=(r.data||[]).map(a=>{const m=mine[a.id];return '<div class="card"><h3>'+esc(a.title||"Assignment")+'</h3><p>'+esc(a.description||"")+'</p><p><b>'+usd(a.reward||1.5)+'</b></p>'+(m?'<p>Status: <b>'+esc(m.status)+'</b></p>'+(m.status==="approved"?'<p>Reward credited to your dollar balance.</p>':""):'<input id="proof-'+a.id+'" placeholder="Paste proof link or write your proof"><button class="btn full" onclick="submitProof(\''+a.id+'\',\''+esc(a.title||"Assignment").replace(/'/g,"")+'\','+Number(a.reward||1.5)+')">Submit proof</button>')+'</div>'}).join("")||'<div class="card"><p>No assignments yet. Check at 9am or 7pm.</p></div>'}
-async function openSell(){if(!requireActivation())return;show("sell");
-if(!payoutDetails){$("vendorList").innerHTML='<div class="card"><h3>How would you like to receive your payment?</h3>'
-+'<button class="payopt" onclick="selectPayout(\'BTC\')"><span class="paylogo" style="background:#f7931a">₿</span><span><b>Bitcoin</b><small>BTC wallet</small></span><span class="payarrow">›</span></button>'
-+'<button class="payopt" onclick="selectPayout(\'USDT\')"><span class="paylogo" style="background:#26a17b">₮</span><span><b>Tether</b><small>USDT wallet</small></span><span class="payarrow">›</span></button>'
-+'<button class="payopt" onclick="selectPayout(\'PayPal\')"><span class="paylogo" style="background:#0070ba;font-style:italic">P</span><span><b>PayPal</b><small>PayPal email</small></span><span class="payarrow">›</span></button>'
-+'<button class="payopt" onclick="selectPayout(\'Naira\')"><span class="paylogo" style="background:#008751">₦</span><span><b>Naira</b><small>Bank transfer</small></span><span class="payarrow">›</span></button></div>';return}
-const r=await db.from("profiles").select("*").eq("is_vendor",true).eq("vendor_online",true);
-let html=(r.data||[]).filter(v=>v.id!==currentUser.id).map(v=>'<div class="card"><h3>'+esc(v.full_name||"Vendor")+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||"")+'</p><input id="sellAmt-'+v.id+'" type="number" step="0.01" placeholder="Amount in dollars, e.g. 10"><button class="btn full" onclick="createSale(\''+v.id+'\',\''+esc(v.email||"")+'\','+Number(v.vendor_rate||0)+')">Sell to this vendor</button><button class="btn2 full" onclick="reportVendor(\''+v.id+'\',\''+esc(v.email||"")+'\')">Report this vendor</button></div>').join("")||'<div class="card"><p>No vendors online.</p></div>';
-html+='<h3 style="margin:22px 0 8px">My Dollar Sales</h3><div id="mySales"><p>Loading...</p></div>';
-$("vendorList").innerHTML=html;loadMySales()}
-function selectPayout(method){payoutMethod=method;
-if(method==="Naira"){$("vendorList").innerHTML='<div class="card"><h3>Naira Bank Payment</h3><select id="bankSelect" style="width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff"><option value="044">Access Bank</option><option value="058">GTBank</option><option value="011">First Bank</option><option value="033">UBA</option><option value="057">Zenith Bank</option><option value="999992">OPay</option><option value="999991">PalmPay</option><option value="50515">Moniepoint</option><option value="50211">Kuda Bank</option><option value="070">Fidelity Bank</option><option value="214">FCMB</option><option value="221">Stanbic IBTC</option><option value="232">Sterling Bank</option><option value="032">Union Bank</option><option value="035">Wema Bank</option><option value="076">Polaris Bank</option><option value="050">Ecobank</option><option value="082">Keystone Bank</option><option value="101">Providus Bank</option><option value="301">Jaiz Bank</option></select><input id="accountNumber" inputmode="numeric" maxlength="10" placeholder="Account number"><input id="accountName" placeholder="Account name will appear here"><button class="btn full" onclick="verifyAccount()">Verify account name</button><button class="btn full" onclick="savePayout()">Continue</button><button class="btn2 full" onclick="payoutDetails=\'\';openSell()">Back</button></div>';return}
-const label=method==="PayPal"?"PayPal email address":method+" wallet address";
-$("vendorList").innerHTML='<div class="card"><h3>'+method+' Payment</h3><input id="payoutInput" placeholder="'+label+'"><button class="btn full" onclick="savePayout()">Continue</button><button class="btn2 full" onclick="payoutDetails=\'\';openSell()">Back</button></div>'}
-async function verifyAccount(){const bank=$("bankSelect");const acct=$("accountNumber").value.trim();
-if(acct.length!==10){notify("Enter correct 10-digit account number.");return}
-notify("Checking account name...");
-const r=await db.functions.invoke("resolve-bank",{body:{account_number:acct,bank_code:bank.value}});
-if(r.error||!r.data?.account_name){notify("Account name could not load automatically. Type the account name yourself.");return}
-$("accountName").value=r.data.account_name;notify("Account name found: "+r.data.account_name)}
-function savePayout(){if(payoutMethod==="Naira"){const bank=$("bankSelect");const acct=$("accountNumber").value.trim();const name=$("accountName").value.trim();
-if(acct.length!==10||!name){notify("Enter account number and account name.");return}
-payoutDetails=bank.options[bank.selectedIndex].text+" | "+acct+" | "+name}
-else{const v=$("payoutInput").value.trim();if(!v){notify("Enter your payment details.");return}payoutDetails=v}
-openSell()}
-async function createSale(vendorId,vendorEmail,rate){await saveProfile(currentUser);
-const amount=Number(document.getElementById("sellAmt-"+vendorId)?.value||0);
-if(!amount||amount<=0){notify("Enter the dollar amount.");return}
-if(amount>Number(currentProfile.dollar_balance||0)){notify("Insufficient dollar balance.");return}
-if(!confirm("Sell $"+amount.toFixed(2)+" for ₦"+(amount*rate).toLocaleString()+"? Your dollar will be held until you confirm the vendor has paid you."))return;
-const upd=await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)-amount}).eq("id",currentUser.id).select().single();
-if(upd.error){notify(upd.error.message);return}currentProfile=upd.data;
-const r=await db.from("dollar_sales").insert({seller_id:currentUser.id,seller_email:currentUser.email,vendor_id:vendorId,vendor_email:vendorEmail,amount_usd:amount,rate:rate,amount_ngn:amount*rate,status:"pending",payout_method:payoutMethod,payout_details:payoutDetails}).select().single();
-if(r.error){await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)+amount}).eq("id",currentUser.id);notify(r.error.message);return}
-await db.from("support_messages").insert({name:"GLOBAL NETWORK Team",email:vendorEmail,subject:"ADMIN MESSAGE TO: "+vendorEmail,message:"A member wants to sell $"+amount.toFixed(2)+" to you for ₦"+(amount*rate).toLocaleString()+". Open Sell Dollar to see the sale and pay the member."});
-loadBalance();openSell();notify("Sale created. Dollar held. Wait for vendor payment.")}
-async function loadMySales(){const el=document.getElementById("mySales");if(!el)return;
-const r=await db.from("dollar_sales").select("*").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(30);
-if(r.error){el.innerHTML='<div class="card"><p>'+esc(r.error.message)+'</p></div>';return}
-el.innerHTML=(r.data||[]).map(x=>{const mine=x.seller_id===currentUser.id;let btn="";
-if(!mine&&x.status==="pending")btn='<button class="btn full" onclick="vendorPaid(\''+x.id+'\')">I have paid the naira</button>';
-if(mine&&x.status==="vendor_paid")btn='<button class="btn full" onclick="confirmSale(\''+x.id+'\')">I confirm I received the naira</button><button class="btn2 full" onclick="disputeSale(\''+x.id+'\')">I did not receive it</button>';
-if(mine&&x.status==="pending")btn='<button class="btn2 full" onclick="cancelSale(\''+x.id+'\')">Cancel and refund my dollar</button>';
-return '<div class="card"><h3>'+(mine?"You are selling":"Member is selling to you")+' $'+Number(x.amount_usd).toFixed(2)+'</h3><p>₦'+Number(x.amount_ngn).toLocaleString()+' • Rate ₦'+Number(x.rate).toLocaleString()+'</p><p>Status: '+esc(x.status)+'</p><p>'+esc(mine?x.vendor_email:x.seller_email)+'</p>'+btn+'</div>'}).join("")||'<div class="card"><p>No dollar sales yet.</p></div>'}
-async function vendorPaid(id){const r=await db.from("dollar_sales").update({status:"vendor_paid"}).eq("id",id).eq("vendor_id",currentUser.id);
-notify(r.error?r.error.message:"Marked as paid. Waiting for user confirmation.");loadMySales()}
-async function confirmSale(id){const q=await db.from("dollar_sales").select("*").eq("id",id).single();const x=q.data;
-if(!x||x.status!=="vendor_paid"){notify("Sale not ready.");return}
-if(!confirm("Confirm you truly received ₦"+Number(x.amount_ngn).toLocaleString()+"? The dollar will now enter vendor balance."))return;
-const v=await db.from("profiles").select("*").eq("id",x.vendor_id).single();
-await db.from("profiles").update({dollar_balance:Number(v.data.dollar_balance||0)+Number(x.amount_usd)}).eq("id",x.vendor_id);
-await db.from("dollar_sales").update({status:"completed",completed_at:new Date().toISOString()}).eq("id",id);
-notify("Confirmed. Dollar sent to vendor.");loadMySales()}
-async function cancelSale(id){const q=await db.from("dollar_sales").select("*").eq("id",id).single();const x=q.data;
-if(!x||x.status!=="pending")return;
-await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance||0)+Number(x.amount_usd)}).eq("id",currentUser.id);
-await db.from("dollar_sales").update({status:"cancelled"}).eq("id",id);
-await saveProfile(currentUser);loadBalance();notify("Sale cancelled and dollar refunded.");loadMySales()}
-async function disputeSale(id){await db.from("dollar_sales").update({status:"disputed"}).eq("id",id);
-await db.from("support_messages").insert({name:currentProfile?.full_name||"",email:currentUser.email,subject:"DOLLAR SALE DISPUTE",message:"Sale ID: "+id+" | User says naira was not received."});
-notify("Dispute sent to admin. Dollar remains held.");loadMySales()}
-async function reportVendor(id,email){const reason=prompt("Why are you reporting this vendor?");if(!reason)return;
-const r=await db.from("support_messages").insert({name:currentProfile?.full_name||"",email:currentUser.email,subject:"VENDOR REPORT: "+email,message:"Vendor ID: "+id+" | Vendor: "+email+" | Reporter: "+currentUser.email+" | Reason: "+reason});
-notify(r.error?r.error.message:"Report submitted.")}
-async function payReferralReward(){try{const p=currentProfile;if(!p?.referred_by||p.referral_reward_paid)return;
-const r=await db.from("profiles").select("*").eq("referral_code",p.referred_by).maybeSingle();
-if(!r.data||r.data.id===currentUser.id)return;const reward=r.data.account_level==="professional"?5:3;
-await db.from("profiles").update({dollar_balance:Number(r.data.dollar_balance||0)+reward,referral_earnings:Number(r.data.referral_earnings||0)+reward}).eq("id",r.data.id);
-await db.from("profiles").update({referral_reward_paid:true}).eq("id",currentUser.id)}catch(e){}}
-async function openNotifications(){if(!requireActivation())return;show("notificationsPage");
-const an=await db.from("support_messages").select("*").eq("subject","COMPETITION_ANNOUNCEMENT").order("created_at",{ascending:false}).limit(5);
-const m=await db.from("support_messages").select("*").eq("subject","ADMIN MESSAGE TO: "+currentUser.email).order("created_at",{ascending:false}).limit(20);
-const a=await db.from("assignments").select("*").order("created_at",{ascending:false}).limit(30);
-let html=(an.data||[]).map(x=>'<div class="card" id="competitionCard"><h3>Referral Competition</h3><p>'+esc(x.message)+'</p></div>').join("");
-html+=(m.data||[]).map(x=>'<div class="card"><h3>Message from GLOBAL NETWORK</h3><p>'+esc(x.message)+'</p><button class="btn full" onclick="replyToAdmin()">Reply</button></div>').join("");
-const sales=await db.from("dollar_sales").select("*").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(20);
-html+=(sales.data||[]).map(x=>'<div class="card"><h3>'+(x.status==="completed"?"Payment successful":x.status==="vendor_paid"?"Vendor says payment sent":x.status==="disputed"?"Sale dispute":"Dollar sale update")+'</h3><p>$'+Number(x.amount_usd).toFixed(2)+' • ₦'+Number(x.amount_ngn).toLocaleString()+' • '+esc(x.status)+'</p><button class="btn full" onclick="openHistory()">View History</button></div>').join("");
-html+=(a.data||[]).map(x=>'<div class="card"><h3>New assignment</h3><p>'+esc(x.title)+'</p><button class="btn full" onclick="openTasks()">View Assignments</button></div>').join("");
-$("notifList").innerHTML=html||'<div class="card"><p>No notifications yet.</p></div>'}
-async function replyToAdmin(){const msg=prompt("Explain what happened.");if(!msg)return;
-const r=await db.from("support_messages").insert({name:currentProfile?.full_name||"",email:currentUser.email,subject:"VENDOR REPLY FROM: "+currentUser.email,message:msg});
-notify(r.error?r.error.message:"Reply sent.")}
-let spinning=false,wheelDeg=0;
-function openSpin(){if(!requireActivation())return;show("spin");spinStatus()}
-function spinStatus(){const today=new Date();const admin=currentUser?.email===ADMIN_EMAIL;
-const done=currentProfile?.last_spin_date===today.toISOString().slice(0,10);
-$("spinStatus").textContent=admin?"Admin test mode.":today.getDay()!==5?"Spin is available every Friday.":done?"You already spun today.":"Your spin is ready.";
-$("spinBtn").disabled=spinning||(!admin&&(today.getDay()!==5||done))}
-async function doSpin(){if(spinning||!requireActivation())return;await saveProfile(currentUser);
-const today=new Date();const todayStr=today.toISOString().slice(0,10);const admin=currentUser.email===ADMIN_EMAIL;
-if(!admin&&today.getDay()!==5){notify("Friday only.");return}
-if(!admin&&currentProfile?.last_spin_date===todayStr){notify("Already spun today.");return}
-spinning=true;spinStatus();
-const prizes=[0.2,0.5,1,0.2,2,0.5,3,0];const idx=Math.floor(Math.random()*prizes.length);const prize=prizes[idx];
-wheelDeg+=2160+(360-idx*45-22.5)-(wheelDeg%360);$("wheel").style.transform="rotate("+wheelDeg+"deg)";
-setTimeout(async()=>{const upd={dollar_balance:Number(currentProfile.dollar_balance||0)+prize};
-if(!admin)upd.last_spin_date=todayStr;
-const r=await db.from("profiles").update(upd).eq("id",currentUser.id).select().single();
-spinning=false;if(r.error){notify(r.error.message);return}currentProfile=r.data;loadBalance();spinStatus();
-notify(prize>0?"You won $"+prize.toFixed(2):"Try again next Friday.")},5200)}
 const PRIZES=[100,70,40,30,15];
-async function getLeaderboard(){const r=await db.from("profiles").select("id,full_name,email,referral_code,referred_by,activated,activated_at");
-const all=r.data||[];const st=await db.from("support_messages").select("*").eq("subject","COMPETITION_START").order("created_at",{ascending:false}).limit(1);
-const start=st.data?.[0]?.message||null;const counts={};
-all.forEach(x=>{if(x.activated&&x.referred_by&&(!start||(x.activated_at&&x.activated_at>=start)))counts[x.referred_by]=(counts[x.referred_by]||0)+1});
+const supabaseClient=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
+let currentUser=null,pendingEmail='';
+const $=id=>document.getElementById(id);
+const usd=v=>'$'+Number(v||0).toFixed(2);
+const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function notify(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',5000)}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();
+pendingEmail=$('loginEmail').value.trim().toLowerCase();
+if(pendingEmail!==ADMIN_EMAIL){notify('Access denied. This page is for the administrator only.');return}
+notify('Sending your code...');
+const r=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+if(r.error){notify('This email is not registered.');return}
+$('otpText').textContent='We sent a 6-digit code to '+pendingEmail;
+$('loginBox').classList.add('hidden');$('otpBox').classList.remove('hidden')});
+$('otpForm').addEventListener('submit',async e=>{e.preventDefault();
+const r=await supabaseClient.auth.verifyOtp({email:pendingEmail,token:$('otpCode').value.trim(),type:'email'});
+if(r.error){notify(r.error.message);return}
+if(r.data.user.email!==ADMIN_EMAIL){await supabaseClient.auth.signOut();notify('Access denied.');return}
+currentUser=r.data.user;openPanel()});
+function openPanel(){$('loginBox').classList.add('hidden');$('otpBox').classList.add('hidden');$('panel').classList.remove('hidden');adminTab('members')}
+async function logout(){await supabaseClient.auth.signOut();location.reload()}
+async function adminAddAssignment(){
+const title=$('adminTaskTitle').value.trim(),description=$('adminTaskDesc').value.trim(),reward=Number($('adminTaskReward').value||1.5);
+if(!title){notify('Please enter an assignment title.');return}
+const r=await supabaseClient.from('assignments').insert({title,description,reward});
+if(r.error){notify(r.error.message);return}
+$('adminTaskTitle').value='';$('adminTaskDesc').value='';$('adminTaskReward').value='';
+const e=await supabaseClient.functions.invoke('notify-assignment',{body:{title,description,reward}});
+notify(e.error?'Assignment published. In-app notifications are ready; email delivery is not yet configured.':'Assignment published and all members have been notified.')}
+async function getLeaderboard(){
+const r=await supabaseClient.from('profiles').select('id,full_name,email,referral_code,referred_by,activated,activated_at,dollar_balance,competition_paid');
+const all=r.data||[];
+const st=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_START').order('created_at',{ascending:false}).limit(1);
+window.compStart=st.data?.[0]?.message||null;
+const counts={};
+all.forEach(x=>{if(x.activated&&x.referred_by&&(!window.compStart||(x.activated_at&&x.activated_at>=window.compStart)))counts[x.referred_by]=(counts[x.referred_by]||0)+1});
 return all.map(x=>({...x,refCount:counts[x.referral_code]||0})).filter(x=>x.refCount>0).sort((a,b)=>b.refCount-a.refCount)}
-async function loadMyRefCount(){try{const an=await db.from("support_messages").select("*").eq("subject","COMPETITION_ANNOUNCEMENT").order("created_at",{ascending:false}).limit(1);
-if(an.data?.[0])$("compAnnounce").textContent=an.data[0].message;
-const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
-$("myRefCount").textContent=me?"You have "+me.refCount+" activated referral(s). Position #"+(lb.indexOf(me)+1):"You have 0 activated referrals yet."}catch(e){}}
-async function openCompetition(){show("competitionPage");const lb=await getLeaderboard();
-$("leaderboard").innerHTML=lb.slice(0,20).map((x,i)=>'<div class="card"><h3>'+(i+1)+'. '+esc((x.full_name||"Member").split(" ")[0])+'</h3><p>'+x.refCount+' activated referral(s)'+(i<5?" • Prize $"+PRIZES[i]:"")+'</p></div>').join("")||'<div class="card"><p>No activated referrals yet.</p></div>'}
-async function openHistory(){show("historyPage");$("historyList").innerHTML='<div class="card"><p>Loading history...</p></div>';
-const tables=[["activation_payments","Account Activation"],["upgrade_payments","Professional Upgrade"],["vendor_payments","Vendor Activation"]];
-let items=[];
-for(const [table,label] of tables){const r=await db.from(table).select("*").eq("user_id",currentUser.id);(r.data||[]).forEach(x=>items.push({label,amount:x.amount,reference:x.reference,date:x.created_at}))}
-items.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
-let html='<div class="card"><h3>Account Summary</h3><div class="row"><span>Dollar balance</span><b>'+usd(currentProfile?.dollar_balance)+'</b></div><div class="row"><span>Referral earnings</span><b>'+usd(currentProfile?.referral_earnings)+'</b></div><div class="row"><span>Level</span><b>'+(isPro()?"Professional":"Standard")+'</b></div><div class="row"><span>Activation</span><b>'+(isActivated()?"Activated":"Not activated")+'</b></div></div>';
-html+=items.map(x=>'<div class="card"><h3>'+esc(x.label)+'</h3><p>₦'+Number(x.amount||0).toLocaleString()+'</p><p>'+esc(x.reference||"")+'</p><p>'+(x.date?new Date(x.date).toLocaleString():"")+'</p></div>').join("");
-$("historyList").innerHTML=html+(items.length?"":'<div class="card"><p>No payment history yet.</p></div>')}
-const ref=new URLSearchParams(location.search).get("ref");if(ref){$("promo").value=ref;show("register")}
-(async()=>{const s=await db.auth.getSession();if(s.data.session?.user){currentUser=s.data.session.user;await saveProfile(currentUser);
-const aal=await db.auth.mfa.getAuthenticatorAssuranceLevel();
-if(aal.data&&aal.data.nextLevel==="aal2"&&aal.data.currentLevel!=="aal2")show("mfaLogin");else openDashboard()}})();
+async function startCompetition(){
+if(!confirm('Start a new referral competition now? Only referrals who activate from this moment will count.'))return;
+const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:ADMIN_EMAIL,subject:'COMPETITION_START',message:new Date().toISOString()});
+if(r.error){notify(r.error.message);return}
+await supabaseClient.from('profiles').update({competition_paid:false}).eq('competition_paid',true);
+notify('Competition started.');adminTab('competition')}
+async function approveCompetitionWinners(){
+const lb=(await getLeaderboard()).slice(0,5);
+if(!lb.length){notify('No winners yet.');return}
+if(lb.some(x=>x.competition_paid)){notify('These winners have already been paid for this competition.');return}
+const list=lb.map((x,i)=>(i+1)+'. '+(x.full_name||x.email)+' - '+x.refCount+' referrals - $'+PRIZES[i]).join('\n');
+if(!confirm('Approve and pay these winners into their dollar balance?\n\n'+list))return;
+for(let i=0;i<lb.length;i++){const x=lb[i];
+await supabaseClient.from('profiles').update({dollar_balance:Number(x.dollar_balance||0)+PRIZES[i],competition_paid:true}).eq('id',x.id);
+await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:x.email,subject:'ADMIN MESSAGE TO: '+x.email,message:'Congratulations! You finished in position '+(i+1)+' in the Referral Competition with '+x.refCount+' activated referrals. Your prize of $'+PRIZES[i]+' has been credited to your dollar balance.'});}
+notify('Winners approved and paid.');adminTab('competition')}
+async function adminMessageVendor(vendorEmail){
+const msg=prompt('Message to vendor ('+vendorEmail+')','Hello, we have received a report concerning your account. Please explain what happened between you and the member. You may reply from your Notifications page.');
+if(!msg)return;
+const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:vendorEmail,subject:'ADMIN MESSAGE TO: '+vendorEmail,message:msg});
+notify(r.error?r.error.message:'Message sent. The vendor will see it in Notifications.')}
+async function removeVendor(id){
+if(!confirm('Remove this vendor immediately? They will no longer appear under Sell Dollar.'))return;
+const r=await supabaseClient.from('profiles').update({is_vendor:false,vendor_activated:false,vendor_online:false}).eq('id',id);
+if(r.error){notify(r.error.message);return}
+notify('Vendor removed.');adminTab('vendors')}
+async function announceCompetition(){const date=$('compDate').value;if(!date){notify('Please select the competition start date.');return}const nice=new Date(date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const message='The Referral Competition will start on '+nice+'. '+$('compMsg').value.trim();const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:ADMIN_EMAIL,subject:'COMPETITION_ANNOUNCEMENT',message});if(r.error){notify(r.error.message);return}const e=await supabaseClient.functions.invoke('notify-assignment',{body:{title:'Referral Competition Announcement',description:message,reward:0}});notify(e.error?'Announcement sent in-app.':'Announcement sent to all members.')}
+async function resolveSupport(email){const msg=prompt('Message to member','Hello, your issue has been resolved. Thank you for contacting GLOBAL NETWORK Support.');if(!msg)return;const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:email,subject:'ADMIN MESSAGE TO: '+email,message:msg});notify(r.error?r.error.message:'Resolved message sent to member notifications.')}
+async function approveSub(id,userId,reward){const p=await supabaseClient.from('profiles').select('dollar_balance').eq('id',userId).single();const bal=Number(p.data?.dollar_balance||0)+Number(reward||0);await supabaseClient.from('profiles').update({dollar_balance:bal}).eq('id',userId);await supabaseClient.from('assignment_submissions').update({status:'approved'}).eq('id',id);notify('Approved. Reward credited.');adminTab('submissions')}
+async function rejectSub(id){await supabaseClient.from('assignment_submissions').update({status:'rejected'}).eq('id',id);notify('Submission rejected.');adminTab('submissions')}
+async function adminTab(tab){$('adminContent').innerHTML='<p>Loading...</p>';
+if(tab==='members'){const r=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminStats').textContent=(r.data?.length||0)+' members';
+$('adminContent').innerHTML=(r.data||[]).map(p=>'<div class="member"><b>'+esc(p.full_name||'Member')+'</b><p>'+esc(p.email||'')+'<br>'+esc(p.phone||'')+'<br>Balance '+usd(p.dollar_balance)+' • '+(p.activated?'Activated':'Not activated')+' • '+esc(p.account_level||'standard')+'</p></div>').join('')||'<p>No members yet.</p>';return}
+if(tab==='competition'){const lb=await getLeaderboard();
+$('adminStats').textContent='Referral Competition - top 5 win $100 / $70 / $40 / $30 / $15';
+$('adminContent').innerHTML=(lb.slice(0,10).map((x,i)=>'<div class="member"><b>'+(i+1)+'. '+esc(x.full_name||'Member')+'</b><p>'+esc(x.email||'')+'<br>'+x.refCount+' activated referral(s)'+(i<5?' • Prize $'+PRIZES[i]:'')+(x.competition_paid?' • PAID':'')+'</p></div>').join('')||'<p>No activated referrals yet.</p>')
++'<p>'+(window.compStart?'Competition started: '+new Date(window.compStart).toLocaleString():'Competition not started yet.')+'</p><button class="btn" onclick="startCompetition()">Start new competition now</button><button class="btn" onclick="approveCompetitionWinners()">Approve winners and pay prizes</button>';return}
+if(tab==='support'){const r=await supabaseClient.from('support_messages').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.subject||x.name||'Support')+'</b><p>'+esc(x.email||'')+'<br>'+esc(x.message||'')+'</p><button class="btn" onclick="resolveSupport(\''+esc(x.email||'')+'\')">Reply / Mark resolved</button></div>').join('')||'<p>No messages yet.</p>');return}
+if(tab==='vendors'){const r=await supabaseClient.from('profiles').select('*').eq('is_vendor',true).limit(100);
+$('adminContent').innerHTML=(r.data||[]).map(v=>'<div class="member"><b>'+esc(v.full_name||'Vendor')+'</b><p>'+esc(v.email||'')+'<br>Call: '+esc(v.phone||'')+'<br>WhatsApp: '+esc(v.whatsapp||'')+'<br>Vendor ID: '+v.id.replace(/-/g,'').slice(0,8).toUpperCase()+'<br>Rate ₦'+Number(v.vendor_rate||0).toLocaleString()+' • '+(v.vendor_online?'Online':'Offline')+'</p><button class="btn" onclick="adminMessageVendor(\''+esc(v.email||'')+'\')">Message vendor about the report</button><button class="btn" style="background:#dc2626;color:#fff" onclick="removeVendor(\''+v.id+'\')">Remove vendor immediately</button></div>').join('')||'<p>No vendors yet.</p>';return}
+if(tab==='submissions'){const r=await supabaseClient.from('assignment_submissions').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminStats').textContent=(r.data?.length||0)+' submissions';
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.assignment_title||'Assignment')+' • $'+Number(x.reward||0).toFixed(2)+'</b><p>'+esc(x.email||'')+'<br>Proof: '+esc(x.proof||'')+'<br>Status: '+esc(x.status||'')+'</p>'+(x.status==='pending'?'<button class="btn" onclick="approveSub(\''+x.id+'\',\''+x.user_id+'\','+Number(x.reward||0)+')">Approve and credit</button><button class="btn2" onclick="rejectSub(\''+x.id+'\')">Reject</button>':'')+'</div>').join('')||'<p>No submissions yet.</p>');return}
+if(tab==='status'){const r=await supabaseClient.from('status_posts').select('*').order('created_at',{ascending:false}).limit(100);
+const profs=await supabaseClient.from('profiles').select('id,whatsapp');const wa={};(profs.data||[]).forEach(x=>wa[x.id]=x.whatsapp);
+$('adminStats').textContent=(r.data?.length||0)+' status posts';
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.email||'')+'</b><p>WhatsApp: '+esc(wa[x.user_id]||'Not linked')+'<br>Started: '+new Date(x.created_at).toLocaleString()+'<br>Amount: $'+Number(x.amount||0).toFixed(2)+'<br>Status: '+(x.credited?'Credited':'Waiting 6 hours')+'</p></div>').join('')||'<p>No status posts yet.</p>');return}
+if(tab==='sales'){const r=await supabaseClient.from('dollar_sales').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminStats').textContent=(r.data?.length||0)+' dollar sales';
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>$'+Number(x.amount_usd||0).toFixed(2)+' • '+esc(x.status||'')+'</b><p>Seller: '+esc(x.seller_email||'')+'<br>Vendor: '+esc(x.vendor_email||'')+'<br>₦'+Number(x.amount_ngn||0).toLocaleString()+'<br>'+esc(x.payout_method||'')+': '+esc(x.payout_details||'')+'</p></div>').join('')||'<p>No dollar sales yet.</p>');return}
+const r=await supabaseClient.from('activation_payments').select('*').limit(100);
+$('adminContent').innerHTML=(r.data||[]).map(x=>'<div class="member"><p>'+esc(x.email||'')+'<br>'+esc(x.reference||'')+'<br>'+esc(x.amount?('₦'+Number(x.amount).toLocaleString()):'')+'</p></div>').join('')||'<p>No records yet.</p>'}
+(async()=>{const s=await supabaseClient.auth.getSession();
+if(s.data.session?.user?.email===ADMIN_EMAIL){currentUser=s.data.session.user;openPanel()}})();
 </script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 </body></html>
