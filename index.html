@@ -42,7 +42,7 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 .profile{display:flex;gap:12px;align-items:center}.badge{background:#d4a017;color:#000;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:900}
 .pool{background:linear-gradient(135deg,#f5c542,#8a6508);color:#000;border-radius:26px;padding:24px}.pool p{color:#332600}
 .amount{font-size:42px;font-weight:900;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.quick button{background:#141414;border:1px solid #2b2b2b;color:#fff;border-radius:18px;padding:16px 4px;font-weight:700;cursor:pointer}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}.quick button{background:#141414;border:1px solid #2b2b2b;color:#fff;border-radius:18px;padding:16px 4px;font-weight:700;cursor:pointer}
 .quick span{display:block;font-size:24px}.reflink{display:flex;gap:10px}.reflink input{margin:0}
 .bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(500px,calc(100% - 24px));background:#151515;border:1px solid #333;border-radius:26px;display:grid;grid-template-columns:repeat(4,1fr);padding:10px}
 .bottom button{background:none;border:0;color:#aaa;font-weight:800;cursor:pointer}.bottom span{display:block;font-size:22px}
@@ -81,12 +81,12 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <form id="mfaLoginForm"><input id="mfaLoginCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn full">Verify two-factor</button></form></div></div>
 
 <div id="dashboard" class="page hidden">
-<div class="dashhead"><div class="profile"><div class="avatar" id="avatar">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()">🔔</button></div>
+<div class="dashhead"><div class="profile"><div class="avatar" id="avatar">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()">◔</button></div>
 <div id="activateBanner" class="card hidden"><h3>Your account is not yet activated</h3><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
 <div class="pool"><div style="display:flex;justify-content:space-between;align-items:center"><b>DOLLAR BALANCE</b><button id="balanceEye" onclick="toggleBalance()" style="background:none;border:0;font-size:26px;cursor:pointer">👁️</button></div><div class="amount" id="dollarBalance">****</div><p id="earningText"></p>
 <div class="grid"><button class="btn" onclick="openSell()">Sell Dollar</button><button class="btn2" onclick="openTasks()">Assignments</button></div></div>
 <div class="card"><h3>Professional Level</h3><div id="upgradeLocked"><p>Earn $7 per day. Upgrade fee: ₦50,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional</button></div><p id="upgradeDone" class="hidden">You are a Professional Member.</p></div>
-<div class="quick"><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="openProfile()"><span>👤</span>Profile</button><button onclick="location.href='support.html'"><span>🆘</span>Support</button></div>
+<div class="quick"><button onclick="openTasks()"><span>▦</span>Tasks</button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="openProfile()"><span>◉</span>Profile</button><button onclick="location.href='support.html'"><span>✉</span>Support</button><button onclick="openHistory()"><span>↺</span>History</button></div>
 <div class="grid"><div class="stat"><p>REFERRALS</p><b id="refEarnings">$0.00</b></div><div class="stat"><p>DAILY EARNING</p><b id="dailyEarning">$3.00</b></div></div>
 <div class="card"><h3>Referral Competition</h3><p>1st $100 • 2nd $70 • 3rd $40 • 4th $30 • 5th $15. Only activated referrals count.</p><p id="compAnnounce"></p><p id="myRefCount"></p><button class="btn full" onclick="openCompetition()">View Leaderboard</button></div>
 <div class="card"><h3>Friday Spin</h3><p>Activated members may spin once every Friday.</p><button class="btn full" onclick="openSpin()">Open Friday Spin</button></div>
@@ -94,12 +94,13 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <div class="card"><h3>Vendor Place</h3><div id="vendorLocked"><p>Vendor activation: ₦10,000.</p><button class="btn full" onclick="payVendor()">Activate Vendor</button></div>
 <div id="vendorArea" class="hidden"><p>Vendor activated.</p><input id="vendorRate" type="number" placeholder="Rate in naira for $1"><label><input id="vendorOnline" type="checkbox" style="width:auto"> I am online</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
 <a href="support.html"><button class="btn2 full">Contact Support</button></a>
-<div class="bottom"><button><span>🏠</span>Home</button><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="openProfile()"><span>👤</span>Profile</button></div></div>
+<div class="bottom"><button><span>⌂</span>Home</button><button onclick="openTasks()"><span>▦</span>Tasks</button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="openProfile()"><span>◉</span>Profile</button></div></div>
 
 <div id="tasks" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Assignments</h3><span></span></div><div id="taskList"></div></div>
 <div id="sell" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Sell Dollar</h3><span></span></div><div id="vendorList"></div></div>
 <div id="spin" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Friday Spin</h3><span></span></div><div id="wheel">GLOBAL<br>NETWORK</div><p id="spinStatus" style="text-align:center"></p><button class="btn full" id="spinBtn" onclick="doSpin()">Spin Now</button></div>
 <div id="competitionPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Referral Competition</h3><span></span></div><div id="leaderboard"></div></div>
+<div id="historyPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>My History</h3><span></span></div><div id="historyList"></div></div>
 <div id="notificationsPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Notifications</h3><span></span></div><div id="notifList"></div></div>
 
 <div id="profilePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>My Profile</h3><span></span></div>
@@ -116,17 +117,17 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <div id="toast"></div>
 <script>
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
-const PAYSTACK_KEY="pk_live_fc36002e921e872ceedb9f94408929518098a322";
+const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
 const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let balanceHidden=true;let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
+let balanceHidden=true;let payoutMethod="",payoutDetails="";let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
 const $=id=>document.getElementById(id);
 const usd=v=>"$"+Number(v||0).toFixed(2);
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const myCode=u=>u.id.replace(/-/g,"").slice(0,8).toUpperCase();
 function notify(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4500)}
 function show(page){if(page==="login"){const n=localStorage.getItem("gn_name");if(n)$("loginWelcome").textContent="Welcome back, "+n+"."}
-["home","login","register","otp","mfaLogin","dashboard","tasks","sell","spin","profilePage","notificationsPage","competitionPage"].forEach(id=>$(id).classList.toggle("hidden",id!==page));
-const app=["dashboard","tasks","sell","spin","profilePage","notificationsPage","competitionPage"].includes(page);
+["home","login","register","otp","mfaLogin","dashboard","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage"].forEach(id=>$(id).classList.toggle("hidden",id!==page));
+const app=["dashboard","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage"].includes(page);
 $("topbar").classList.toggle("hidden",app);$("mainnav").classList.toggle("hidden",app);window.scrollTo(0,0)}
 const isActivated=()=>!!currentProfile?.activated||currentUser?.email===ADMIN_EMAIL;
 const isVendor=()=>!!currentProfile?.vendor_activated||currentUser?.email===ADMIN_EMAIL;
@@ -229,8 +230,62 @@ async function openTasks(){if(!requireActivation())return;show("tasks");
 const r=await db.from("assignments").select("*").order("created_at",{ascending:false}).limit(20);
 $("taskList").innerHTML=(r.data||[]).map(a=>'<div class="card"><h3>'+esc(a.title||"Assignment")+'</h3><p>'+esc(a.description||"")+'</p><p>'+usd(a.reward||1.5)+'</p></div>').join("")||'<div class="card"><p>No assignments yet. Check at 9am or 7pm.</p></div>'}
 async function openSell(){if(!requireActivation())return;show("sell");
+if(!payoutDetails){$("vendorList").innerHTML='<div class="card"><h3>How would you like to receive your payment?</h3><button class="btn full" onclick="selectPayout(\'BTC\')">BTC</button><button class="btn full" onclick="selectPayout(\'USDT\')">USDT</button><button class="btn full" onclick="selectPayout(\'PayPal\')">PayPal</button><button class="btn full" onclick="selectPayout(\'Naira\')">Naira</button></div>';return}
 const r=await db.from("profiles").select("*").eq("is_vendor",true).eq("vendor_online",true);
-$("vendorList").innerHTML=(r.data||[]).map(v=>'<div class="card"><h3>'+esc(v.full_name||"Vendor")+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||"")+'</p><button class="btn2 full" onclick="reportVendor(\''+v.id+'\',\''+esc(v.email||"")+'\')">Report this vendor</button></div>').join("")||'<div class="card"><p>No vendors online.</p></div>'}
+let html=(r.data||[]).filter(v=>v.id!==currentUser.id).map(v=>'<div class="card"><h3>'+esc(v.full_name||"Vendor")+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||"")+'</p><input id="sellAmt-'+v.id+'" type="number" step="0.01" placeholder="Amount in dollars, e.g. 10"><button class="btn full" onclick="createSale(\''+v.id+'\',\''+esc(v.email||"")+'\','+Number(v.vendor_rate||0)+')">Sell to this vendor</button><button class="btn2 full" onclick="reportVendor(\''+v.id+'\',\''+esc(v.email||"")+'\')">Report this vendor</button></div>').join("")||'<div class="card"><p>No vendors online.</p></div>';
+html+='<h3 style="margin:22px 0 8px">My Dollar Sales</h3><div id="mySales"><p>Loading...</p></div>';
+$("vendorList").innerHTML=html;loadMySales()}
+function selectPayout(method){payoutMethod=method;
+if(method==="Naira"){$("vendorList").innerHTML='<div class="card"><h3>Naira Bank Payment</h3><select id="bankSelect" style="width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff"><option value="044">Access Bank</option><option value="058">GTBank</option><option value="011">First Bank</option><option value="033">UBA</option><option value="057">Zenith Bank</option><option value="999992">OPay</option><option value="999991">PalmPay</option><option value="50515">Moniepoint</option><option value="50211">Kuda Bank</option><option value="070">Fidelity Bank</option><option value="214">FCMB</option><option value="221">Stanbic IBTC</option><option value="232">Sterling Bank</option><option value="032">Union Bank</option><option value="035">Wema Bank</option><option value="076">Polaris Bank</option><option value="050">Ecobank</option><option value="082">Keystone Bank</option><option value="101">Providus Bank</option><option value="301">Jaiz Bank</option></select><input id="accountNumber" inputmode="numeric" maxlength="10" placeholder="Account number"><input id="accountName" placeholder="Account name will appear here"><button class="btn full" onclick="verifyAccount()">Verify account name</button><button class="btn full" onclick="savePayout()">Continue</button><button class="btn2 full" onclick="payoutDetails=\'\';openSell()">Back</button></div>';return}
+const label=method==="PayPal"?"PayPal email address":method+" wallet address";
+$("vendorList").innerHTML='<div class="card"><h3>'+method+' Payment</h3><input id="payoutInput" placeholder="'+label+'"><button class="btn full" onclick="savePayout()">Continue</button><button class="btn2 full" onclick="payoutDetails=\'\';openSell()">Back</button></div>'}
+async function verifyAccount(){const bank=$("bankSelect");const acct=$("accountNumber").value.trim();
+if(acct.length!==10){notify("Enter correct 10-digit account number.");return}
+notify("Checking account name...");
+const r=await db.functions.invoke("resolve-bank",{body:{account_number:acct,bank_code:bank.value}});
+if(r.error||!r.data?.account_name){notify("Account name could not load automatically. Type the account name yourself.");return}
+$("accountName").value=r.data.account_name;notify("Account name found: "+r.data.account_name)}
+function savePayout(){if(payoutMethod==="Naira"){const bank=$("bankSelect");const acct=$("accountNumber").value.trim();const name=$("accountName").value.trim();
+if(acct.length!==10||!name){notify("Enter account number and account name.");return}
+payoutDetails=bank.options[bank.selectedIndex].text+" | "+acct+" | "+name}
+else{const v=$("payoutInput").value.trim();if(!v){notify("Enter your payment details.");return}payoutDetails=v}
+openSell()}
+async function createSale(vendorId,vendorEmail,rate){await saveProfile(currentUser);
+const amount=Number(document.getElementById("sellAmt-"+vendorId)?.value||0);
+if(!amount||amount<=0){notify("Enter the dollar amount.");return}
+if(amount>Number(currentProfile.dollar_balance||0)){notify("Insufficient dollar balance.");return}
+if(!confirm("Sell $"+amount.toFixed(2)+" for ₦"+(amount*rate).toLocaleString()+"? Your dollar will be held until you confirm the vendor has paid you."))return;
+const upd=await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)-amount}).eq("id",currentUser.id).select().single();
+if(upd.error){notify(upd.error.message);return}currentProfile=upd.data;
+const r=await db.from("dollar_sales").insert({seller_id:currentUser.id,seller_email:currentUser.email,vendor_id:vendorId,vendor_email:vendorEmail,amount_usd:amount,rate:rate,amount_ngn:amount*rate,status:"pending",payout_method:payoutMethod,payout_details:payoutDetails}).select().single();
+if(r.error){await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)+amount}).eq("id",currentUser.id);notify(r.error.message);return}
+await db.from("support_messages").insert({name:"GLOBAL NETWORK Team",email:vendorEmail,subject:"ADMIN MESSAGE TO: "+vendorEmail,message:"A member wants to sell $"+amount.toFixed(2)+" to you for ₦"+(amount*rate).toLocaleString()+". Open Sell Dollar to see the sale and pay the member."});
+loadBalance();openSell();notify("Sale created. Dollar held. Wait for vendor payment.")}
+async function loadMySales(){const el=document.getElementById("mySales");if(!el)return;
+const r=await db.from("dollar_sales").select("*").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(30);
+if(r.error){el.innerHTML='<div class="card"><p>'+esc(r.error.message)+'</p></div>';return}
+el.innerHTML=(r.data||[]).map(x=>{const mine=x.seller_id===currentUser.id;let btn="";
+if(!mine&&x.status==="pending")btn='<button class="btn full" onclick="vendorPaid(\''+x.id+'\')">I have paid the naira</button>';
+if(mine&&x.status==="vendor_paid")btn='<button class="btn full" onclick="confirmSale(\''+x.id+'\')">I confirm I received the naira</button><button class="btn2 full" onclick="disputeSale(\''+x.id+'\')">I did not receive it</button>';
+if(mine&&x.status==="pending")btn='<button class="btn2 full" onclick="cancelSale(\''+x.id+'\')">Cancel and refund my dollar</button>';
+return '<div class="card"><h3>'+(mine?"You are selling":"Member is selling to you")+' $'+Number(x.amount_usd).toFixed(2)+'</h3><p>₦'+Number(x.amount_ngn).toLocaleString()+' • Rate ₦'+Number(x.rate).toLocaleString()+'</p><p>Status: '+esc(x.status)+'</p><p>'+esc(mine?x.vendor_email:x.seller_email)+'</p>'+btn+'</div>'}).join("")||'<div class="card"><p>No dollar sales yet.</p></div>'}
+async function vendorPaid(id){const r=await db.from("dollar_sales").update({status:"vendor_paid"}).eq("id",id).eq("vendor_id",currentUser.id);
+notify(r.error?r.error.message:"Marked as paid. Waiting for user confirmation.");loadMySales()}
+async function confirmSale(id){const q=await db.from("dollar_sales").select("*").eq("id",id).single();const x=q.data;
+if(!x||x.status!=="vendor_paid"){notify("Sale not ready.");return}
+if(!confirm("Confirm you truly received ₦"+Number(x.amount_ngn).toLocaleString()+"? The dollar will now enter vendor balance."))return;
+const v=await db.from("profiles").select("*").eq("id",x.vendor_id).single();
+await db.from("profiles").update({dollar_balance:Number(v.data.dollar_balance||0)+Number(x.amount_usd)}).eq("id",x.vendor_id);
+await db.from("dollar_sales").update({status:"completed",completed_at:new Date().toISOString()}).eq("id",id);
+notify("Confirmed. Dollar sent to vendor.");loadMySales()}
+async function cancelSale(id){const q=await db.from("dollar_sales").select("*").eq("id",id).single();const x=q.data;
+if(!x||x.status!=="pending")return;
+await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance||0)+Number(x.amount_usd)}).eq("id",currentUser.id);
+await db.from("dollar_sales").update({status:"cancelled"}).eq("id",id);
+await saveProfile(currentUser);loadBalance();notify("Sale cancelled and dollar refunded.");loadMySales()}
+async function disputeSale(id){await db.from("dollar_sales").update({status:"disputed"}).eq("id",id);
+await db.from("support_messages").insert({name:currentProfile?.full_name||"",email:currentUser.email,subject:"DOLLAR SALE DISPUTE",message:"Sale ID: "+id+" | User says naira was not received."});
+notify("Dispute sent to admin. Dollar remains held.");loadMySales()}
 async function reportVendor(id,email){const reason=prompt("Why are you reporting this vendor?");if(!reason)return;
 const r=await db.from("support_messages").insert({name:currentProfile?.full_name||"",email:currentUser.email,subject:"VENDOR REPORT: "+email,message:"Vendor ID: "+id+" | Vendor: "+email+" | Reporter: "+currentUser.email+" | Reason: "+reason});
 notify(r.error?r.error.message:"Report submitted.")}
@@ -280,6 +335,14 @@ const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
 $("myRefCount").textContent=me?"You have "+me.refCount+" activated referral(s). Position #"+(lb.indexOf(me)+1):"You have 0 activated referrals yet."}catch(e){}}
 async function openCompetition(){show("competitionPage");const lb=await getLeaderboard();
 $("leaderboard").innerHTML=lb.slice(0,20).map((x,i)=>'<div class="card"><h3>'+(i+1)+'. '+esc((x.full_name||"Member").split(" ")[0])+'</h3><p>'+x.refCount+' activated referral(s)'+(i<5?" • Prize $"+PRIZES[i]:"")+'</p></div>').join("")||'<div class="card"><p>No activated referrals yet.</p></div>'}
+async function openHistory(){show("historyPage");$("historyList").innerHTML='<div class="card"><p>Loading history...</p></div>';
+const tables=[["activation_payments","Account Activation"],["upgrade_payments","Professional Upgrade"],["vendor_payments","Vendor Activation"]];
+let items=[];
+for(const [table,label] of tables){const r=await db.from(table).select("*").eq("user_id",currentUser.id);(r.data||[]).forEach(x=>items.push({label,amount:x.amount,reference:x.reference,date:x.created_at}))}
+items.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+let html='<div class="card"><h3>Account Summary</h3><div class="row"><span>Dollar balance</span><b>'+usd(currentProfile?.dollar_balance)+'</b></div><div class="row"><span>Referral earnings</span><b>'+usd(currentProfile?.referral_earnings)+'</b></div><div class="row"><span>Level</span><b>'+(isPro()?"Professional":"Standard")+'</b></div><div class="row"><span>Activation</span><b>'+(isActivated()?"Activated":"Not activated")+'</b></div></div>';
+html+=items.map(x=>'<div class="card"><h3>'+esc(x.label)+'</h3><p>₦'+Number(x.amount||0).toLocaleString()+'</p><p>'+esc(x.reference||"")+'</p><p>'+(x.date?new Date(x.date).toLocaleString():"")+'</p></div>').join("");
+$("historyList").innerHTML=html+(items.length?"":'<div class="card"><p>No payment history yet.</p></div>')}
 const ref=new URLSearchParams(location.search).get("ref");if(ref){$("promo").value=ref;show("register")}
 (async()=>{const s=await db.auth.getSession();if(s.data.session?.user){currentUser=s.data.session.user;await saveProfile(currentUser);
 const aal=await db.auth.mfa.getAuthenticatorAssuranceLevel();
