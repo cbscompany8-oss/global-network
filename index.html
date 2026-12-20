@@ -101,7 +101,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 <div id="invitePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Invite and Earn</h3><span></span></div><div class="card" id="inviteCard"><h3>Invite and Earn up to $5</h3><p>Standard: $3 per activated referral. Professional: $5.</p><div class="reflink"><input id="refLink" readonly=""><button class="btn" onclick="copyRef()">Copy</button></div></div>
 </div>
 <div id="vendorPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Vendor</h3><span></span></div><div class="card" id="vendorCard"><h3>Vendor</h3><div id="vendorLocked"><p>Vendor activation: ₦10,000.</p><button class="btn full" onclick="payVendor()">Activate Vendor</button></div>
-<div id="vendorArea" class="hidden"><p>Vendor activated.</p><input id="vendorRate" type="number" placeholder="Rate in naira for $1"><label><input id="vendorOnline" type="checkbox" style="width:auto"> I am online</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
+<div id="vendorArea" class="hidden"><p>Vendor activated.</p><input id="vendorRate" type="number" placeholder="Dollar price / rate in naira for $1"><input id="vendorCall" placeholder="Call number"><input id="vendorWhatsapp" placeholder="WhatsApp number"><label><input id="vendorOnline" type="checkbox" style="width:auto"> I am online</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
 </div>
 <div id="tasks" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Assignments</h3><span></span></div><div id="taskList"></div></div>
 <div id="sell" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Sell Dollar</h3><span></span></div><div id="vendorList"></div></div>
@@ -191,7 +191,7 @@ $("refLink").value=location.origin+location.pathname+"?ref="+(p.referral_code||m
 $("activateBanner").classList.toggle("hidden",isActivated());
 $("upgradeLocked").classList.toggle("hidden",isPro());$("upgradeDone").classList.toggle("hidden",!isPro());
 $("vendorLocked").classList.toggle("hidden",isVendor());$("vendorArea").classList.toggle("hidden",!isVendor());
-if(p.vendor_rate)$("vendorRate").value=p.vendor_rate;$("vendorOnline").checked=!!p.vendor_online;loadMyRefCount();loadIndicators()}
+if(p.vendor_rate)$("vendorRate").value=p.vendor_rate;if(p.phone)$("vendorCall").value=p.phone;if(p.whatsapp)$("vendorWhatsapp").value=p.whatsapp;$("vendorOnline").checked=!!p.vendor_online;loadMyRefCount();loadIndicators()}
 function openProfile(){if(!requireActivation())return;show("profilePage");loadProfilePage()}
 async function loadProfilePage(){await saveProfile(currentUser);const p=currentProfile||{};
 const name=p.full_name||currentUser.user_metadata?.full_name||"Member";
@@ -239,7 +239,7 @@ function payUpgrade(){if(!requireActivation()||isPro())return;
 pay(50000,"upgrade_payments","GN-PRO-",async()=>{const r=await db.from("profiles").update({account_level:"professional",professional_paid_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;loadBalance();notify("Professional level activated.")})}
 function payVendor(){if(!requireActivation()||isVendor())return;
 pay(10000,"vendor_payments","GN-VENDOR-",async()=>{const r=await db.from("profiles").update({vendor_activated:true,is_vendor:true,vendor_paid_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;loadBalance();notify("Vendor activated.")})}
-async function saveVendor(){const r=await db.from("profiles").update({vendor_rate:Number($("vendorRate").value||0),vendor_online:$("vendorOnline").checked,is_vendor:true}).eq("id",currentUser.id).select().single();
+async function saveVendor(){const call=$("vendorCall").value.trim();const wa=$("vendorWhatsapp").value.trim();if(!call||!wa){notify("Enter your call number and WhatsApp number.");return}const r=await db.from("profiles").update({vendor_rate:Number($("vendorRate").value||0),vendor_online:$("vendorOnline").checked,is_vendor:true,phone:call,whatsapp:wa}).eq("id",currentUser.id).select().single();
 if(r.error){notify(r.error.message);return}currentProfile=r.data;notify("Vendor rate saved.")}
 async function openTasks(){if(!requireActivation())return;show("tasks");
 const r=await db.from("assignments").select("*").order("created_at",{ascending:false}).limit(20);
