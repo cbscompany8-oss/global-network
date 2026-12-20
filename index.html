@@ -694,20 +694,53 @@
   </main>
 
   <!-- ========================================================================
-       2. LOGIN PAGE (SUPABASE OTP)
+       2. LOGIN PAGE
        ======================================================================== -->
   <div id="login" class="auth hidden">
     <div class="box">
       <div class="tag">MEMBER ACCESS</div>
       <h2>Welcome back.</h2>
       <form id="loginForm">
-        <input id="loginEmail" type="email" placeholder="Email address" required>
-        <div id="otpBox" class="hidden">
-          <input id="loginOtp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code">
-        </div>
-        <button type="submit" id="loginBtn" class="btn full">Send code ↗</button>
-      </form>
-      <p class="small"><a onclick="forgotPassword()">Send login link</a></p>
+  <input id="loginEmail" type="email" placeholder="Email address" required>
+  <div id="otpBox" class="hidden">
+    <input id="loginOtp" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+  </div>
+  <button type="submit" id="loginBtn" class="btn full">Send code ↗</button>
+</form>
+
+<script>
+  let otpSent = false;
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const otp = document.getElementById('loginOtp').value.trim();
+    const btn = document.getElementById('loginBtn');
+
+    if (!otpSent) {
+      const { error } = await supabase.auth.signInWithOtp({ email });
+      if (error) return alert(error.message);
+      otpSent = true;
+      document.getElementById('otpBox').classList.remove('hidden');
+      btn.textContent = 'Verify code ↗';
+    } else {
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token: otp,
+        type: 'email'
+      });
+      if (error) return alert(error.message);
+      location.reload();
+    }
+  });
+</script>
+        
+      
+          
+      
+        
+      
+      <p class="small"><a onclick="forgotPassword()">Forgot password?</a></p>
       <p class="small">New here? <a onclick="show('register')">Create account</a></p>
       <p class="small"><a onclick="show('home')">← Home</a></p>
     </div>
@@ -1032,13 +1065,186 @@
   </div>
 
   <div id="toast"></div>
+<script>
+  const ADMIN_EMAIL = "oladejihammed918@gmail.com";
+  const PAYSTACK_KEY = "pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
+  const ACTIVATION_FEE = 15000, VENDOR_FEE = 10000, UPGRADE_FEE = 25000;
+  const REFERRAL_REWARD = 3, MIN_SELL = 5, MIN_CRYPTO = 50;
+  const BANKS = [
+    "Select bank","Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank",
+    "First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank",
+    "Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank",
+    "Kuda Bank","Lotus Bank","Moniepoint MFB","Opay","PalmPay","Parallex Bank",
+    "Polaris Bank","Premium Trust Bank","Providus Bank","Stanbic IBTC Bank",
+    "Standard Chartered Bank","Sterling Bank","SunTrust Bank","Titan Trust Bank",
+    "Union Bank of Nigeria","United Bank for Africa (UBA)","Unity Bank",
+    "VFD Microfinance Bank","Wema Bank","Zenith Bank","Other Bank"
+  ];
+  const supabaseClient = supabase.createClient(
+    "https://miptnmmqxlaxcuigfjkp.supabase.co",
+    "sb_publishable_ult4pwhPd2x2RYmEkpmv3w_a0LGnS3A"
+  );
 
-  <script>
-    const ADMIN_EMAIL = "oladejihammed918@gmail.com";
-    const PAYSTACK_KEY = "pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
-    const ACTIVATION_FEE = 15000, VENDOR_FEE = 10000, UPGRADE_FEE = 25000;
-    const REFERRAL_REWARD = 3, MIN_SELL = 5, MIN_CRYPTO = 50;
-    const BANKS = [
-      "Select bank","Access Bank","Citibank Nigeria","Ecobank Nigeria","Fidelity Bank",
-      "First Bank of Nigeria","First City Monument Bank (FCMB)","Globus Bank",
-      "Guaranty Trust Bank (GTBank)","Heritage Bank","Jaiz Bank","Keystone Bank",
+  let currentUser = null, currentProfile = null, pendingEmail = '', pendingData = {}, pendingPassword = '', isVerifying = false;
+  let spinChoice = '', spinPrize = 0, spinning = false, wheelRotation = 0, selectedVendor = null, selectedMethod = '';
+
+  const $ = id => document.getElementById(id);
+  const usd = v => '$' + Number(v || 0).toFixed(2);
+  const ngn = v => '₦' + Number(v || 0).toLocaleString('en-NG');
+  const esc = v => String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const myCode = u => u.id.replace(/-/g, '').slice(0, 8).toUpperCase();
+  const fmtTime = d => d ? new Date(d).toLocaleString('en-NG', { day:'2-digit', month:'short', year:'numeric', hour:'numeric', minute:'2-digit', second:'2-digit' }) : 'No time';
+  const shortId = id => String(id || '').slice(0, 8).toUpperCase();
+
+  function fillBanks(id) { $(id).innerHTML = BANKS.map((b, i) => `<option value="${i === 0 ? '' : esc(b)}">${esc(b)}</option>`).join(''); }
+  fillBanks('bankName'); fillBanks('wdBank');
+
+  async function copyTx(id) { try { await navigator.clipboard.writeText(id); } catch (e) {} notify('Transaction ID copied ✅'); }
+  async function copyText(t) { try { await navigator.clipboard.writeText(t); } catch (e) {} notify('Copied ✅'); }
+  function togglePass(id, btn) { const i = $(id); i.type = i.type === 'password' ? 'text' : 'password'; btn.textContent = i.type === 'password' ? '👁️' : '🙈'; }
+  function notify(m) { $('toast').textContent = m; $('toast').style.display = 'block'; setTimeout(() => $('toast').style.display = 'none', 4500); }
+  function show(page) {
+    ['home','login','register','otp','dashboard','tasks','sell','spin','admin'].forEach(id => $(id).classList.toggle('hidden', id !== page));
+    const app = ['dashboard','tasks','sell','spin'].includes(page);
+    $('topbar').classList.toggle('hidden', app); $('mainnav').classList.toggle('hidden', app); window.scrollTo(0, 0);
+  }
+  const isActivated = () => currentProfile?.activated || currentUser?.email === ADMIN_EMAIL;
+  const isVendorActivated = () => currentProfile?.vendor_activated || currentUser?.email === ADMIN_EMAIL;
+  const isProfessional = p => (p || currentProfile)?.account_level === 'professional';
+  const rewardFor = (p, base) => isProfessional(p) ? Number(base || 0) * 7 / 3 : Number(base || 0);
+  const openActivate = () => $('activateModal').classList.remove('hidden');
+  const closeActivate = () => $('activateModal').classList.add('hidden');
+  function requireActivation() { if (isActivated()) return true; openActivate(); notify('Activate your account first'); return false; }
+  async function copyRef() { try { await navigator.clipboard.writeText($('refLink').value); } catch (e) { $('refLink').select(); document.execCommand('copy'); } notify('Referral link copied ✅'); }
+  const minForMethod = () => selectedMethod === 'NGN' ? MIN_SELL : MIN_CRYPTO;
+  function payoutText(amt) {
+    if (!amt) return '';
+    if (selectedMethod === 'NGN') return selectedVendor ? ngn(amt * selectedVendor.vendor_rate) : '';
+    if (selectedMethod === 'PayPal') return usd(amt) + ' PayPal';
+    if (selectedMethod === 'USDT') return Number(amt).toFixed(2) + ' USDT (' + $('usdtNetwork').value + ')';
+    if (selectedMethod === 'Bitcoin') return 'Bitcoin worth ' + usd(amt);
+    return '';
+  }
+
+  async function saveProfile(user) {
+    if (!user) return null;
+    const ex = await supabaseClient.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    const referredBy = (user.user_metadata?.referred_by || pendingData.referred_by || '').trim().toUpperCase() || null;
+    if (!ex.data) {
+      const ins = await supabaseClient.from('profiles').insert({
+        id: user.id, email: user.email,
+        full_name: user.user_metadata?.full_name || pendingData.full_name || '',
+        phone: user.user_metadata?.phone || pendingData.phone || '',
+        role: user.email === ADMIN_EMAIL ? 'admin' : 'member',
+        activated: user.email === ADMIN_EMAIL, vendor_activated: user.email === ADMIN_EMAIL,
+        account_level: 'standard', referral_code: myCode(user),
+        referred_by: referredBy === myCode(user) ? null : referredBy, dollar_balance: 0
+      }).select().single();
+      currentProfile = ins.data;
+    } else {
+      const u = { referral_code: ex.data.referral_code || myCode(user), account_level: ex.data.account_level || 'standard' };
+      if (!ex.data.referred_by && referredBy && referredBy !== myCode(user)) u.referred_by = referredBy;
+      if (!ex.data.full_name && (user.user_metadata?.full_name || pendingData.full_name)) u.full_name = user.user_metadata?.full_name || pendingData.full_name;
+      if (!ex.data.phone && (user.user_metadata?.phone || pendingData.phone)) u.phone = user.user_metadata?.phone || pendingData.phone;
+      const upd = await supabaseClient.from('profiles').update(u).eq('id', user.id).select().single();
+      currentProfile = upd.data || ex.data;
+    }
+    return currentProfile;
+  }
+
+  const refFromUrl = new URLSearchParams(location.search).get('ref');
+  if (refFromUrl) { $('promo').value = refFromUrl; show('register'); }
+
+  async function sendCode(email, data = {}) {
+    pendingEmail = email.trim().toLowerCase(); pendingData = data; notify('Sending code...');
+    const r = await supabaseClient.auth.signInWithOtp({ email: pendingEmail, options: { shouldCreateUser: true, data, emailRedirectTo: location.origin + location.pathname } });
+    if (r.error) { notify(r.error.message); return; }
+    $('otpText').textContent = 'We sent a 6-digit code to ' + pendingEmail; $('otpCode').value = ''; show('otp'); notify('Code sent ✅');
+  }
+  async function resendCode() { if (pendingEmail) sendCode(pendingEmail, pendingData); }
+
+  $('registerForm').addEventListener('submit', e => {
+    e.preventDefault(); const p = $('regPassword').value;
+    if (p !== $('regPassword2').value) { notify('Password no match'); return; }
+    pendingPassword = p; sessionStorage.setItem('pendingPass', p);
+    sendCode($('regEmail').value, { full_name: $('fullName').value.trim(), phone: $('phone').value.trim(), referred_by: $('promo').value.trim().toUpperCase() });
+  });
+  $('otpForm').addEventListener('submit', async e => {
+    e.preventDefault(); isVerifying = true; notify('Checking code...');
+    const r = await supabaseClient.auth.verifyOtp({ email: pendingEmail, token: $('otpCode').value.trim(), type: 'email' });
+    if (r.error) { isVerifying = false; notify(r.error.message); return; }
+    const savedPass = pendingPassword || sessionStorage.getItem('pendingPass'); if (savedPass) { await supabaseClient.auth.updateUser({ password: savedPass }); pendingPassword = ''; sessionStorage.removeItem('pendingPass'); }
+    await saveProfile(r.data.user); isVerifying = false; openDashboard(r.data.user); notify('Registration complete ✅');
+  });
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault(); notify('Logging in...');
+    const r = await supabaseClient.auth.signInWithPassword({ email: $('loginEmail').value.trim().toLowerCase(), password: $('loginPassword').value });
+    if (r.error) { notify(r.error.message); return; }
+    await saveProfile(r.data.user); openDashboard(r.data.user); notify('Welcome back ✅');
+  });
+  async function forgotPassword() {
+    const email = $('loginEmail').value.trim().toLowerCase();
+    if (!email) { notify('Enter email first'); return; }
+    const r = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    notify(r.error ? r.error.message : 'Reset link sent ✅');
+  }
+
+  function payActivation() {
+    if (!currentUser) { notify('Login first'); return; }
+    if (isActivated()) { closeActivate(); notify('Already activated ✅'); return; }
+    closeActivate();
+    const reference = 'GN-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
+    new PaystackPop().newTransaction({
+      key: PAYSTACK_KEY, email: currentUser.email, amount: ACTIVATION_FEE * 100, currency: 'NGN', reference,
+      onSuccess: async tx => {
+        notify('Payment confirmed, activating...');
+        const ref = tx.reference || reference;
+        const old = await supabaseClient.from('activation_payments').select('id').eq('reference', ref).maybeSingle();
+        if (!old.data) {
+          await supabaseClient.from('activation_payments').insert({ user_id: currentUser.id, email: currentUser.email, amount: ACTIVATION_FEE, reference: ref, status: 'confirmed', referred_by: currentProfile?.referred_by || null });
+          if (currentProfile?.referred_by) {
+            const r = await supabaseClient.from('profiles').select('*').eq('referral_code', currentProfile.referred_by).maybeSingle();
+            if (r.data && r.data.id !== currentUser.id) await supabaseClient.from('profiles').update({ dollar_balance: Number(r.data.dollar_balance || 0) + REFERRAL_REWARD, referral_earnings: Number(r.data.referral_earnings || 0) + REFERRAL_REWARD }).eq('id', r.data.id);
+          }
+        }
+        const act = await supabaseClient.from('profiles').update({ activated: true }).eq('id', currentUser.id).select().single();
+        if (act.error) { notify(act.error.message); return; }
+        currentProfile = act.data; show('dashboard'); await loadBalance(); notify('Payment approved ✅ Account activated');
+      },
+      onCancel: () => { notify('Payment cancelled'); openActivate(); }
+    });
+  }
+
+  function payUpgrade() {
+    if (!requireActivation()) return;
+    if (isProfessional()) { notify('You already be Professional ⭐'); return; }
+    const reference = 'GN-PRO-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
+    new PaystackPop().newTransaction({
+      key: PAYSTACK_KEY, email: currentUser.email, amount: UPGRADE_FEE * 100, currency: 'NGN', reference,
+      onSuccess: async tx => {
+        notify('Upgrade payment confirmed...');
+        await supabaseClient.from('upgrade_payments').insert({ user_id: currentUser.id, email: currentUser.email, amount: UPGRADE_FEE, reference: tx.reference || reference, status: 'confirmed' });
+        const act = await supabaseClient.from('profiles').update({ account_level: 'professional', professional_paid_at: new Date().toISOString() }).eq('id', currentUser.id).select().single();
+        if (act.error) { notify(act.error.message); return; }
+        currentProfile = act.data; await loadBalance(); notify('⭐ Upgrade successful! You now earn $7 per day');
+      },
+      onCancel: () => notify('Upgrade payment cancelled')
+    });
+  }
+
+  function payVendorActivation() {
+    if (!requireActivation()) return;
+    if (isVendorActivated()) { notify('Vendor already activated ✅'); return; }
+    const reference = 'GN-VENDOR-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
+    new PaystackPop().newTransaction({
+      key: PAYSTACK_KEY, email: currentUser.email, amount: VENDOR_FEE * 100, currency: 'NGN', reference,
+      onSuccess: async tx => {
+        notify('Vendor payment confirmed, activating...');
+        await supabaseClient.from('vendor_payments').insert({ user_id: currentUser.id, email: currentUser.email, amount: VENDOR_FEE, reference: tx.reference || reference, status: 'confirmed' });
+        const act = await supabaseClient.from('profiles').update({ vendor_activated: true, is_vendor: true, vendor_paid_at: new Date().toISOString() }).eq('id', currentUser.id).select().single();
+        if (act.error) { notify(act.error.message); return; }
+        currentProfile = act.data; await loadBalance(); notify('✅ Vendor Activated! Set your rate and go online');
+      },
+      onCancel: () => notify('Vendor payment cancelled')
+    });
+  }
