@@ -61,7 +61,7 @@ input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;b
 @media(max-width:800px){h1{font-size:42px}}
 </style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $3/day • Professional $7/day</div>
-<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button> <button class="btn" onclick="show('register')">Get started ↗</button></div></nav>
+<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
 
 <main id="home"><div class="hero"><div class="tag">CONNECT • PARTICIPATE • GROW</div><h1>Opportunity moves<br>when we <span>connect.</span></h1>
 <p>Complete assignments at 9am and 7pm, earn in dollars, sell your earnings to verified vendors, and receive payment.</p>
@@ -94,13 +94,13 @@ input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;b
 <div id="upgradeDone" class="hidden"><p style="color:#22c55e;font-weight:900">✅ You are a Professional Member.</p></div></div>
 <div class="quick"><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="show('profilePage');loadProfilePage()"><span>👤</span>Profile</button><button onclick="location.href='support.html'"><span>🆘</span>Support</button></div>
 <div class="stats"><div class="stat"><p>REFERRALS</p><b id="refEarnings">$0.00</b></div><div class="stat"><p>DAILY EARNING</p><b id="dailyEarning">$3.00</b></div></div>
-<div class="referral" style="border-color:#d4a017"><h3>🏆 Referral Competition</h3><p>The members who refer the most activated users win:<br>🥇 1st $100 &nbsp; 🥈 2nd $70 &nbsp; 🥉 3rd $40<br>4th $30 &nbsp; 5th $15</p><p id="myRefCount"></p><button class="btn full" onclick="openCompetition()">View Leaderboard 🏆</button></div>
+<div class="referral" style="border-color:#d4a017"><h3>🏆 Referral Competition</h3><p>The members who refer the most activated users win:<br>🥇 1st $100 &nbsp; 🥈 2nd $70 &nbsp; 🥉 3rd $40<br>4th $30 &nbsp; 5th $15</p><p id="compAnnounce" style="color:#d4a017;font-weight:800"></p><p id="myRefCount"></p><button class="btn full" onclick="openCompetition()">View Leaderboard 🏆</button></div>
 <div class="referral"><h3>Friday Spin</h3><p>Every Friday, activated members may spin once for a chance to win up to $3, credited directly to their dollar balance.</p><button class="btn full" onclick="openSpin()">Open Friday Spin</button></div>
 <div class="referral"><h3>Invite and Earn up to $5</h3><p>Standard members earn $3 per referral. Professional members earn $5 per referral. The reward is credited when the person you referred activates their account.</p><div class="reflink"><input id="refLink" readonly=""><button onclick="copyRef()">Copy</button></div></div>
 <div class="referral" id="vendorCard"><h3>🏪 Vendor Place</h3><div id="vendorLocked"><p>Pay the ₦10,000 vendor activation fee to go online and purchase dollars from members.</p><button class="btn full" onclick="payVendorActivation()">Activate Vendor, ₦10,000</button></div>
 <div id="vendorArea" class="hidden"><p style="color:#22c55e;font-weight:900">✅ Vendor Activated</p><input id="vendorRate" type="number" placeholder="Your rate in naira for $1, for example 1450">
 <label style="color:#bbb"><input id="vendorOnline" type="checkbox" style="width:auto"> I am online and available to buy dollars</label><button class="btn full" onclick="saveVendor()">Save vendor rate</button></div></div>
-<a href="support.html"><button class="btn2 full">Contact Support</button></a><button id="adminBtn" class="btn full hidden" onclick="openAdmin()">Open Admin Panel</button>
+<a href="support.html"><button class="btn2 full">Contact Support</button></a>
 <div class="bottomnav"><button class="active"><span>🏠</span>Home</button><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="show('profilePage');loadProfilePage()"><span>👤</span>Profile</button></div>
 </div>
 
@@ -137,7 +137,6 @@ input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:12px;b
 <div id="wheel" style="width:280px;height:280px;margin:10px auto;border-radius:50%;border:8px solid #d4a017;transition:transform 5s cubic-bezier(.15,.9,.25,1);background:conic-gradient(#d4a017 0 45deg,#222 45deg 90deg,#f5c542 90deg 135deg,#333 135deg 180deg,#d4a017 180deg 225deg,#222 225deg 270deg,#f5c542 270deg 315deg,#111 315deg 360deg);display:flex;align-items:center;justify-content:center"><div style="background:#000;color:#d4a017;width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;text-align:center">GLOBAL<br>NETWORK</div></div>
 <p>$0.20 • $0.50 • $1 • $2 • $3 • Try again</p><p id="spinStatus"></p>
 <button class="btn full" id="spinBtn" onclick="doSpin()">Spin Now</button></div></div>
-<div id="admin" class="auth hidden"><div class="tag">ADMIN PANEL</div><h2>Administration</h2><p id="adminStats"></p><div class="card"><h3>Publish Assignment and Notify All Members</h3><input id="adminTaskTitle" placeholder="Assignment title"><textarea id="adminTaskDesc" placeholder="Instructions / link"></textarea><input id="adminTaskReward" type="number" step="0.01" placeholder="Reward in USD, e.g. 1.50"><button class="btn full" onclick="adminAddAssignment()">Publish and notify all members</button></div><div class="tabs" style="grid-template-columns:repeat(5,1fr)"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button></div><div id="adminContent"></div><button class="btn full" onclick="show('dashboard')">Return to dashboard</button></div>
 <div id="activateModal" class="modal hidden"><div class="modalbox"><div class="tag">ACTIVATE ACCOUNT</div><h2>One final step</h2><div class="fee">₦25,000</div><button class="btn" onclick="payActivation()">Activate now ↗</button><button class="btn2" onclick="closeActivate()">Later</button></div></div>
 <div id="toast"></div>
 <script>
@@ -145,13 +144,13 @@ const ADMIN_EMAIL="oladejihammed918@gmail.com";
 const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
 const ACTIVATION_FEE=25000,VENDOR_FEE=10000,UPGRADE_FEE=50000,REFERRAL_REWARD=3;
 const supabaseClient=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let currentUser=null,currentProfile=null,pendingEmail='',pendingData={},mfaFactorId='';
+let currentUser=null,currentProfile=null,pendingEmail='',pendingData={},pendingRegister=false,mfaFactorId='';
 const $=id=>document.getElementById(id);
 const usd=v=>'$'+Number(v||0).toFixed(2);
 const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const myCode=u=>u.id.replace(/-/g,'').slice(0,8).toUpperCase();
 function notify(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',4500)}
-function show(page){['home','login','register','otp','mfaLogin','dashboard','tasks','sell','spin','admin','profilePage','notificationsPage','competitionPage','competitionPage'].forEach(id=>$(id).classList.toggle('hidden',id!==page));
+function show(page){['home','login','register','otp','mfaLogin','dashboard','tasks','sell','spin','profilePage','notificationsPage','competitionPage','competitionPage'].forEach(id=>$(id).classList.toggle('hidden',id!==page));
 const app=['dashboard','tasks','sell','spin','profilePage','notificationsPage','competitionPage','competitionPage'].includes(page);$('topbar').classList.toggle('hidden',app);$('mainnav').classList.toggle('hidden',app);window.scrollTo(0,0)}
 const isActivated=()=>currentProfile?.activated||currentUser?.email===ADMIN_EMAIL;
 const isVendorActivated=()=>currentProfile?.vendor_activated||currentUser?.email===ADMIN_EMAIL;
@@ -170,12 +169,12 @@ if(!ex.data.full_name&&(user.user_metadata?.full_name||pendingData.full_name))u.
 if(!ex.data.phone&&(user.user_metadata?.phone||pendingData.phone))u.phone=user.user_metadata?.phone||pendingData.phone;
 const upd=await supabaseClient.from('profiles').update(u).eq('id',user.id).select().single();currentProfile=upd.data||ex.data}
 return currentProfile}
-async function sendCode(email,data={}){pendingEmail=email.trim().toLowerCase();pendingData=data;notify('Sending your code...');
-const r=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true,data,emailRedirectTo:location.origin+location.pathname}});
-if(r.error){notify(r.error.message);return}$('otpText').textContent='We sent a 6-digit code to '+pendingEmail;$('otpCode').value='';show('otp');notify('Code sent. Please check your email.')}
-async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData)}
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('loginEmail').value)});
-$('registerForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('regEmail').value,{full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),referred_by:$('promo').value.trim().toUpperCase()})});
+async function sendCode(email,data={},isRegister=false){pendingEmail=email.trim().toLowerCase();pendingData=data;pendingRegister=isRegister;notify('Sending your code...');
+const r=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:isRegister,data,emailRedirectTo:location.origin+location.pathname}});
+if(r.error){notify(isRegister?r.error.message:'This email is not registered. Please create an account first.');return}$('otpText').textContent='We sent a 6-digit code to '+pendingEmail;$('otpCode').value='';show('otp');notify('Code sent. Please check your email.')}
+async function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData,pendingRegister)}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('loginEmail').value,{},false)});
+$('registerForm').addEventListener('submit',e=>{e.preventDefault();sendCode($('regEmail').value,{full_name:$('fullName').value.trim(),phone:$('phone').value.trim(),referred_by:$('promo').value.trim().toUpperCase()},true)});
 $('otpForm').addEventListener('submit',async e=>{e.preventDefault();notify('Verifying your code...');
 const r=await supabaseClient.auth.verifyOtp({email:pendingEmail,token:$('otpCode').value.trim(),type:'email'});
 if(r.error){notify(r.error.message);return}currentUser=r.data.user;await saveProfile(currentUser);
@@ -200,7 +199,7 @@ $('activateBanner').classList.toggle('hidden',isActivated());
 $('upgradeLocked').classList.toggle('hidden',isProfessional());$('upgradeDone').classList.toggle('hidden',!isProfessional());
 $('vendorLocked').classList.toggle('hidden',isVendorActivated());$('vendorArea').classList.toggle('hidden',!isVendorActivated());
 if(p.vendor_rate)$('vendorRate').value=p.vendor_rate;$('vendorOnline').checked=!!p.vendor_online;
-$('adminBtn').classList.toggle('hidden',currentUser.email!==ADMIN_EMAIL)}
+}
 async function loadProfilePage(){if(!currentUser)return;await saveProfile(currentUser);const p=currentProfile||{};
 const name=p.full_name||currentUser.user_metadata?.full_name||'Member';
 $('profileName').textContent=name;$('profileAvatar').textContent=(name[0]||'G').toUpperCase();
@@ -260,24 +259,9 @@ $('vendorList').innerHTML=r.data.map(v=>'<div class="card"><h3>'+esc(v.full_name
 async function reportVendor(vendorId,vendorEmail){const reason=prompt('Please tell us why you are reporting this vendor.');if(!reason)return;
 const r=await supabaseClient.from('support_messages').insert({name:currentProfile?.full_name||'',email:currentUser.email,subject:'VENDOR REPORT: '+vendorEmail,message:'Vendor ID: '+vendorId+' | Vendor: '+vendorEmail+' | Reporter: '+currentUser.email+' | Reason: '+reason});
 notify(r.error?r.error.message:'Report submitted. Our team will review it.')}
-function openAdmin(){if(currentUser?.email!==ADMIN_EMAIL)return;show('admin');adminTab('members')}
-async function adminTab(tab){$('adminContent').innerHTML='<p>Loading...</p>';
-if(tab==='members'){const r=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}).limit(100);
-$('adminStats').textContent=(r.data?.length||0)+' members';
-$('adminContent').innerHTML=(r.data||[]).map(p=>'<div class="member"><b>'+esc(p.full_name||'Member')+'</b><p>'+esc(p.email||'')+'<br>'+esc(p.phone||'')+'<br>Balance '+usd(p.dollar_balance)+' • '+(p.activated?'Activated':'Not activated')+'</p></div>').join('')||'<p>No members yet.</p>';return}
-if(tab==='competition'){const lb=await getLeaderboard();
-$('adminStats').textContent='Referral Competition - top 5 win $100 / $70 / $40 / $30 / $15';
-$('adminContent').innerHTML=(lb.slice(0,10).map((x,i)=>'<div class="member"><b>'+(i+1)+'. '+esc(x.full_name||'Member')+'</b><p>'+esc(x.email||'')+'<br>'+x.refCount+' activated referral(s)'+(i<5?' • Prize $'+PRIZES[i]:'')+(x.competition_paid?' • PAID':'')+'</p></div>').join('')||'<p>No activated referrals yet.</p>')
-+'<p>'+(window.compStart?'Competition started: '+new Date(window.compStart).toLocaleString():'Competition not started yet. Press Start when you are ready.')+'</p><button class="btn full" onclick="startCompetition()">▶ Start new competition now</button><button class="btn full" onclick="approveCompetitionWinners()">Approve winners and pay prizes</button>';return}
-if(tab==='support'){const r=await supabaseClient.from('support_messages').select('*').order('created_at',{ascending:false}).limit(100);
-$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.subject||x.name||'Support')+'</b><p>'+esc(x.email||'')+'<br>'+esc(x.message||'')+'</p></div>').join('')||'<p>No messages yet.</p>');return}
-if(tab==='vendors'){const r=await supabaseClient.from('profiles').select('*').eq('is_vendor',true).limit(100);
-$('adminContent').innerHTML=(r.data||[]).map(v=>'<div class="member"><b>'+esc(v.full_name||'Vendor')+'</b><p>'+esc(v.email||'')+'<br>'+esc(v.phone||'')+'<br>Rate ₦'+Number(v.vendor_rate||0).toLocaleString()+' • '+(v.vendor_online?'Online':'Offline')+'</p><button class="btn full" onclick="adminMessageVendor(\''+esc(v.email||'')+'\')">Message vendor about the report</button><button class="btn full" style="background:#dc2626;color:#fff" onclick="removeVendor(\''+v.id+'\')">Remove vendor immediately</button></div>').join('')||'<p>No vendors yet.</p>';return}
-const r=await supabaseClient.from('activation_payments').select('*').limit(100);
-$('adminContent').innerHTML=(r.data||[]).map(x=>'<div class="member"><p>'+esc(x.email||'')+'<br>'+esc(x.reference||'')+'<br>'+esc(x.amount?('₦'+Number(x.amount).toLocaleString()):'')+'</p></div>').join('')||'<p>No records yet.</p>'}
-async function removeVendor(id){if(currentUser?.email!==ADMIN_EMAIL)return;if(!confirm('Remove this vendor immediately? They will no longer appear under Sell Dollar.'))return;
-const r=await supabaseClient.from('profiles').update({is_vendor:false,vendor_activated:false,vendor_online:false}).eq('id',id);
-if(r.error){notify(r.error.message);return}notify('Vendor removed.');adminTab('vendors')}
+
+
+
 
 async function payReferralReward(){try{const p=currentProfile;if(!p||!p.referred_by||p.referral_reward_paid)return;
 const r=await supabaseClient.from('profiles').select('*').eq('referral_code',p.referred_by).maybeSingle();
@@ -285,26 +269,18 @@ if(!r.data||r.data.id===currentUser.id)return;
 await supabaseClient.from('profiles').update({dollar_balance:Number(r.data.dollar_balance||0)+(r.data.account_level==='professional'?5:3),referral_earnings:Number(r.data.referral_earnings||0)+(r.data.account_level==='professional'?5:3)}).eq('id',r.data.id);
 await supabaseClient.from('profiles').update({referral_reward_paid:true}).eq('id',currentUser.id)}catch(e){}}
 async function openNotifications(){show('notificationsPage');
+const an=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_ANNOUNCEMENT').order('created_at',{ascending:false}).limit(5);
 const m=await supabaseClient.from('support_messages').select('*').eq('subject','ADMIN MESSAGE TO: '+currentUser.email).order('created_at',{ascending:false}).limit(20);
 const r=await supabaseClient.from('assignments').select('*').order('created_at',{ascending:false}).limit(30);
-let html=(m.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>Message from the GLOBAL NETWORK Team</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="replyToAdmin()">Reply to the team</button></div>').join('');
+let html=(an.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>🏆 Referral Competition Announcement</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="openCompetition()">View Competition</button></div>').join('');
+html+=(m.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>Message from the GLOBAL NETWORK Team</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="replyToAdmin()">Reply to the team</button></div>').join('');
 html+=(r.data||[]).map(a=>'<div class="card"><h3>New assignment available</h3><p><b style="color:#fff">'+esc(a.title||'Assignment')+'</b><br>'+esc(a.description||a.instructions||'')+'</p><button class="btn full" onclick="openTasks()">View Assignments</button></div>').join('');
 $('notifList').innerHTML=html||'<div class="card"><p>You have no notifications yet.</p></div>'}
 async function replyToAdmin(){const msg=prompt('Please explain what happened between you and the member.');if(!msg)return;
 const r=await supabaseClient.from('support_messages').insert({name:currentProfile?.full_name||'',email:currentUser.email,subject:'VENDOR REPLY FROM: '+currentUser.email,message:msg});
 notify(r.error?r.error.message:'Your reply has been sent.')}
-async function adminMessageVendor(vendorEmail){if(currentUser?.email!==ADMIN_EMAIL)return;
-const msg=prompt('Message to vendor ('+vendorEmail+')','Hello, we have received a report concerning your account. Please explain what happened between you and the member. You may reply from your Notifications page.');
-if(!msg)return;
-const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:vendorEmail,subject:'ADMIN MESSAGE TO: '+vendorEmail,message:msg});
-notify(r.error?r.error.message:'Message sent. The vendor will see it in Notifications.')}
-async function adminAddAssignment(){if(currentUser?.email!==ADMIN_EMAIL)return;
-const title=$('adminTaskTitle').value.trim(),description=$('adminTaskDesc').value.trim(),reward=Number($('adminTaskReward').value||1.5);
-if(!title){notify('Please enter an assignment title.');return}
-const r=await supabaseClient.from('assignments').insert({title,description,reward});
-if(r.error){notify(r.error.message);return}
-const e=await supabaseClient.functions.invoke('notify-assignment',{body:{title,description,reward}});
-notify(e.error?'Assignment published. In-app notifications are ready; email delivery is not yet configured.':'Assignment published and all members have been notified.')}
+
+
 let spinning=false,wheelDeg=0;
 function openSpin(){if(!requireActivation())return;show('spin');spinStatus()}
 function spinStatus(){const today=new Date(),isFri=today.getDay()===5,admin=currentUser?.email===ADMIN_EMAIL;
@@ -342,7 +318,9 @@ window.compStart=st.data?.[0]?.message||null;
 const counts={};
 all.forEach(x=>{if(x.activated&&x.referred_by&&(!window.compStart||(x.activated_at&&x.activated_at>=window.compStart)))counts[x.referred_by]=(counts[x.referred_by]||0)+1});
 return all.map(x=>({...x,refCount:counts[x.referral_code]||0})).filter(x=>x.refCount>0).sort((a,b)=>b.refCount-a.refCount)}
-async function loadMyRefCount(){try{const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
+async function loadMyRefCount(){try{
+const an=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_ANNOUNCEMENT').order('created_at',{ascending:false}).limit(1);
+if(an.data?.[0])$('compAnnounce').textContent='📢 '+an.data[0].message;const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
 const rank=me?lb.indexOf(me)+1:null;
 $('myRefCount').textContent=me?('You have '+me.refCount+' activated referral(s). Your current position: #'+rank):'You have 0 activated referrals yet. Share your referral link to enter.'}catch(e){}}
 async function openCompetition(){show('competitionPage');
@@ -351,31 +329,11 @@ $('leaderboard').innerHTML=lb.length?lb.slice(0,20).map((x,i)=>{
 const name=(x.full_name||'Member').split(' ')[0]+' '+(x.full_name?.split(' ')[1]?.[0]?x.full_name.split(' ')[1][0]+'.':'');
 return '<div class="card"'+(x.id===currentUser.id?' style="border-color:#d4a017"':'')+'><h3>'+(medals[i]||('#'+(i+1)))+' '+esc(name)+(x.id===currentUser.id?' (You)':'')+'</h3><p>'+x.refCount+' activated referral(s)'+(i<5?' • Prize: $'+PRIZES[i]:'')+'</p></div>'}).join('')
 :'<div class="card"><p>No activated referrals yet. Be the first on the leaderboard.</p></div>'}
-async function approveCompetitionWinners(){if(currentUser?.email!==ADMIN_EMAIL)return;
-const lb=(await getLeaderboard()).slice(0,5);
-if(!lb.length){notify('No winners yet.');return}
-if(lb.some(x=>x.competition_paid)){notify('These winners have already been paid for this competition. Use Reset for a new competition.');return}
-const list=lb.map((x,i)=>(i+1)+'. '+(x.full_name||x.email)+' - '+x.refCount+' referrals - $'+PRIZES[i]).join('\n');
-if(!confirm('Approve and pay these winners into their dollar balance?\n\n'+list))return;
-for(let i=0;i<lb.length;i++){const x=lb[i];
-await supabaseClient.from('profiles').update({dollar_balance:Number(x.dollar_balance||0)+PRIZES[i],competition_paid:true}).eq('id',x.id);
-await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:x.email,subject:'ADMIN MESSAGE TO: '+x.email,message:'Congratulations! You finished in position '+(i+1)+' in the Referral Competition with '+x.refCount+' activated referrals. Your prize of $'+PRIZES[i]+' has been credited to your dollar balance.'});}
-notify('Winners approved and paid. They have been notified.');
-adminTab('competition')}
-async function resetCompetition(){if(currentUser?.email!==ADMIN_EMAIL)return;
-if(!confirm('Start a new competition round? This only clears the paid mark so winners can be paid again next round.'))return;
-await supabaseClient.from('profiles').update({competition_paid:false}).eq('competition_paid',true);
-notify('New competition round ready.');adminTab('competition')}
 
 
-async function startCompetition(){if(currentUser?.email!==ADMIN_EMAIL)return;
-if(!confirm('Start a new referral competition now? Only referrals who activate from this moment will count. Old referrals will not count.'))return;
-const now=new Date().toISOString();
-const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:ADMIN_EMAIL,subject:'COMPETITION_START',message:now});
-if(r.error){notify(r.error.message);return}
-await supabaseClient.from('profiles').update({competition_paid:false}).eq('competition_paid',true);
-notify('Competition started. Members can now compete.');
-adminTab('competition')}
+
+
+
 
 const refFromUrl=new URLSearchParams(location.search).get('ref');if(refFromUrl){$('promo').value=refFromUrl;show('register')}
 (async()=>{const s=await supabaseClient.auth.getSession();if(s.data.session?.user){currentUser=s.data.session.user;await saveProfile(currentUser);
