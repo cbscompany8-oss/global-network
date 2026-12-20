@@ -24,36 +24,40 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://js.paystack.co/v2/inline.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#070707;color:#fff}
-.hidden{display:none!important}.top{background:#d4a017;color:#000;text-align:center;padding:9px;font-size:13px;font-weight:700}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 6%;border-bottom:1px solid #2a2a2a}
-.logo{font-weight:900;letter-spacing:2px}.logo span,h1 span,.tag{color:#d4a017}.tag{letter-spacing:3px;font-size:12px;font-weight:800}
-.btn{background:#d4a017;color:#000;border:0;padding:13px 22px;border-radius:30px;font-weight:800;cursor:pointer}
-.btn2{background:transparent;color:#fff;border:1px solid #555;padding:13px 22px;border-radius:30px;font-weight:700;cursor:pointer}
-.full{width:100%;margin-top:14px}.hero{padding:70px 6%}h1{font-size:48px;line-height:1;margin:18px 0}p{color:#bbb;line-height:1.7}
-.card,.box,.referral,.stat{background:#121212;border:1px solid #2b2b2b;border-radius:22px;padding:24px;margin:14px 0}
-.auth{max-width:520px;margin:40px auto;padding:20px}.auth h2{font-size:32px;margin:10px 0}
-input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}body{background:#070707;color:#fff;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}.top{background:#d4a017;color:#000;text-align:center;padding:10px 14px;font-size:12px;font-weight:800;letter-spacing:.4px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 6%;border-bottom:1px solid #242424;background:#0a0a0a}
+.logo{font-weight:900;letter-spacing:2.5px;font-size:15px}.logo span,h1 span,.tag{color:#d4a017}.tag{letter-spacing:3.5px;font-size:11px;font-weight:900}
+.btn{background:linear-gradient(135deg,#f0c33c,#c99612);color:#000;border:0;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;letter-spacing:.2px}
+.btn2{background:#111;color:#fff;border:1px solid #3a3a3a;padding:14px 22px;border-radius:14px;font-weight:800;cursor:pointer}
+.full{width:100%;margin-top:14px}.hero{padding:76px 6%;max-width:900px}h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:18px 0}p{color:#b8b8b8;line-height:1.75;font-size:15px}
+.card,.box,.stat{background:linear-gradient(180deg,#141414,#101010);border:1px solid #292929;border-radius:20px;padding:24px;margin:14px 0;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card h3{font-size:17px;letter-spacing:.2px;margin-bottom:8px}
+.auth{max-width:520px;margin:42px auto;padding:20px}.auth h2{font-size:34px;letter-spacing:-.8px;margin:10px 0}
+input,textarea,select{width:100%;padding:15px;margin:10px 0;border-radius:14px;border:1px solid #333;background:#080808;color:#fff;font-size:15px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#d4a017}
 #otpCode,#mfaCode,#mfaLoginCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
-.small{text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer}
-.page{max-width:520px;margin:auto;padding:22px 18px 110px;min-height:100vh}
-.dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.avatar{width:52px;height:52px;border-radius:50%;background:#d4a017;color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
-.profile{display:flex;gap:12px;align-items:center}.badge{background:#d4a017;color:#000;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:900}
-.pool{background:linear-gradient(135deg,#f5c542,#8a6508);color:#000;border-radius:26px;padding:24px}.pool p{color:#332600}
-.amount{font-size:42px;font-weight:900;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0}.quick button{background:#141414;border:1px solid #2b2b2b;color:#fff;border-radius:18px;padding:16px 4px;font-weight:700;cursor:pointer}
-.quick span{display:block;font-size:24px}.reflink{display:flex;gap:10px}.reflink input{margin:0}
-.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(500px,calc(100% - 24px));background:#151515;border:1px solid #333;border-radius:26px;display:grid;grid-template-columns:repeat(4,1fr);padding:10px}
-.bottom button{background:none;border:0;color:#aaa;font-weight:800;cursor:pointer}.bottom span{display:block;font-size:22px}
+.small{text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer;font-weight:700}
+.page{max-width:540px;margin:auto;padding:24px 18px 112px;min-height:100vh}
+.dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f0c33c,#b9870d);color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;border:2px solid #3a2d08}
+.profile{display:flex;gap:13px;align-items:center}.badge{display:inline-block;margin-top:5px;background:#d4a017;color:#000;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.3px}
+.pool{background:linear-gradient(135deg,#f5c542,#9a720c);color:#000;border-radius:24px;padding:26px;box-shadow:0 22px 45px rgba(212,160,23,.16)}.pool p{color:#332600}
+.amount{font-size:44px;font-weight:900;letter-spacing:-1px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}.quick button{background:#121212;border:1px solid #2b2b2b;color:#e8e8e8;border-radius:16px;padding:15px 3px;font-weight:800;cursor:pointer;font-size:11px;line-height:1.25}
+.quick span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 7px;border-radius:50%;background:#1d1a10;color:#d4a017;font-size:18px;border:1px solid #3a2d08}
+.reflink{display:flex;gap:10px}.reflink input{margin:0}
+.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(520px,calc(100% - 24px));background:rgba(18,18,18,.96);border:1px solid #333;border-radius:22px;display:grid;grid-template-columns:repeat(4,1fr);padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.bottom button{background:none;border:0;color:#aaa;font-weight:800;cursor:pointer;font-size:12px}.bottom span{display:block;font-size:21px;color:#d4a017;margin-bottom:3px}
 .back{background:#141414;border:1px solid #333;color:#fff;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer}
-.row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #2b2b2b}.row span{color:#aaa}.row b{text-align:right;word-break:break-all}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:99;text-align:center;max-width:90%}
+.row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #2b2b2b}.row span{color:#999}.row b{text-align:right;word-break:break-all}
+#toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:999px;font-weight:900;display:none;z-index:99;text-align:center;max-width:90%}
 #mfaQr{width:220px;height:220px;background:#fff;padding:10px;border-radius:16px;margin:16px auto;display:block}
 #wheel{width:280px;height:280px;margin:16px auto;border-radius:50%;border:8px solid #d4a017;transition:transform 5s;background:conic-gradient(#d4a017 0 45deg,#222 45deg 90deg,#f5c542 90deg 135deg,#333 135deg 180deg,#d4a017 180deg 225deg,#222 225deg 270deg,#f5c542 270deg 315deg,#111 315deg 360deg);display:flex;align-items:center;justify-content:center;color:#d4a017;font-weight:900;text-align:center}
 #processingOverlay{position:fixed;inset:0;background:#070707;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center}
 .spinner{width:90px;height:90px;margin:0 auto 22px;border-radius:50%;border:8px solid #2b2b2b;border-top-color:#d4a017;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:420px){h1{font-size:42px}.quick button{font-size:10px}.amount{font-size:38px}}
 </style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $3/day • Professional $7/day</div>
 <nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
