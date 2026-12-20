@@ -87,7 +87,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 
 <div id="dashboard" class="page hidden">
 <div class="dashhead"><div class="profile"><div class="avatar" id="avatar" onclick="openProfile()" style="cursor:pointer" title="Profile">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()" style="position:relative">◔<i class="dot" id="notifDot" style="position:absolute;top:6px;right:8px;margin:0"></i></button></div>
-<div id="activateBanner" class="card hidden"><h3>Your account is not yet activated</h3><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
+<div id="activateBanner" class="card hidden" style="text-align:center;border-color:#d4a017"><div style="font-size:42px;color:#d4a017">⬢</div><h3>Account Locked</h3><p>Kindly activate your account to unlock assignments, Friday Spin, Sell Dollar and other member features.</p><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
 <div class="pool"><div style="display:flex;justify-content:space-between;align-items:center"><b>DOLLAR BALANCE</b><button id="balanceEye" onclick="toggleBalance()" style="background:none;border:0;font-size:26px;cursor:pointer">👁️</button></div><div class="amount" id="dollarBalance">****</div><p id="earningText"></p>
 <div class="grid"><button class="btn" onclick="openSell()">Sell Dollar</button><button class="btn2" onclick="openTasks()">Assignments</button></div></div>
 <div class="quick"><button onclick="openTasks()"><span>▦</span>Tasks<i class="dot" id="taskDot"></i></button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="openProfile()"><span>◉</span>Profile</button><button onclick="location.href='support.html'"><span>✉</span>Support</button><button onclick="openHistory()"><span>↺</span>History</button></div>
@@ -120,7 +120,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 <div class="card"><h3>Two-factor authentication</h3><p id="mfaStatus"></p><div id="mfaSetup" class="hidden"><img id="mfaQr" alt="QR code"><p id="mfaSecret"></p><input id="mfaCode" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify and enable</button></div>
 <button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor</button><button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Disable two-factor</button></div>
 <a href="support.html"><button class="btn full">Contact Support</button></a><button class="btn2 full" onclick="logout()">Log out</button></div>
-<div id="processingOverlay"><div><div class="spinner"></div><div class="tag">GLOBAL NETWORK</div><h2 style="margin:12px 0">Activation processing</h2><p>Please wait...</p></div></div>
+<div id="processingOverlay"><div><div class="spinner"></div><div class="tag">GLOBAL NETWORK</div><h2 id="processingTitle" style="margin:12px 0">Activation processing</h2><p id="processingText">Please wait...</p></div></div>
 <div id="toast"></div>
 <script>
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
@@ -131,6 +131,7 @@ const $=id=>document.getElementById(id);
 const usd=v=>"$"+Number(v||0).toFixed(2);
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const myCode=u=>u.id.replace(/-/g,"").slice(0,8).toUpperCase();
+function showProcessing(title,text,ms,done){$("processingTitle").textContent=title;$("processingText").textContent=text||"Please wait...";$("processingOverlay").style.display="flex";setTimeout(()=>{$("processingOverlay").style.display="none";if(done)done()},ms||2500)}
 function notify(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4500)}
 function show(page){if(page==="login"){const n=localStorage.getItem("gn_name");if(n)$("loginWelcome").textContent="Welcome back, "+n+"."}
 ["home","login","register","otp","mfaLogin","dashboard","upgradePage","invitePage","vendorPage","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage"].forEach(id=>$(id).classList.toggle("hidden",id!==page));
@@ -159,7 +160,7 @@ if(r.error){notify(pendingRegister?r.error.message:"This email is not registered
 $("otpText").textContent="We sent a 6-digit code to "+pendingEmail;show("otp");notify("Code sent.")}
 function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData,pendingRegister)}
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();sendCode($("loginEmail").value,{},false)});
-$("registerForm").addEventListener("submit",e=>{e.preventDefault();sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone:$("phoneInput").value.trim(),referred_by:$("promo").value.trim().toUpperCase()},true)});
+$("registerForm").addEventListener("submit",e=>{e.preventDefault();showProcessing("Creating your account","GLOBAL NETWORK is processing your registration...",2500,()=>sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone:$("phoneInput").value.trim(),referred_by:$("promo").value.trim().toUpperCase()},true))});
 $("otpForm").addEventListener("submit",async e=>{e.preventDefault();
 const r=await db.auth.verifyOtp({email:pendingEmail,token:$("otpCode").value.trim(),type:"email"});
 if(r.error){notify(r.error.message);return}currentUser=r.data.user;await saveProfile(currentUser);
@@ -231,7 +232,7 @@ new PaystackPop().newTransaction({key:PAYSTACK_KEY,email:currentUser.email,amoun
 onSuccess:async tx=>{await db.from(table).insert({user_id:currentUser.id,email:currentUser.email,amount:amount,reference:tx.reference||reference,status:"confirmed"});await done()},
 onCancel:()=>notify("Payment cancelled.")})}
 function payActivation(){if(isActivated()){notify("Already activated.");return}
-$("processingOverlay").style.display="flex";
+$("processingTitle").textContent="Activation processing";$("processingText").textContent="Please wait...";$("processingOverlay").style.display="flex";
 setTimeout(()=>{$("processingOverlay").style.display="none";
 pay(25000,"activation_payments","GN-",async()=>{const r=await db.from("profiles").update({activated:true,activated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;await payReferralReward();loadBalance();notify("Account activated.")})},3000)}
 function payUpgrade(){if(!requireActivation()||isPro())return;
