@@ -50,7 +50,7 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <button class="btn" onclick="adminAddAssignment()">Publish and notify all members</button></div>
 <div class="card"><h3>Announce Referral Competition</h3><p>Tell all members the date the competition will start.</p><input id="compDate" type="date"><textarea id="compMsg">Refer the most activated members and win $100, $70, $40, $30 or $15.</textarea><button class="btn" onclick="announceCompetition()">Send announcement to all members</button></div>
 <p id="adminStats"></p>
-<div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button><button onclick="adminTab('submissions')">Submissions</button><button onclick="adminTab('sales')">Dollar Sales</button></div>
+<div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button><button onclick="adminTab('status')">Status Posts</button><button onclick="adminTab('submissions')">Submissions</button><button onclick="adminTab('sales')">Dollar Sales</button></div>
 <div id="adminContent"></div>
 <button class="btn2" onclick="logout()">Log out</button>
 <a href="index.html"><button class="btn2">Back to main site</button></a>
@@ -140,6 +140,10 @@ $('adminContent').innerHTML=(r.data||[]).map(v=>'<div class="member"><b>'+esc(v.
 if(tab==='submissions'){const r=await supabaseClient.from('assignment_submissions').select('*').order('created_at',{ascending:false}).limit(100);
 $('adminStats').textContent=(r.data?.length||0)+' submissions';
 $('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.assignment_title||'Assignment')+' • $'+Number(x.reward||0).toFixed(2)+'</b><p>'+esc(x.email||'')+'<br>Proof: '+esc(x.proof||'')+'<br>Status: '+esc(x.status||'')+'</p>'+(x.status==='pending'?'<button class="btn" onclick="approveSub(\''+x.id+'\',\''+x.user_id+'\','+Number(x.reward||0)+')">Approve and credit</button><button class="btn2" onclick="rejectSub(\''+x.id+'\')">Reject</button>':'')+'</div>').join('')||'<p>No submissions yet.</p>');return}
+if(tab==='status'){const r=await supabaseClient.from('status_posts').select('*').order('created_at',{ascending:false}).limit(100);
+const profs=await supabaseClient.from('profiles').select('id,whatsapp');const wa={};(profs.data||[]).forEach(x=>wa[x.id]=x.whatsapp);
+$('adminStats').textContent=(r.data?.length||0)+' status posts';
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.email||'')+'</b><p>WhatsApp: '+esc(wa[x.user_id]||'Not linked')+'<br>Started: '+new Date(x.created_at).toLocaleString()+'<br>Amount: $'+Number(x.amount||0).toFixed(2)+'<br>Status: '+(x.credited?'Credited':'Waiting 6 hours')+'</p></div>').join('')||'<p>No status posts yet.</p>');return}
 if(tab==='sales'){const r=await supabaseClient.from('dollar_sales').select('*').order('created_at',{ascending:false}).limit(100);
 $('adminStats').textContent=(r.data?.length||0)+' dollar sales';
 $('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>$'+Number(x.amount_usd||0).toFixed(2)+' • '+esc(x.status||'')+'</b><p>Seller: '+esc(x.seller_email||'')+'<br>Vendor: '+esc(x.vendor_email||'')+'<br>₦'+Number(x.amount_ngn||0).toLocaleString()+'<br>'+esc(x.payout_method||'')+': '+esc(x.payout_details||'')+'</p></div>').join('')||'<p>No dollar sales yet.</p>');return}
