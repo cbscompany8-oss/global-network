@@ -1248,3 +1248,16 @@
       onCancel: () => notify('Vendor payment cancelled')
     });
   }
+</script>
+<script>
+window.show=function(id){
+['home','login','register','otp','dashboard'].forEach(function(x){
+var e=document.getElementById(x);
+if(e){e.classList.add('hidden');e.style.display='none';}
+});
+var t=document.getElementById(id);
+if(t){t.classList.remove('hidden');t.style.display='block';window.scrollTo(0,0);}
+};
+</script>
+</body>
+</html>
