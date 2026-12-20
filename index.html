@@ -51,6 +51,9 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:99;text-align:center;max-width:90%}
 #mfaQr{width:220px;height:220px;background:#fff;padding:10px;border-radius:16px;margin:16px auto;display:block}
 #wheel{width:280px;height:280px;margin:16px auto;border-radius:50%;border:8px solid #d4a017;transition:transform 5s;background:conic-gradient(#d4a017 0 45deg,#222 45deg 90deg,#f5c542 90deg 135deg,#333 135deg 180deg,#d4a017 180deg 225deg,#222 225deg 270deg,#f5c542 270deg 315deg,#111 315deg 360deg);display:flex;align-items:center;justify-content:center;color:#d4a017;font-weight:900;text-align:center}
+#processingOverlay{position:fixed;inset:0;background:#070707;z-index:9999;display:none;align-items:center;justify-content:center;text-align:center}
+.spinner{width:90px;height:90px;margin:0 auto 22px;border-radius:50%;border:8px solid #2b2b2b;border-top-color:#d4a017;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $3/day • Professional $7/day</div>
 <nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
@@ -80,7 +83,7 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <div id="dashboard" class="page hidden">
 <div class="dashhead"><div class="profile"><div class="avatar" id="avatar">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()">🔔</button></div>
 <div id="activateBanner" class="card hidden"><h3>Your account is not yet activated</h3><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
-<div class="pool"><b>DOLLAR BALANCE</b><div class="amount" id="dollarBalance">$0.00</div><p id="earningText"></p>
+<div class="pool"><div style="display:flex;justify-content:space-between;align-items:center"><b>DOLLAR BALANCE</b><button id="balanceEye" onclick="toggleBalance()" style="background:none;border:0;font-size:26px;cursor:pointer">👁️</button></div><div class="amount" id="dollarBalance">****</div><p id="earningText"></p>
 <div class="grid"><button class="btn" onclick="openSell()">Sell Dollar</button><button class="btn2" onclick="openTasks()">Assignments</button></div></div>
 <div class="card"><h3>Professional Level</h3><div id="upgradeLocked"><p>Earn $7 per day. Upgrade fee: ₦50,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional</button></div><p id="upgradeDone" class="hidden">You are a Professional Member.</p></div>
 <div class="quick"><button onclick="openTasks()"><span>🎯</span>Tasks</button><button onclick="openSell()"><span>💵</span>Sell $</button><button onclick="openProfile()"><span>👤</span>Profile</button><button onclick="location.href='support.html'"><span>🆘</span>Support</button></div>
@@ -109,12 +112,13 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <div class="card"><h3>Two-factor authentication</h3><p id="mfaStatus"></p><div id="mfaSetup" class="hidden"><img id="mfaQr" alt="QR code"><p id="mfaSecret"></p><input id="mfaCode" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify and enable</button></div>
 <button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor</button><button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Disable two-factor</button></div>
 <a href="support.html"><button class="btn full">Contact Support</button></a><button class="btn2 full" onclick="logout()">Log out</button></div>
+<div id="processingOverlay"><div><div class="spinner"></div><div class="tag">GLOBAL NETWORK</div><h2 style="margin:12px 0">Activation processing</h2><p>Please wait...</p></div></div>
 <div id="toast"></div>
 <script>
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
 const PAYSTACK_KEY="pk_live_fc36002e921e872ceedb9f94408929518098a322";
 const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
+let balanceHidden=true;let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
 const $=id=>document.getElementById(id);
 const usd=v=>"$"+Number(v||0).toFixed(2);
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -127,6 +131,7 @@ $("topbar").classList.toggle("hidden",app);$("mainnav").classList.toggle("hidden
 const isActivated=()=>!!currentProfile?.activated||currentUser?.email===ADMIN_EMAIL;
 const isVendor=()=>!!currentProfile?.vendor_activated||currentUser?.email===ADMIN_EMAIL;
 const isPro=()=>currentProfile?.account_level==="professional";
+function toggleBalance(){balanceHidden=!balanceHidden;loadBalance()}
 function requireActivation(){if(isActivated())return true;notify("Please activate your account first.");return false}
 async function copyRef(){try{await navigator.clipboard.writeText($("refLink").value)}catch(e){}notify("Referral link copied.")}
 async function saveProfile(user){if(!user)return null;
@@ -164,7 +169,7 @@ const name=(p.full_name||currentUser.user_metadata?.full_name||currentUser.email
 const first=name.split(" ")[0];localStorage.setItem("gn_name",first);
 $("dashName").textContent="Welcome back, "+first;$("avatar").textContent=(name[0]||"G").toUpperCase();
 $("levelBadge").textContent=isPro()?"Professional • $7/day":"Standard • $3/day";
-$("dollarBalance").textContent=usd(p.dollar_balance);$("refEarnings").textContent=usd(p.referral_earnings);
+$("dollarBalance").textContent=balanceHidden?"****":usd(p.dollar_balance);$("balanceEye").textContent=balanceHidden?"👁️":"🙈";$("refEarnings").textContent=usd(p.referral_earnings);
 $("dailyEarning").textContent=isPro()?"$7.00":"$3.00";$("earningText").textContent=isPro()?"Professional level: $7 per day":"Standard level: $3 per day";
 $("refLink").value=location.origin+location.pathname+"?ref="+(p.referral_code||myCode(currentUser));
 $("activateBanner").classList.toggle("hidden",isActivated());
@@ -211,7 +216,9 @@ new PaystackPop().newTransaction({key:PAYSTACK_KEY,email:currentUser.email,amoun
 onSuccess:async tx=>{await db.from(table).insert({user_id:currentUser.id,email:currentUser.email,amount:amount,reference:tx.reference||reference,status:"confirmed"});await done()},
 onCancel:()=>notify("Payment cancelled.")})}
 function payActivation(){if(isActivated()){notify("Already activated.");return}
-pay(25000,"activation_payments","GN-",async()=>{const r=await db.from("profiles").update({activated:true,activated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;await payReferralReward();loadBalance();notify("Account activated.")})}
+$("processingOverlay").style.display="flex";
+setTimeout(()=>{$("processingOverlay").style.display="none";
+pay(25000,"activation_payments","GN-",async()=>{const r=await db.from("profiles").update({activated:true,activated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;await payReferralReward();loadBalance();notify("Account activated.")})},3000)}
 function payUpgrade(){if(!requireActivation()||isPro())return;
 pay(50000,"upgrade_payments","GN-PRO-",async()=>{const r=await db.from("profiles").update({account_level:"professional",professional_paid_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;loadBalance();notify("Professional level activated.")})}
 function payVendor(){if(!requireActivation()||isVendor())return;
