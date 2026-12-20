@@ -199,11 +199,110 @@ async function saveProfileInfo(){const name=$('editName').value.trim(),phone=$('
 if(!name||!phone){notify('Please enter your full name and phone number.');return}
 const r=await supabaseClient.from('profiles').update({full_name:name,phone:phone,email:currentUser.email}).eq('id',currentUser.id).select().single();
 if(r.error){notify(r.error.message);return}currentProfile=r.data;
-await supabaseClient.auth.updateUser({data:{full_name:name,phone:phone}});
+await supabaseClient.auth.updateUser({data:{full_name:name,[STRIPPED]
 loadProfilePage();loadBalance();notify('Your profile has been saved.')}
 async function startMfaSetup(){notify('Setting up two-factor authentication...');
 const f=await supabaseClient.auth.mfa.listFactors();
 for(const x of (f.data?.totp||[])){if(x.status!=='verified')await supabaseClient.auth.mfa.unenroll({factorId:x.id})}
 const r=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'GLOBAL NETWORK'});
 if(r.error){notify(r.error.message);return}mfaFactorId=r.data.id;
-$('mfaQr').src=r.data.totp.qr_code;$('mfaSecret
+$('mfaQr').src=r.data.totp.qr_code;$('mfaSecret').textContent=r.data.totp.secret;
+$('mfaSetup').classList.remove('hidden');$('mfaBtn').classList.add('hidden');notify('Please scan the QR code with your authenticator app.')}
+async function verifyMfaSetup(){const code=$('mfaCode').value.trim();if(!mfaFactorId||!code){notify('Please enter the code from your authenticator app.');return}
+const ch=await supabaseClient.auth.mfa.challenge({factorId:mfaFactorId});if(ch.error){notify(ch.error.message);return}
+const v=await supabaseClient.auth.mfa.verify({factorId:mfaFactorId,challengeId:ch.data.id,code});
+if(v.error){notify(v.error.message);return}$('mfaSetup').classList.add('hidden');loadProfilePage();notify('Two-factor authentication is now enabled.')}
+async function turnOffMfa(){if(!confirm('Disable two-factor authentication?'))return;
+const r=await supabaseClient.auth.mfa.unenroll({factorId:mfaFactorId});if(r.error){notify(r.error.message);return}
+loadProfilePage();notify('Two-factor authentication has been disabled.')}
+async function logout(){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;show('home');notify('You have been signed out.')}
+function pay(amount,table,refPrefix,onDone){if(!currentUser){notify('Please sign in first.');return}
+const reference=refPrefix+Date.now()+'-'+Math.floor(Math.random()*100000);
+new PaystackPop().newTransaction({key:PAYSTACK_KEY,email:currentUser.email,amount:amount*100,currency:'NGN',reference,
+onSuccess:async tx=>{await supabaseClient.from(table).insert({user_id:currentUser.id,email:currentUser.email,amount:amount,reference:tx.reference||reference,status:'confirmed'});await onDone()},
+onCancel:()=>notify('Payment cancelled.')})}
+function payActivation(){if(isActivated()){notify('Your account is already activated.');return}closeActivate();
+pay(ACTIVATION_FEE,'activation_payments','GN-',async()=>{const r=await supabaseClient.from('profiles').update({activated:true,activated_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;await payReferralReward();loadBalance();notify('Your account has been activated.')})}
+function payUpgrade(){if(!requireActivation()||isProfessional())return;
+pay(UPGRADE_FEE,'upgrade_payments','GN-PRO-',async()=>{const r=await supabaseClient.from('profiles').update({account_level:'professional',professional_paid_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Welcome to the Professional level.')})}
+function payVendorActivation(){if(!requireActivation()||isVendorActivated())return;
+pay(VENDOR_FEE,'vendor_payments','GN-VENDOR-',async()=>{const r=await supabaseClient.from('profiles').update({vendor_activated:true,is_vendor:true,vendor_paid_at:new Date().toISOString()}).eq('id',currentUser.id).select().single();currentProfile=r.data;loadBalance();notify('Your vendor account has been activated.')})}
+async function saveVendor(){const r=await supabaseClient.from('profiles').update({vendor_rate:Number($('vendorRate').value||0),vendor_online:$('vendorOnline').checked,is_vendor:true}).eq('id',currentUser.id).select().single();
+if(r.error){notify(r.error.message);return}currentProfile=r.data;notify('Your vendor rate has been saved.')}
+async function openTasks(){if(!requireActivation())return;show('tasks');
+const r=await supabaseClient.from('assignments').select('*').order('created_at',{ascending:false}).limit(20);
+if(r.error||!r.data?.length){$('taskList').innerHTML='<div class="card"><p>No assignments are available at the moment. Please check again at 9am or 7pm.</p></div>';return}
+$('taskList').innerHTML=r.data.map(a=>'<div class="card"><h3>'+esc(a.title||'Assignment')+'</h3><p>'+esc(a.description||a.instructions||'')+'</p><p style="color:#d4a017;font-weight:900">'+usd(a.reward||a.amount||1.5)+'</p></div>').join('')}
+async function openSell(){if(!requireActivation())return;show('sell');
+const r=await supabaseClient.from('profiles').select('*').eq('is_vendor',true).eq('vendor_online',true);
+if(r.error||!r.data?.length){$('vendorList').innerHTML='<div class="card"><p>No vendors are online at the moment.</p></div>';return}
+$('vendorList').innerHTML=r.data.map(v=>'<div class="card"><h3>'+esc(v.full_name||'Vendor')+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||'')+'</p><button class="btn2 full" onclick="reportVendor(\''+v.id+'\',\''+esc(v.email||'')+'\')">Report this vendor</button></div>').join('')}
+async function reportVendor(vendorId,vendorEmail){const reason=prompt('Please tell us why you are reporting this vendor.');if(!reason)return;
+const r=await supabaseClient.from('support_messages').insert({name:currentProfile?.full_name||'',email:currentUser.email,subject:'VENDOR REPORT: '+vendorEmail,message:'Vendor ID: '+vendorId+' | Vendor: '+vendorEmail+' | Reporter: '+currentUser.email+' | Reason: '+reason});
+notify(r.error?r.error.message:'Report submitted. Our team will review it.')}
+async function payReferralReward(){try{const p=currentProfile;if(!p||!p.referred_by||p.referral_reward_paid)return;
+const r=await supabaseClient.from('profiles').select('*').eq('referral_code',p.referred_by).maybeSingle();
+if(!r.data||r.data.id===currentUser.id)return;
+const reward=r.data.account_level==='professional'?5:3;
+await supabaseClient.from('profiles').update({dollar_balance:Number(r.data.dollar_balance||0)+reward,referral_earnings:Number(r.data.referral_earnings||0)+reward}).eq('id',r.data.id);
+await supabaseClient.from('profiles').update({referral_reward_paid:true}).eq('id',currentUser.id)}catch(e){}}
+async function openNotifications(){show('notificationsPage');
+const an=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_ANNOUNCEMENT').order('created_at',{ascending:false}).limit(5);
+const m=await supabaseClient.from('support_messages').select('*').eq('subject','ADMIN MESSAGE TO: '+currentUser.email).order('created_at',{ascending:false}).limit(20);
+const r=await supabaseClient.from('assignments').select('*').order('created_at',{ascending:false}).limit(30);
+let html=(an.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>🏆 Referral Competition Announcement</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="openCompetition()">View Competition</button></div>').join('');
+html+=(m.data||[]).map(x=>'<div class="card" style="border-color:#d4a017"><h3>Message from the GLOBAL NETWORK Team</h3><p>'+esc(x.message||'')+'</p><button class="btn full" onclick="replyToAdmin()">Reply to the team</button></div>').join('');
+html+=(r.data||[]).map(a=>'<div class="card"><h3>New assignment available</h3><p><b style="color:#fff">'+esc(a.title||'Assignment')+'</b><br>'+esc(a.description||a.instructions||'')+'</p><button class="btn full" onclick="openTasks()">View Assignments</button></div>').join('');
+$('notifList').innerHTML=html||'<div class="card"><p>You have no notifications yet.</p></div>'}
+async function replyToAdmin(){const msg=prompt('Please explain what happened between you and the member.');if(!msg)return;
+const r=await supabaseClient.from('support_messages').insert({name:currentProfile?.full_name||'',email:currentUser.email,subject:'VENDOR REPLY FROM: '+currentUser.email,message:msg});
+notify(r.error?r.error.message:'Your reply has been sent.')}
+let spinning=false,wheelDeg=0;
+function openSpin(){if(!requireActivation())return;show('spin');spinStatus()}
+function spinStatus(){const today=new Date(),isFri=today.getDay()===5,admin=currentUser?.email===ADMIN_EMAIL;
+const last=currentProfile?.last_spin_date,todayStr=today.toISOString().slice(0,10);
+$('spinStatus').textContent=admin?'Administrator test mode: you may spin on any day.':(!isFri?'The spin is available every Friday. Please return on Friday.':(last===todayStr?'You have already spun today. Please return next Friday.':'Your Friday spin is ready.'));
+$('spinBtn').disabled=spinning||(!admin&&(!isFri||last===todayStr));$('spinBtn').style.opacity=$('spinBtn').disabled?.5:1}
+async function doSpin(){if(spinning||!requireActivation())return;await saveProfile(currentUser);
+const today=new Date(),todayStr=today.toISOString().slice(0,10),admin=currentUser.email===ADMIN_EMAIL;
+if(!admin&&today.getDay()!==5){notify('The spin is available on Fridays only.');return}
+if(!admin&&currentProfile?.last_spin_date===todayStr){notify('You have already spun today.');return}
+spinning=true;spinStatus();
+const prizes=[0.20,0.50,1,0.20,2,0.50,3,0],weights=[30,25,15,30,5,25,2,18];
+let total=weights.reduce((a,b)=>a+b,0),roll=Math.random()*total,idx=0;
+for(let i=0;i<weights.length;i++){roll-=weights[i];if(roll<=0){idx=i;break}}
+const prize=prizes[idx];wheelDeg+=360*6+(360-idx*45-22.5)-(wheelDeg%360);
+$('wheel').style.transform='rotate('+wheelDeg+'deg)';
+setTimeout(async()=>{
+const upd={dollar_balance:Number(currentProfile.dollar_balance||0)+prize};
+if(!admin)upd.last_spin_date=todayStr;
+const r=await supabaseClient.from('profiles').update(upd).eq('id',currentUser.id).select().single();
+spinning=false;if(r.error){notify(r.error.message);spinStatus();return}
+currentProfile=r.data;loadBalance();spinStatus();
+notify(prize>0?'Congratulations, you won $'+prize.toFixed(2)+'. It has been added to your balance.':'No prize this time. Please try again next Friday.');
+},5200)}
+const PRIZES=[100,70,40,30,15];
+async function getLeaderboard(){
+const r=await supabaseClient.from('profiles').select('id,full_name,email,referral_code,referred_by,activated,activated_at,dollar_balance,competition_paid');
+const all=r.data||[];
+const st=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_START').order('created_at',{ascending:false}).limit(1);
+window.compStart=st.data?.[0]?.message||null;const counts={};
+all.forEach(x=>{if(x.activated&&x.referred_by&&(!window.compStart||(x.activated_at&&x.activated_at>=window.compStart)))counts[x.referred_by]=(counts[x.referred_by]||0)+1});
+return all.map(x=>({...x,refCount:counts[x.referral_code]||0})).filter(x=>x.refCount>0).sort((a,b)=>b.refCount-a.refCount)}
+async function loadMyRefCount(){try{
+const an=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_ANNOUNCEMENT').order('created_at',{ascending:false}).limit(1);
+if(an.data?.[0])$('compAnnounce').textContent='📢 '+an.data[0].message;
+const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
+const rank=me?lb.indexOf(me)+1:null;
+$('myRefCount').textContent=me?('You have '+me.refCount+' activated referral(s). Your current position: #'+rank):'You have 0 activated referrals yet. Share your referral link to enter.'}catch(e){}}
+async function openCompetition(){show('competitionPage');
+const lb=await getLeaderboard();const medals=['🥇','🥈','🥉','4th','5th'];
+$('leaderboard').innerHTML=lb.length?lb.slice(0,20).map((x,i)=>{
+const name=(x.full_name||'Member').split(' ')[0]+' '+(x.full_name?.split(' ')[1]?.[0]?x.full_name.split(' ')[1][0]+'.':'');
+return '<div class="card"'+(x.id===currentUser.id?' style="border-color:#d4a017"':'')+'><h3>'+(medals[i]||('#'+(i+1)))+' '+esc(name)+(x.id===currentUser.id?' (You)':'')+'</h3><p>'+x.refCount+' activated referral(s)'+(i<5?' • Prize: $'+PRIZES[i]:'')+'</p></div>'}).join('')
+:'<div class="card"><p>No activated referrals yet. Be the first on the leaderboard.</p></div>'}
+const refFromUrl=new URLSearchParams(location.search).get('ref');if(refFromUrl){$('promo').value=refFromUrl;show('register')}
+(async()=>{const s=await supabaseClient.auth.getSession();if(s.data.session?.user){currentUser=s.data.session.user;await saveProfile(currentUser);
+const aal=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+if(aal.data&&aal.data.nextLevel==='aal2'&&aal.data.currentLevel!=='aal2'){show('mfaLogin')}else{openDashboard(currentUser)}}})();
+</script></body></html>
