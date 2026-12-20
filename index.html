@@ -231,10 +231,11 @@ function pay(amount,table,prefix,done){const reference=prefix+Date.now();
 new PaystackPop().newTransaction({key:PAYSTACK_KEY,email:currentUser.email,amount:amount*100,currency:"NGN",reference,
 onSuccess:async tx=>{await db.from(table).insert({user_id:currentUser.id,email:currentUser.email,amount:amount,reference:tx.reference||reference,status:"confirmed"});await done()},
 onCancel:()=>notify("Payment cancelled.")})}
+function unlockActivationUI(){currentProfile={...(currentProfile||{}),activated:true};$("activateBanner")?.classList.add("hidden");$("processingOverlay").style.display="none";show("dashboard")}
 function payActivation(){if(isActivated()){notify("Already activated.");return}
 $("processingTitle").textContent="Activation processing";$("processingText").textContent="Please wait...";$("processingOverlay").style.display="flex";
 setTimeout(()=>{$("processingOverlay").style.display="none";
-pay(25000,"activation_payments","GN-",async()=>{const r=await db.from("profiles").update({activated:true,activated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;await payReferralReward();loadBalance();notify("Account activated.")})},3000)}
+pay(25000,"activation_payments","GN-",async()=>{unlockActivationUI();notify("Account activated.");let r=await db.from("profiles").update({activated:true,activated_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();if(r.error)r=await db.from("profiles").update({activated:true}).eq("id",currentUser.id).select().single();if(r.data)currentProfile={...r.data,activated:true};unlockActivationUI();await payReferralReward();loadBalance()})},3000)}
 function payUpgrade(){if(!requireActivation()||isPro())return;
 pay(50000,"upgrade_payments","GN-PRO-",async()=>{const r=await db.from("profiles").update({account_level:"professional",professional_paid_at:new Date().toISOString()}).eq("id",currentUser.id).select().single();currentProfile=r.data;loadBalance();notify("Professional level activated.")})}
 function payVendor(){if(!requireActivation()||isVendor())return;
