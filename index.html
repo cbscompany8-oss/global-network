@@ -60,6 +60,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 @media(max-width:420px){h1{font-size:42px}.quick button{font-size:10px}.amount{font-size:38px}}
 .dot{display:none;width:9px;height:9px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 10px #ff2d2d;margin:4px auto 0}.dot.on{display:block}
 .payopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#0d0d0d;border:1px solid #3a2f10;color:#fff;border-radius:18px;padding:16px;margin:10px 0;cursor:pointer}.payopt:active{border-color:#d4a017}.paylogo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff}.payopt b{font-size:18px}.payopt small{display:block;color:#aaa;margin-top:3px}.payarrow{margin-left:auto;color:#d4a017;font-size:24px}
+.lockedDash .pool,.lockedDash .quick,.lockedDash>.grid,.lockedDash .bottom,.lockedDash>a{display:none!important}
 </style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $3/day • Professional $7/day</div>
 <nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
@@ -90,12 +91,12 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 <div class="dashhead"><div class="profile"><div class="avatar" id="avatar" onclick="openProfile()" style="cursor:pointer" title="Profile">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()" style="position:relative">◔<i class="dot" id="notifDot" style="position:absolute;top:6px;right:8px;margin:0"></i></button></div>
 <div id="activateBanner" class="card hidden" style="text-align:center;border-color:#d4a017"><div style="font-size:42px;color:#d4a017">⬢</div><h3>Account Locked</h3><p>Kindly activate your account to unlock assignments, Friday Spin, Sell Dollar and other member features.</p><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
 <div class="pool"><div style="display:flex;justify-content:space-between;align-items:center"><b>DOLLAR BALANCE</b><button id="balanceEye" onclick="toggleBalance()" style="background:none;border:0;font-size:26px;cursor:pointer">👁️</button></div><div class="amount" id="dollarBalance">****</div><p id="earningText"></p>
-<div class="grid"><button class="btn" onclick="openSell()">Sell Dollar</button><button class="btn2" onclick="openTasks()">Assignments</button></div></div>
-<div class="quick"><button onclick="openTasks()"><span>▦</span>Tasks<i class="dot" id="taskDot"></i></button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="openProfile()"><span>◉</span>Profile</button><button onclick="location.href='support.html'"><span>✉</span>Support</button><button onclick="openHistory()"><span>↺</span>History</button></div>
+</div>
+<div class="quick"><button onclick="openTasks()"><span>▦</span>Tasks<i class="dot" id="taskDot"></i></button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="location.href='support.html'"><span>✉</span>Support</button><button onclick="openHistory()"><span>↺</span>History</button></div>
 <div class="quick" id="featureMenu"><button onclick="show('upgradePage')"><span>↑</span>Upgrade</button><button onclick="openCompetition()"><span>♛</span>Competition<i class="dot" id="compDot"></i></button><button onclick="openSpin()"><span>◎</span>Friday Spin</button><button onclick="show('invitePage')"><span>＋</span>Invite</button><button onclick="show('vendorPage')"><span>⬢</span>Vendor</button></div>
 <div class="grid"><div class="stat"><p>REFERRALS</p><b id="refEarnings">$0.00</b></div><div class="stat"><p>DAILY EARNING</p><b id="dailyEarning">$3.00</b></div></div>
-<a href="support.html"><button class="btn2 full">Contact Support</button></a>
-<div class="bottom"><button><span>⌂</span>Home</button><button onclick="openTasks()"><span>▦</span>Tasks</button><button onclick="openSell()"><span>$</span>Sell $</button><button onclick="openProfile()"><span>◉</span>Profile</button></div></div>
+
+</div>
 
 <div id="upgradePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Upgrade to Professional</h3><span></span></div><div class="card" id="upgradeCard"><h3>Upgrade to Professional</h3><div id="upgradeLocked"><p>Earn $7 per day. Upgrade fee: ₦50,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional</button></div><p id="upgradeDone" class="hidden">You are a Professional Member.</p></div>
 </div>
@@ -189,7 +190,7 @@ $("levelBadge").textContent=isPro()?"Professional • $7/day":"Standard • $3/d
 $("dollarBalance").textContent=balanceHidden?"****":usd(p.dollar_balance);$("balanceEye").textContent=balanceHidden?"👁️":"🙈";$("refEarnings").textContent=usd(p.referral_earnings);
 $("dailyEarning").textContent=isPro()?"$7.00":"$3.00";$("earningText").textContent=isPro()?"Professional level: $7 per day":"Standard level: $3 per day";
 $("refLink").value=location.origin+location.pathname+"?ref="+(p.referral_code||myCode(currentUser));
-$("activateBanner").classList.toggle("hidden",isActivated());
+$("activateBanner").classList.toggle("hidden",isActivated());document.getElementById("dashboard").classList.toggle("lockedDash",!isActivated());
 $("upgradeLocked").classList.toggle("hidden",isPro());$("upgradeDone").classList.toggle("hidden",!isPro());
 $("vendorLocked").classList.toggle("hidden",isVendor());$("vendorArea").classList.toggle("hidden",!isVendor());
 if(p.vendor_rate)$("vendorRate").value=p.vendor_rate;if(p.phone)$("vendorCall").value=p.phone;if(p.whatsapp)$("vendorWhatsapp").value=p.whatsapp;$("vendorOnline").checked=!!p.vendor_online;loadMyRefCount();loadIndicators()}
