@@ -192,7 +192,7 @@ $("activateBanner").classList.toggle("hidden",isActivated());
 $("upgradeLocked").classList.toggle("hidden",isPro());$("upgradeDone").classList.toggle("hidden",!isPro());
 $("vendorLocked").classList.toggle("hidden",isVendor());$("vendorArea").classList.toggle("hidden",!isVendor());
 if(p.vendor_rate)$("vendorRate").value=p.vendor_rate;$("vendorOnline").checked=!!p.vendor_online;loadMyRefCount();loadIndicators()}
-function openProfile(){show("profilePage");loadProfilePage()}
+function openProfile(){if(!requireActivation())return;show("profilePage");loadProfilePage()}
 async function loadProfilePage(){await saveProfile(currentUser);const p=currentProfile||{};
 const name=p.full_name||currentUser.user_metadata?.full_name||"Member";
 $("profileName").textContent=name;$("profileAvatar").textContent=(name[0]||"G").toUpperCase();
@@ -309,7 +309,7 @@ const r=await db.from("profiles").select("*").eq("referral_code",p.referred_by).
 if(!r.data||r.data.id===currentUser.id)return;const reward=r.data.account_level==="professional"?5:3;
 await db.from("profiles").update({dollar_balance:Number(r.data.dollar_balance||0)+reward,referral_earnings:Number(r.data.referral_earnings||0)+reward}).eq("id",r.data.id);
 await db.from("profiles").update({referral_reward_paid:true}).eq("id",currentUser.id)}catch(e){}}
-async function openNotifications(){show("notificationsPage");
+async function openNotifications(){if(!requireActivation())return;show("notificationsPage");
 const an=await db.from("support_messages").select("*").eq("subject","COMPETITION_ANNOUNCEMENT").order("created_at",{ascending:false}).limit(5);
 const m=await db.from("support_messages").select("*").eq("subject","ADMIN MESSAGE TO: "+currentUser.email).order("created_at",{ascending:false}).limit(20);
 const a=await db.from("assignments").select("*").order("created_at",{ascending:false}).limit(30);
