@@ -1,0 +1,140 @@
+<html lang="en"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLOBAL NETWORK Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#070707;color:#fff}
+.hidden{display:none!important}.wrap{max-width:760px;margin:auto;padding:24px 18px 60px}
+.tag{color:#d4a017;letter-spacing:3px;font-size:12px;font-weight:800}h1{margin:10px 0}p{color:#bbb;line-height:1.7}
+.card,.member{background:#121212;border:1px solid #2b2b2b;border-radius:20px;padding:22px;margin:14px 0}
+input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #333;background:#080808;color:#fff}
+#otpCode{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
+.btn{background:#d4a017;color:#000;border:0;padding:13px 22px;border-radius:30px;font-weight:800;cursor:pointer;width:100%;margin-top:12px}
+.btn2{background:transparent;color:#fff;border:1px solid #555;padding:13px 22px;border-radius:30px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0}
+.tabs button{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:16px;padding:13px 2px;font-weight:800;cursor:pointer;font-size:12px}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:14px 20px;border-radius:30px;font-weight:800;display:none;z-index:999;text-align:center;max-width:90%}
+</style></head><body><div class="wrap">
+<div class="tag">GLOBAL NETWORK</div><h1>Admin Panel</h1><p>Authorised access only.</p>
+
+<div id="loginBox" class="card"><h3>Admin sign in</h3>
+<form id="loginForm"><input id="loginEmail" type="email" placeholder="Admin Gmail address" required=""><button class="btn">Send code</button></form></div>
+
+<div id="otpBox" class="card hidden"><h3>Enter your code</h3><p id="otpText"></p>
+<form id="otpForm"><input id="otpCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn">Verify and enter</button></form></div>
+
+<div id="panel" class="hidden">
+<div class="card"><h3>Publish Assignment and Notify All Members</h3>
+<input id="adminTaskTitle" placeholder="Assignment title"><textarea id="adminTaskDesc" placeholder="Instructions / link"></textarea>
+<input id="adminTaskReward" type="number" step="0.01" placeholder="Reward in USD, e.g. 1.50">
+<button class="btn" onclick="adminAddAssignment()">Publish and notify all members</button></div>
+<p id="adminStats"></p>
+<div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button></div>
+<div id="adminContent"></div>
+<button class="btn2" onclick="logout()">Log out</button>
+<a href="index.html"><button class="btn2">Back to main site</button></a>
+</div></div><div id="toast"></div>
+<script>
+const ADMIN_EMAIL="oladejihammed918@gmail.com";
+const PRIZES=[100,70,40,30,15];
+const supabaseClient=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
+let currentUser=null,pendingEmail='';
+const $=id=>document.getElementById(id);
+const usd=v=>'$'+Number(v||0).toFixed(2);
+const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function notify(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',5000)}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();
+pendingEmail=$('loginEmail').value.trim().toLowerCase();
+if(pendingEmail!==ADMIN_EMAIL){notify('Access denied. This page is for the administrator only.');return}
+notify('Sending your code...');
+const r=await supabaseClient.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+if(r.error){notify('This email is not registered.');return}
+$('otpText').textContent='We sent a 6-digit code to '+pendingEmail;
+$('loginBox').classList.add('hidden');$('otpBox').classList.remove('hidden')});
+$('otpForm').addEventListener('submit',async e=>{e.preventDefault();
+const r=await supabaseClient.auth.verifyOtp({email:pendingEmail,token:$('otpCode').value.trim(),type:'email'});
+if(r.error){notify(r.error.message);return}
+if(r.data.user.email!==ADMIN_EMAIL){await supabaseClient.auth.signOut();notify('Access denied.');return}
+currentUser=r.data.user;openPanel()});
+function openPanel(){$('loginBox').classList.add('hidden');$('otpBox').classList.add('hidden');$('panel').classList.remove('hidden');adminTab('members')}
+async function logout(){await supabaseClient.auth.signOut();location.reload()}
+async function adminAddAssignment(){
+const title=$('adminTaskTitle').value.trim(),description=$('adminTaskDesc').value.trim(),reward=Number($('adminTaskReward').value||1.5);
+if(!title){notify('Please enter an assignment title.');return}
+const r=await supabaseClient.from('assignments').insert({title,description,reward});
+if(r.error){notify(r.error.message);return}
+$('adminTaskTitle').value='';$('adminTaskDesc').value='';$('adminTaskReward').value='';
+const e=await supabaseClient.functions.invoke('notify-assignment',{body:{title,description,reward}});
+notify(e.error?'Assignment published. In-app notifications are ready; email delivery is not yet configured.':'Assignment published and all members have been notified.')}
+async function getLeaderboard(){
+const r=await supabaseClient.from('profiles').select('id,full_name,email,referral_code,referred_by,activated,activated_at,dollar_balance,competition_paid');
+const all=r.data||[];
+const st=await supabaseClient.from('support_messages').select('*').eq('subject','COMPETITION_START').order('created_at',{ascending:false}).limit(1);
+window.compStart=st.data?.[0]?.message||null;
+const counts={};
+all.forEach(x=>{if(x.activated&&x.referred_by&&(!window.compStart||(x.activated_at&&x.activated_at>=window.compStart)))counts[x.referred_by]=(counts[x.referred_by]||0)+1});
+return all.map(x=>({...x,refCount:counts[x.referral_code]||0})).filter(x=>x.refCount>0).sort((a,b)=>b.refCount-a.refCount)}
+async function startCompetition(){
+if(!confirm('Start a new referral competition now? Only referrals who activate from this moment will count.'))return;
+const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:ADMIN_EMAIL,subject:'COMPETITION_START',message:new Date().toISOString()});
+if(r.error){notify(r.error.message);return}
+await supabaseClient.from('profiles').update({competition_paid:false}).eq('competition_paid',true);
+notify('Competition started.');adminTab('competition')}
+async function approveCompetitionWinners(){
+const lb=(await getLeaderboard()).slice(0,5);
+if(!lb.length){notify('No winners yet.');return}
+if(lb.some(x=>x.competition_paid)){notify('These winners have already been paid for this competition.');return}
+const list=lb.map((x,i)=>(i+1)+'. '+(x.full_name||x.email)+' - '+x.refCount+' referrals - $'+PRIZES[i]).join('\n');
+if(!confirm('Approve and pay these winners into their dollar balance?\n\n'+list))return;
+for(let i=0;i<lb.length;i++){const x=lb[i];
+await supabaseClient.from('profiles').update({dollar_balance:Number(x.dollar_balance||0)+PRIZES[i],competition_paid:true}).eq('id',x.id);
+await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:x.email,subject:'ADMIN MESSAGE TO: '+x.email,message:'Congratulations! You finished in position '+(i+1)+' in the Referral Competition with '+x.refCount+' activated referrals. Your prize of $'+PRIZES[i]+' has been credited to your dollar balance.'});}
+notify('Winners approved and paid.');adminTab('competition')}
+async function adminMessageVendor(vendorEmail){
+const msg=prompt('Message to vendor ('+vendorEmail+')','Hello, we have received a report concerning your account. Please explain what happened between you and the member. You may reply from your Notifications page.');
+if(!msg)return;
+const r=await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:vendorEmail,subject:'ADMIN MESSAGE TO: '+vendorEmail,message:msg});
+notify(r.error?r.error.message:'Message sent. The vendor will see it in Notifications.')}
+async function removeVendor(id){
+if(!confirm('Remove this vendor immediately? They will no longer appear under Sell Dollar.'))return;
+const r=await supabaseClient.from('profiles').update({is_vendor:false,vendor_activated:false,vendor_online:false}).eq('id',id);
+if(r.error){notify(r.error.message);return}
+notify('Vendor removed.');adminTab('vendors')}
+async function adminTab(tab){$('adminContent').innerHTML='<p>Loading...</p>';
+if(tab==='members'){const r=await supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminStats').textContent=(r.data?.length||0)+' members';
+$('adminContent').innerHTML=(r.data||[]).map(p=>'<div class="member"><b>'+esc(p.full_name||'Member')+'</b><p>'+esc(p.email||'')+'<br>'+esc(p.phone||'')+'<br>Balance '+usd(p.dollar_balance)+' • '+(p.activated?'Activated':'Not activated')+' • '+esc(p.account_level||'standard')+'</p></div>').join('')||'<p>No members yet.</p>';return}
+if(tab==='competition'){const lb=await getLeaderboard();
+$('adminStats').textContent='Referral Competition - top 5 win $100 / $70 / $40 / $30 / $15';
+$('adminContent').innerHTML=(lb.slice(0,10).map((x,i)=>'<div class="member"><b>'+(i+1)+'. '+esc(x.full_name||'Member')+'</b><p>'+esc(x.email||'')+'<br>'+x.refCount+' activated referral(s)'+(i<5?' • Prize $'+PRIZES[i]:'')+(x.competition_paid?' • PAID':'')+'</p></div>').join('')||'<p>No activated referrals yet.</p>')
++'<p>'+(window.compStart?'Competition started: '+new Date(window.compStart).toLocaleString():'Competition not started yet.')+'</p><button class="btn" onclick="startCompetition()">Start new competition now</button><button class="btn" onclick="approveCompetitionWinners()">Approve winners and pay prizes</button>';return}
+if(tab==='support'){const r=await supabaseClient.from('support_messages').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>'+esc(x.subject||x.name||'Support')+'</b><p>'+esc(x.email||'')+'<br>'+esc(x.message||'')+'</p></div>').join('')||'<p>No messages yet.</p>');return}
+if(tab==='vendors'){const r=await supabaseClient.from('profiles').select('*').eq('is_vendor',true).limit(100);
+$('adminContent').innerHTML=(r.data||[]).map(v=>'<div class="member"><b>'+esc(v.full_name||'Vendor')+'</b><p>'+esc(v.email||'')+'<br>'+esc(v.phone||'')+'<br>Rate ₦'+Number(v.vendor_rate||0).toLocaleString()+' • '+(v.vendor_online?'Online':'Offline')+'</p><button class="btn" onclick="adminMessageVendor(\''+esc(v.email||'')+'\')">Message vendor about the report</button><button class="btn" style="background:#dc2626;color:#fff" onclick="removeVendor(\''+v.id+'\')">Remove vendor immediately</button></div>').join('')||'<p>No vendors yet.</p>';return}
+const r=await supabaseClient.from('activation_payments').select('*').limit(100);
+$('adminContent').innerHTML=(r.data||[]).map(x=>'<div class="member"><p>'+esc(x.email||'')+'<br>'+esc(x.reference||'')+'<br>'+esc(x.amount?('₦'+Number(x.amount).toLocaleString()):'')+'</p></div>').join('')||'<p>No records yet.</p>'}
+(async()=>{const s=await supabaseClient.auth.getSession();
+if(s.data.session?.user?.email===ADMIN_EMAIL){currentUser=s.data.session.user;openPanel()}})();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+</body></html>
