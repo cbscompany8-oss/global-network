@@ -1,17 +1,55 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support - Global Network</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>body{background:#070707;color:#fff;font-family:Arial;padding:20px}input,textarea,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#111;color:#fff;box-sizing:border-box}button{background:#fff;color:#000;font-weight:bold}.ticket{border:1px solid #333;padding:14px;border-radius:12px;margin:10px 0}.msg{padding:10px;border-radius:12px;margin:8px 0;background:#222}.me{background:#fff;color:#000}</style></head>
-<body><h2>Support</h2><p id="status">Loading...</p>
-<div id="login" style="display:none"><input id="email" placeholder="Your email"><button onclick="sendCode()">Send code</button><input id="code" placeholder="6-digit code"><button onclick="verify()">Verify & Login</button></div>
-<div id="app" style="display:none"><h3>New message</h3><input id="subject" placeholder="Subject"><textarea id="first" placeholder="Explain your issue"></textarea><button onclick="createTicket()">Send to Support</button><h3>Conversations</h3><div id="tickets"></div><div id="chat" style="display:none"><h3 id="title"></h3><div id="messages"></div><textarea id="reply" placeholder="Type message"></textarea><button onclick="sendMsg()">Send</button></div></div>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support | GLOBAL NETWORK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}body{background:#070707;color:#fff}
+.page{max-width:540px;margin:auto;padding:28px 18px 60px}.logo{color:#d4a017;font-weight:900;letter-spacing:2.5px;font-size:14px}
+h1{font-size:36px;letter-spacing:-.8px;margin:18px 0 8px}p{color:#b8b8b8;line-height:1.7;font-size:15px}
+.card{background:linear-gradient(180deg,#141414,#101010);border:1px solid #292929;border-radius:22px;padding:24px;margin-top:22px}
+label{display:block;font-weight:800;font-size:13px;letter-spacing:.4px;margin:16px 0 2px;color:#ddd}
+input,textarea,select{width:100%;padding:15px;margin:8px 0;border-radius:14px;border:1px solid #333;background:#080808;color:#fff;font-size:15px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#d4a017}
+.btn{background:linear-gradient(135deg,#f0c33c,#c99612);color:#000;border:0;padding:15px 22px;border-radius:14px;font-weight:900;cursor:pointer;width:100%;margin-top:16px;font-size:15px}
+.btn2{background:#111;color:#fff;border:1px solid #3a3a3a;padding:14px 22px;border-radius:14px;font-weight:800;cursor:pointer;width:100%;margin-top:12px}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;align-items:center;justify-content:center;padding:20px}
+.box{background:#111;border:1px solid #d4a017;border-radius:26px;padding:32px 26px;text-align:center;max-width:390px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.mark{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;border:2px solid #d4a017;color:#d4a017;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;background:#1d1a10}
+.box h2{font-size:25px;margin-bottom:10px}.small{color:#d4a017;font-weight:900;letter-spacing:2px;font-size:11px;margin-bottom:16px}
+</style></head><body>
+<div class="page">
+<div class="logo">⬢ GLOBAL NETWORK</div>
+<h1>Contact Support</h1>
+<p>Send us a message and our support team will review your request.</p>
+<div class="card">
+<label>Full name</label><input id="name" placeholder="Your full name">
+<label>Email address</label><input id="email" type="email" placeholder="Your email address">
+<label>Subject</label>
+<select id="subject"><option>Account support</option><option>Payment support</option><option>Vendor support</option><option>Dollar sale support</option><option>Assignment support</option><option>Other</option></select>
+<label>Message</label><textarea id="message" rows="6" placeholder="Please describe your request clearly."></textarea>
+<button class="btn" id="sendBtn" onclick="sendSupport()">Send to Support</button>
+<button class="btn2" onclick="location.href='index.html'">Back to Global Network</button>
+</div></div>
+<div id="modal"><div class="box">
+<div class="small">GLOBAL NETWORK</div><div class="mark">✓</div>
+<h2 id="modalTitle">Request received</h2>
+<p id="modalText">Thank you. Your message has been received by our support team and will be reviewed shortly.</p>
+<button class="btn" onclick="closeModal()">Done</button>
+</div></div>
 <script>
-const sb=window.supabase.createClient('https://dwbqhpnyexxdytptgxrg.supabase.co','sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI');
-let user,current;const ADMINS=['oladejihammed918@gmail.com','kelvinengineer870@gmail.com'];
-async function init(){let {data}=await sb.auth.getUser();user=data.user;status.textContent=user?'Logged in as '+user.email:'';login.style.display=user?'none':'block';app.style.display=user?'block':'none';if(user)loadTickets()}
-async function sendCode(){let {error}=await sb.auth.signInWithOtp({email:email.value.trim()});alert(error?error.message:'Code sent')}
-async function verify(){let {error}=await sb.auth.verifyOtp({email:email.value.trim(),token:code.value.trim(),type:'email'});error?alert(error.message):init()}
-async function loadTickets(){let {data,error}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false});tickets.innerHTML=error?error.message:'';(data||[]).forEach(t=>{let d=document.createElement('div');d.className='ticket';d.textContent=t.subject+' - '+(t.user_email||'');d.onclick=()=>openTicket(t);tickets.appendChild(d)})}
-async function createTicket(){let {data,error}=await sb.from('support_tickets').insert({user_id:user.id,user_email:user.email,subject:subject.value}).select().single();if(error)return alert(error.message);await sb.from('support_messages').insert({ticket_id:data.id,sender_id:user.id,sender_email:user.email,message:first.value,is_admin:ADMINS.includes(user.email)});alert('Sent to support');loadTickets();openTicket(data)}
-async function openTicket(t){current=t;chat.style.display='block';title.textContent=t.subject;let {data}=await sb.from('support_messages').select('*').eq('ticket_id',t.id).order('created_at');messages.innerHTML='';(data||[]).forEach(m=>{let d=document.createElement('div');d.className='msg '+(m.sender_id==user.id?'me':'');d.textContent=(m.is_admin?'Support: ':'')+m.message;messages.appendChild(d)})}
-async function sendMsg(){let {error}=await sb.from('support_messages').insert({ticket_id:current.id,sender_id:user.id,sender_email:user.email,message:reply.value,is_admin:ADMINS.includes(user.email)});if(error)return alert(error.message);reply.value='';openTicket(current)}
-init();
+const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
+const $=id=>document.getElementById(id);
+function showModal(title,text){$("modalTitle").textContent=title;$("modalText").textContent=text;$("modal").style.display="flex"}
+function closeModal(){$("modal").style.display="none"}
+async function sendSupport(){
+const name=$("name").value.trim(),email=$("email").value.trim(),subject=$("subject").value,message=$("message").value.trim();
+if(!name||!email||!message){showModal("Incomplete details","Please complete your name, email address and message before sending.");return}
+$("sendBtn").disabled=true;$("sendBtn").textContent="Sending...";
+const r=await db.from("support_messages").insert({name,email,subject:"SUPPORT: "+subject,message});
+await db.from("support_tickets").insert({name,email,subject,message}).then(()=>{},()=>{});
+$("sendBtn").disabled=false;$("sendBtn").textContent="Send to Support";
+if(r.error){showModal("Message not sent","We could not send your message at this time. Please try again shortly.");return}
+$("message").value="";
+showModal("Request received","Thank you, "+name.split(" ")[0]+". Your message has been received by our support team and will be reviewed shortly.");
+}
 </script></body></html>
