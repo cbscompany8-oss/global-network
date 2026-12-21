@@ -88,9 +88,9 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 <div id="mfaLogin" class="auth hidden"><div class="box"><div class="tag">TWO-FACTOR</div><h2>Authenticator code.</h2>
 <form id="mfaLoginForm"><input id="mfaLoginCode" inputmode="numeric" maxlength="6" placeholder="------" required=""><button class="btn full">Verify two-factor</button></form></div></div>
 
-<div id="dashboard" class="page hidden">
+<div id="dashboard" class="page hidden lockedDash">
 <div class="dashhead"><div class="profile"><div class="avatar" id="avatar" onclick="openProfile()" style="cursor:pointer" title="Profile">G</div><div><small>GLOBAL NETWORK MEMBER</small><h3 id="dashName">Welcome back</h3><span class="badge" id="levelBadge">Standard</span></div></div><button class="back" onclick="openNotifications()" style="position:relative">◔<i class="dot" id="notifDot" style="position:absolute;top:6px;right:8px;margin:0"></i></button></div>
-<div id="activateBanner" class="card hidden" style="text-align:center;border-color:#d4a017"><div style="font-size:42px;color:#d4a017">⬢</div><h3>Account Locked</h3><p>Kindly activate your account to unlock assignments, Friday Spin, Sell Dollar and other member features.</p><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
+<div id="activateBanner" class="card" style="text-align:center;border-color:#d4a017"><div style="font-size:42px;color:#d4a017">⬢</div><h3>Account Locked</h3><p>Kindly activate your account to unlock assignments, Friday Spin, Sell Dollar and other member features.</p><button class="btn full" onclick="payActivation()">Activate now, ₦25,000</button></div>
 <div class="pool"><div style="display:flex;justify-content:space-between;align-items:center"><b>DOLLAR BALANCE</b><button id="balanceEye" onclick="toggleBalance()" style="background:none;border:0;font-size:26px;cursor:pointer">👁️</button></div><div class="amount" id="dollarBalance">****</div><p id="earningText"></p>
 </div>
 <div class="quick"><button onclick="openTasks()"><span>▦</span>Tasks<i class="dot" id="taskDot"></i></button><button onclick="openSell(true)"><span>$</span>Sell $</button><button onclick="location.href='support.html'"><span>✉</span>Support</button><button onclick="openHistory()"><span>↺</span>History</button></div>
@@ -179,7 +179,7 @@ if(!factor){notify("No authenticator found.");return}
 const ch=await db.auth.mfa.challenge({factorId:factor.id});if(ch.error){notify(ch.error.message);return}
 const v=await db.auth.mfa.verify({factorId:factor.id,challengeId:ch.data.id,code:$("mfaLoginCode").value.trim()});
 if(v.error){notify(v.error.message);return}openDashboard()});
-function openDashboard(){show("dashboard");loadBalance()}
+async function openDashboard(){showProcessing("GLOBAL NETWORK","Checking your account...",2000);await saveProfile(currentUser);await checkActivationPayment();const locked=!isActivated();document.getElementById("dashboard").classList.toggle("lockedDash",locked);$("activateBanner").classList.toggle("hidden",!locked);show("dashboard");loadBalance()}
 async function checkActivationPayment(){if(currentProfile?.activated)return;const r=await db.from("activation_payments").select("*").eq("user_id",currentUser.id).limit(1);if(r.data?.length){const u=await db.from("profiles").update({activated:true}).eq("id",currentUser.id).select().single();if(u.data)currentProfile=u.data}}
 async function loadIndicators(){try{const a=await db.from("assignments").select("id").gt("created_at",new Date(Date.now()-3600000).toISOString()).limit(1);document.getElementById("taskDot")?.classList.toggle("on",!!a.data?.length);
 const c=await db.from("support_messages").select("id").eq("subject","COMPETITION_START").limit(1);document.getElementById("compDot")?.classList.toggle("on",!!c.data?.length);
