@@ -67,7 +67,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 .silverDash .pool{background:linear-gradient(145deg,#041a45,#020b24 55%,#0b2a6b);border:2px solid #1d4ed8;box-shadow:0 0 40px rgba(29,78,216,.55)}.silverDash .stat{border-color:#1d4ed8;background:linear-gradient(145deg,#04122e,#0a0a0a)}.silverDash .avatar{background:linear-gradient(145deg,#93c5fd,#1e40af);color:#fff;box-shadow:0 0 28px rgba(59,130,246,.8)}.silverDash .badge{background:#0b2a6b;color:#fff;font-weight:900}.silverDash .quick button{border-color:#1e40af}
 .vipDash .pool{background:linear-gradient(145deg,#2a1650,#120826 55%,#4c1d95);border:2px solid #a78bfa;box-shadow:0 0 45px rgba(139,92,246,.6)}.vipDash .stat{border-color:#8b5cf6;background:linear-gradient(145deg,#1e1033,#0a0a0a)}.vipDash .avatar{background:linear-gradient(145deg,#c4b5fd,#6d28d9);color:#fff;box-shadow:0 0 30px rgba(139,92,246,.85)}.vipDash .badge{background:#4c1d95;color:#fff;font-weight:900}.vipDash .quick button{border-color:#7c3aed}
 .masterDash .pool{background:linear-gradient(145deg,#450a0a,#1a0505 55%,#991b1b);border:2px solid #ef4444;box-shadow:0 0 50px rgba(239,68,68,.65)}.masterDash .stat{border-color:#dc2626;background:linear-gradient(145deg,#2b0606,#0a0a0a)}.masterDash .avatar{background:linear-gradient(145deg,#fca5a5,#b91c1c);color:#fff;box-shadow:0 0 32px rgba(239,68,68,.9)}.masterDash .badge{background:#991b1b;color:#fff;font-weight:900}.masterDash .quick button{border-color:#dc2626}
-</style></head><body>
+.proDash .pool,.diamondDash .pool,.silverDash .pool,.vipDash .pool,.masterDash .pool{color:#fff}.proDash .pool p,.diamondDash .pool p,.silverDash .pool p,.vipDash .pool p,.masterDash .pool p{color:#f5f5f5}.proDash .amount,.diamondDash .amount,.silverDash .amount,.vipDash .amount,.masterDash .amount{color:#fff;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.45)}</style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $2/day • Professional $4/day • Diamond $6/day • Silver $9/day</div>
 <nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
 
@@ -134,7 +134,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
 const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
 const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let balanceHidden=false;let payoutMethod="",payoutDetails="",sellerWhatsapp="",sellerCall="";let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
+let balanceHidden=false;let payoutMethod="",payoutDetails="",sellerWhatsapp="",sellerCall="",payoutBankCode="",payoutAccountNumber="",instantRate=0;let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
 const $=id=>document.getElementById(id);
 const usd=v=>"$"+Number(v||0).toFixed(2);
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -281,6 +281,8 @@ if(!payoutDetails){$("vendorList").innerHTML='<div class="card"><h3>How would yo
 +'<button class="payopt" onclick="selectPayout(\'USDT\')"><span class="paylogo" style="background:#26a17b">₮</span><span><b>Tether</b><small>USDT wallet</small></span><span class="payarrow">›</span></button>'
 +'<button class="payopt" onclick="selectPayout(\'PayPal\')"><span class="paylogo" style="background:#0070ba;font-style:italic">P</span><span><b>PayPal</b><small>PayPal email</small></span><span class="payarrow">›</span></button>'
 +'<button class="payopt" onclick="selectPayout(\'Naira\')"><span class="paylogo" style="background:#008751">₦</span><span><b>Naira</b><small>Bank transfer</small></span><span class="payarrow">›</span></button></div>';return}
+if(payoutMethod==="Naira"&&payoutDetails!=="check"){const vr=await db.from("profiles").select("vendor_rate").eq("is_vendor",true).gt("vendor_rate",0).limit(1);instantRate=Number(vr.data?.[0]?.vendor_rate||0);
+$("vendorList").innerHTML='<div class="card"><h3>Instant Naira Payment</h3><p>'+esc(payoutDetails)+'</p><p>Rate: ₦'+instantRate.toLocaleString()+' / $1</p><p>Balance: $'+Number(currentProfile.dollar_balance||0).toFixed(2)+'</p><input id="instantAmt" type="number" step="0.01" placeholder="Amount in dollars, e.g. 10" oninput="document.getElementById(\'instantNgn\').textContent=\'You will receive ₦\'+(Number(this.value||0)*instantRate).toLocaleString()"><p id="instantNgn" style="font-weight:900;color:#d4a017"></p><button class="btn full" onclick="instantSell()">Sell Dollar Instantly</button><button class="btn2 full" onclick="openSell(true)">Back</button></div>';return}
 const mine=await db.from("dollar_sales").select("*").eq("seller_id",currentUser.id).in("status",["pending","vendor_paid"]).order("created_at",{ascending:false});
 let myHtml=(mine.data||[]).map(x=>'<div class="card"><h3>Your pending sale</h3><p>$'+Number(x.amount_usd).toFixed(2)+' • '+esc(x.status==="vendor_paid"?"Vendor don pay, confirm am":"Waiting for vendor to pay")+'</p>'+(x.status==="vendor_paid"?'<button class="btn full" onclick="confirmSale(\''+x.id+'\',true)">Payment received</button><button class="btn2 full" onclick="confirmSale(\''+x.id+'\',false)">I never receive payment</button>':'')+'</div>').join("");
 const r=await db.from("profiles").select("*").eq("is_vendor",true).eq("vendor_online",true);
@@ -294,16 +296,28 @@ $("vendorList").innerHTML='<div class="card"><h3>'+method+' Payment</h3><input i
 async function verifyAccount(){const bank=$("bankSelect");const acct=$("accountNumber").value.trim();
 if(acct.length!==10){notify("Enter correct 10-digit account number.");return}
 notify("Checking account name...");
-const r=await db.functions.invoke("resolve-bank",{body:{account_number:acct,bank_code:bank.value}});
-if(r.error||!r.data?.account_name){notify("Account name could not load automatically. Type the account name yourself.");return}
-$("accountName").value=r.data.account_name;notify("Account name found: "+r.data.account_name)}
+const r=await db.functions.invoke("paystack-transfer",{body:{action:"resolve",account_number:acct,bank_code:bank.value}});
+if(r.error||!r.data?.data?.account_name){notify("Account name could not load automatically. Type the account name yourself.");return}
+$("accountName").value=r.data.data.account_name;notify("Account name found: "+r.data.data.account_name)}
 function savePayout(){if(payoutMethod==="Naira"){const bank=$("bankSelect");const acct=$("accountNumber").value.trim();const name=$("accountName").value.trim();
 if(acct.length!==10||!name){notify("Enter account number and account name.");return}
-payoutDetails=bank.options[bank.selectedIndex].text+" | "+acct+" | "+name}
+payoutBankCode=bank.value;payoutAccountNumber=acct;payoutDetails=bank.options[bank.selectedIndex].text+" | "+acct+" | "+name}
 else{const v=$("payoutInput").value.trim();if(!v){notify("Enter your payment details.");return}payoutDetails=v}
 showContactPage()}
-function showContactPage(){$("vendorList").innerHTML='<div class="card"><h3>Your contact numbers</h3><p>Vendor fit message or call you if dollar release delay.</p><input id="sellerWhatsapp" placeholder="WhatsApp number"><input id="sellerCall" placeholder="Calling number"><button class="btn full" onclick="saveSellerContacts()">Continue</button><button class="btn2 full" onclick="openSell(true)">Back</button></div>'}
+function showContactPage(){$("vendorList").innerHTML='<div class="card"><h3>Your contact numbers</h3><p>We fit message or call you if payment delay.</p><input id="sellerWhatsapp" placeholder="WhatsApp number"><input id="sellerCall" placeholder="Calling number"><button class="btn full" onclick="saveSellerContacts()">Continue</button><button class="btn2 full" onclick="openSell(true)">Back</button></div>'}
 function saveSellerContacts(){sellerWhatsapp=$("sellerWhatsapp").value.trim();sellerCall=$("sellerCall").value.trim();if(!sellerWhatsapp||!sellerCall){notify("Enter WhatsApp and calling number.");return}openSell()}
+async function instantSell(){await saveProfile(currentUser);const amount=Number($("instantAmt").value||0);
+if(!instantRate){notify("Payment temporarily unavailable. Please try again later.");return}
+if(!amount||amount<=0){notify("Enter the dollar amount.");return}
+if(amount>Number(currentProfile.dollar_balance||0)){notify("Insufficient dollar balance.");return}
+const ngn=Math.round(amount*instantRate);
+if(!await gnConfirm("Sell Dollar","Sell $"+amount.toFixed(2)+" for ₦"+ngn.toLocaleString()+" to "+payoutDetails+"?","⬢"))return;
+const upd=await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)-amount}).eq("id",currentUser.id).select().single();
+if(upd.error){notify(upd.error.message);return}currentProfile=upd.data;loadBalance();notify("Processing payment...");
+const r=await db.functions.invoke("paystack-transfer",{body:{action:"transfer",bank_code:payoutBankCode,account_number:payoutAccountNumber,amount_ngn:ngn,reason:"GLOBAL NETWORK dollar sale"}});
+if(r.error||!r.data?.status){const back=await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)+amount}).eq("id",currentUser.id).select().single();if(back.data)currentProfile=back.data;loadBalance();notify("Payment temporarily unavailable. Please try again later.");return}
+await db.from("dollar_sales").insert({seller_id:currentUser.id,seller_email:currentUser.email,vendor_id:currentUser.id,vendor_email:"GLOBAL NETWORK",amount_usd:amount,rate:instantRate,amount_ngn:ngn,status:"completed",payout_method:"Naira",payout_details:payoutDetails+" | WhatsApp: "+sellerWhatsapp+" | Call: "+sellerCall,completed_at:new Date().toISOString()});
+gnSuccess("Payment Approved","₦"+ngn.toLocaleString()+" don enter your bank account.");openSell(true)}
 async function createSale(vendorId,vendorEmail,rate){await saveProfile(currentUser);
 const amount=Number(document.getElementById("sellAmt-"+vendorId)?.value||0);
 if(!amount||amount<=0){notify("Enter the dollar amount.");return}
