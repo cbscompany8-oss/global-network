@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLOBAL NETWORK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://js.paystack.co/v2/inline.js"></script>
+<script src="https://js.paystack.co/v2/inline.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}body{background:#070707;color:#fff;-webkit-font-smoothing:antialiased}
 .hidden{display:none!important}.top{background:#d4a017;color:#000;text-align:center;padding:10px 14px;font-size:12px;font-weight:800;letter-spacing:.4px}
@@ -20,7 +20,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 .small{text-align:center;margin-top:16px}.small a{color:#d4a017;cursor:pointer;font-weight:700}
 .page{max-width:540px;margin:auto;padding:24px 18px 112px;min-height:100vh}
 .dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f0c33c,#b9870d);color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;border:2px solid #3a2d08}
+.avatar{overflow:hidden;flex:0 0 54px;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f0c33c,#b9870d);color:#000;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;border:2px solid #3a2d08}
 .profile{display:flex;gap:13px;align-items:center}.badge{display:inline-block;margin-top:5px;background:#d4a017;color:#000;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.3px}
 .pool{background:linear-gradient(135deg,#f5c542,#9a720c);color:#000;border-radius:24px;padding:26px;box-shadow:0 22px 45px rgba(212,160,23,.16)}.pool p{color:#332600}
 .amount{font-size:44px;font-weight:900;letter-spacing:-1px;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -49,7 +49,8 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 .masterDash .pool{background:linear-gradient(145deg,#450a0a,#1a0505 55%,#991b1b);border:2px solid #ef4444;box-shadow:0 0 50px rgba(239,68,68,.65)}.masterDash .stat{border-color:#dc2626;background:linear-gradient(145deg,#2b0606,#0a0a0a)}.masterDash .avatar{background:linear-gradient(145deg,#fca5a5,#b91c1c);color:#fff;box-shadow:0 0 32px rgba(239,68,68,.9)}.masterDash .badge{background:#991b1b;color:#fff;font-weight:900}.masterDash .quick button{border-color:#dc2626}
 .proDash .pool,.diamondDash .pool,.silverDash .pool,.vipDash .pool,.masterDash .pool{color:#fff}.proDash .pool p,.diamondDash .pool p,.silverDash .pool p,.vipDash .pool p,.masterDash .pool p{color:#f5f5f5}.proDash .amount,.diamondDash .amount,.silverDash .amount,.vipDash .amount,.masterDash .amount{color:#fff;font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.45)}.btn{background:linear-gradient(135deg,#f6d365,#d4a017 55%,#9a7208);color:#111;border:1px solid #ffe08a;border-radius:16px;font-weight:900;letter-spacing:.2px;box-shadow:0 10px 28px rgba(212,160,23,.25)}
 #toast{background:rgba(12,12,12,.97);color:#fff;border:1px solid #d4a017;border-radius:18px;padding:16px 20px;font-weight:800;line-height:1.45;box-shadow:0 18px 45px rgba(0,0,0,.65),0 0 0 4px rgba(212,160,23,.08);max-width:88vw}
-#toast:before{content:"GN  ";color:#d4a017;font-weight:900;letter-spacing:1px}</style></head><body>
+#toast:before{content:"GN  ";color:#d4a017;font-weight:900;letter-spacing:1px}.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+</style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $2/day • Professional $4/day • Diamond $6/day • Silver $9/day</div>
 <nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
 
@@ -88,7 +89,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 
 <div id="upgradePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Upgrade to Professional</h3><span></span></div><div class="card" id="upgradeCard"><h3>Upgrade to Professional</h3><div id="upgradeLocked"><p>Earn $4 per day. Upgrade fee: ₦50,000.</p><button class="btn full" onclick="payUpgrade()">Upgrade to Professional</button></div><p id="upgradeDone" class="hidden">You are a Professional Member.</p></div><div class="card" id="diamondCard" style="border-color:#1e3a8a;background:linear-gradient(145deg,#0a1633,#111)"><h3>💎 Diamond Upgrade</h3><p>Daily earning $6. Referral earning $10. Upgrade fee: ₦100,000.</p><button class="btn full" onclick="payDiamond()">Upgrade to Diamond</button></div>
 <div class="card" id="silverCard" style="border-color:#0b2a6b;background:linear-gradient(145deg,#04122e,#0a0a0a)"><h3>🥈 Silver Upgrade</h3><p>Daily earning $9. Referral earning $13. Upgrade fee: ₦250,000.</p><button class="btn full" onclick="paySilver()">Upgrade to Silver</button></div><div class="card" id="vipCard" style="border-color:#7c3aed;background:linear-gradient(145deg,#1e1033,#0a0a0a)"><h3>👑 VIP Upgrade</h3><p>Daily earning $35. Referral earning $15. Upgrade fee: ₦750,000.</p><button class="btn full" onclick="payVip()">Upgrade to VIP</button></div><div class="card" id="masterCard" style="border-color:#dc2626;background:linear-gradient(145deg,#2b0606,#0a0a0a)"><h3>🔥 Master Upgrade</h3><p>Daily earning $70. Referral earning $20. Upgrade fee: ₦2,000,000.</p><button class="btn full" onclick="payMaster()">Upgrade to Master</button></div></div>
-<div id="invitePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Invite and Earn</h3><span></span></div><div class="card" id="inviteCard"><h3>Invite and Earn up to $20</h3><p>Standard: $3. Professional: $7. Diamond: $10. Silver: $13. VIP: $15. Master: $20 per activated referral.</p><div class="reflink"><input id="refLink" readonly><button class="btn" onclick="copyRef()">Copy</button></div></div><div class="card"><h3>WhatsApp Status Daily Earning</h3><p>Post your referral link on WhatsApp status, then tap the button. After 6 hours, your daily earning will automatically credit.</p><input id="statusWhatsapp" placeholder="Link your WhatsApp number, e.g. 2348012345678"><p id="statusTimer"></p><div id="statusProofBox" class="hidden"><input id="statusProof" placeholder="Paste screenshot/proof link after 6 hours"><button class="btn full" onclick="submitStatusProof()">Submit 6-hour proof</button></div><button class="btn full" onclick="startStatusPost()">I have posted on WhatsApp status</button></div>
+<div id="invitePage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Invite and Earn</h3><span></span></div><div class="card" id="inviteCard"><h3>Invite and Earn up to $20</h3><p>Standard: $3. Professional: $7. Diamond: $10. Silver: $13. VIP: $15. Master: $20 per activated referral.</p><div class="reflink"><input id="refLink" readonly><button class="btn" onclick="copyRef()">Copy</button></div></div><div class="card"><h3>WhatsApp Status Daily Earning</h3><p>1. Post your referral link on WhatsApp status and screenshot it immediately. The posting time must show clearly.<br>2. Upload that first screenshot here.<br>3. After 6 hours, screenshot the same status again and upload the second screenshot. The system will read both times and automatically approve and credit you.</p><input id="statusWhatsapp" placeholder="Link your WhatsApp number, e.g. 2348012345678"><p id="statusTimer"></p><label>First screenshot: when you posted</label><input type="file" id="statusShot1" accept="image/*"><button class="btn full" onclick="startStatusPost()">Submit first screenshot</button><div id="statusProofBox" class="hidden"><label>Second screenshot: after 6 hours</label><input type="file" id="statusShot2" accept="image/*"><button class="btn full" onclick="submitStatusProof()">Submit second screenshot for automatic approval</button></div></div>
 </div>
 <div id="vendorPage" class="page hidden"><div class="dashhead"><button class="back" onclick="show('dashboard')">←</button><h3>Vendor</h3><span></span></div><div class="card" id="vendorCard"><h3>Vendor</h3><div id="vendorLocked"><p>Become a vendor and buy dollars from members.</p><p>Vendor activation: ₦10,000 one-time.</p><button class="btn full" onclick="payVendor()">Pay ₦10,000 and Become a Vendor</button></div>
 <div id="vendorArea" class="hidden"><p>✅ Active Vendor. Set your price and stay online so members can sell to you.</p><input id="vendorUsername" placeholder="Vendor username, e.g. hammedvendor"><p style="font-weight:900;color:#d4a017">Admin vendor price</p><input id="vendorRate" type="number" readonly placeholder="Admin price loading..."><p>Price is set by admin. Vendors cannot change it.</p><input id="vendorCall" placeholder="Call number"><input id="vendorWhatsapp" placeholder="WhatsApp number"><label><input id="vendorOnline" type="checkbox" style="width:auto"> I am online</label><button class="btn full" onclick="saveVendor()">Save and Go Online</button></div></div><h3 style="margin:22px 0 8px">Orders from Members</h3><div id="vendorOrders"><p>Loading...</p></div>
@@ -106,6 +107,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 <div class="row"><span>Phone number</span><b id="infoPhone">-</b></div><div class="row"><span>Level</span><b id="infoLevel">-</b></div>
 <div class="row"><span>Activation</span><b id="infoActivated">-</b></div><div class="row"><span>Referral code</span><b id="infoRef">-</b></div>
 <div class="row"><span>Two-factor</span><b id="infoMfa">-</b></div></div>
+<div class="card"><h3>Profile picture</h3><p>Upload a clear picture. It will show on your dashboard and profile.</p><input type="file" id="profilePicFile" accept="image/*"><button class="btn full" onclick="uploadProfilePic()">Upload profile picture</button><button class="btn2 full" onclick="removeProfilePic()">Remove picture</button></div>
 <div class="card"><h3>Edit profile</h3><input id="editName" placeholder="Full name"><input id="editPhone" placeholder="Phone number"><button class="btn full" onclick="saveProfileInfo()">Save changes</button></div>
 <div class="card"><h3>Two-factor authentication</h3><p id="mfaStatus"></p><div id="mfaSetup" class="hidden"><img id="mfaQr" alt="QR code"><p id="mfaSecret"></p><input id="mfaCode" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify and enable</button></div>
 <button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor</button><button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Disable two-factor</button></div>
@@ -174,9 +176,54 @@ const c=await db.from("support_messages").select("id").eq("subject","COMPETITION
 const m=await db.from("support_messages").select("id").eq("subject","ADMIN MESSAGE TO: "+currentUser.email).limit(1);
 const sale=await db.from("dollar_sales").select("id").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).in("status",["vendor_paid","completed","disputed"]).limit(1);
 document.getElementById("notifDot")?.classList.toggle("on",!!(m.data?.length||sale.data?.length))}catch(e){}}
-async function startStatusPost(){if(!requireActivation())return;const wa=$("statusWhatsapp").value.trim();if(!wa){notify("Enter your WhatsApp number first.");return}await db.from("profiles").update({whatsapp:wa}).eq("id",currentUser.id);const today=new Date().toISOString().slice(0,10);const ex=await db.from("status_posts").select("*").eq("user_id",currentUser.id).gte("created_at",today).limit(1);if(ex.data?.length){notify("You already started today. Wait for 6 hours.");checkStatusPost();return}const r=await db.from("status_posts").insert({user_id:currentUser.id,email:currentUser.email,amount:dailyAmt(),credited:false});if(r.error){notify(r.error.message);return}notify("Status timer started. After 6 hours, daily earning will credit.");checkStatusPost()}
-async function checkStatusPost(){try{const r=await db.from("status_posts").select("*").eq("user_id",currentUser.id).eq("credited",false).order("created_at",{ascending:false}).limit(1);const x=r.data?.[0];if(!x)return;const left=new Date(x.created_at).getTime()+21600000-Date.now();const el=$("statusTimer");if(left>0){if(el)el.textContent="Time remaining: "+Math.floor(left/3600000)+"h "+Math.ceil(left%3600000/60000)+"m";return}const amt=Number(x.amount||(dailyAmt()));const bal=Number(currentProfile?.dollar_balance||0)+amt;await db.from("profiles").update({dollar_balance:bal}).eq("id",currentUser.id);await db.from("status_posts").update({credited:true,credited_at:new Date().toISOString()}).eq("id",x.id);if(currentProfile)currentProfile.dollar_balance=bal;if(el)el.textContent="6 hours confirmed. Daily earning credited: "+usd(amt);notify("Daily earning credited: "+usd(amt))}catch(e){}}
-async function submitStatusProof(){const proof=$("statusProof").value.trim();if(!proof){notify("Paste screenshot/proof link first.");return}const r=await db.from("status_posts").select("*").eq("user_id",currentUser.id).eq("credited",false).order("created_at",{ascending:false}).limit(1);const x=r.data?.[0];if(!x){notify("No active status timer.");return}if(Date.now()<new Date(x.created_at).getTime()+21600000){notify("6 hours never complete.");return}const amt=Number(x.amount||(dailyAmt()));const ins=await db.from("assignment_submissions").insert({assignment_title:"WhatsApp Status 6 Hours",reward:amt,user_id:currentUser.id,email:currentUser.email,proof:proof,status:"pending"});if(ins.error){notify(ins.error.message);return}await db.from("status_posts").update({credited:true,credited_at:new Date().toISOString()}).eq("id",x.id);$("statusProofBox")?.classList.add("hidden");notify("Proof submitted. Admin will approve and credit your daily earning.")}
+async function readShotTime(file){if(!file)throw Error("Choose screenshot first.");notify("Reading screenshot time...");const r=await Tesseract.recognize(file,"eng");const text=(r.data.text||"").replace(/\s+/g," ");const low=text.toLowerCase();
+let rel=low.match(/(\d+)\s*(hour|hr)s?\s*ago/);if(rel)return{text,minutesAgo:Number(rel[1])*60,clock:null};
+rel=low.match(/(\d+)\s*(minute|min)s?\s*ago/);if(rel)return{text,minutesAgo:Number(rel[1]),clock:null};
+if(/just now/.test(low))return{text,minutesAgo:0,clock:null};
+const times=[...low.matchAll(/\b(1[0-2]|0?[1-9])[:;.]([0-5]\d)\s*(am|pm)?\b/g)].map(m=>{let h=Number(m[1])%12;if(m[3]==="pm")h+=12;if(!m[3]&&Number(m[1])===12)h=12;return h*60+Number(m[2])});
+const times24=[...low.matchAll(/\b([01]?\d|2[0-3])[:;.]([0-5]\d)\b/g)].map(m=>Number(m[1])*60+Number(m[2]));
+const all=[...new Set([...times,...times24])];if(!all.length)throw Error("System no fit read time. Screenshot again, make posting time clear.");
+return{text,minutesAgo:null,clocks:all}}
+function clockDiff(a,b){let d=b-a;if(d<0)d+=1440;return d}
+async function startStatusPost(){if(!requireActivation())return;const wa=$("statusWhatsapp").value.trim();if(!wa){notify("Enter your WhatsApp number first.");return}
+try{const shot=await readShotTime($("statusShot1").files[0]);const low=shot.text.toLowerCase();
+if(!/(global|network|github|referral|whatsapp|status|my status)/.test(low)){notify("Screenshot no clear. Make sure referral link/status show.");return}
+const nowMin=new Date().getHours()*60+new Date().getMinutes();
+let postedMin=null;
+if(shot.minutesAgo!==null){if(shot.minutesAgo>30){notify("First screenshot time don old. Post am and screenshot immediately.");return}postedMin=(nowMin-shot.minutesAgo+1440)%1440}
+else{postedMin=shot.clocks.sort((a,b)=>Math.min(clockDiff(a,nowMin),clockDiff(nowMin,a))-Math.min(clockDiff(b,nowMin),clockDiff(nowMin,b)))[0];
+if(Math.min(clockDiff(postedMin,nowMin),clockDiff(nowMin,postedMin))>30){notify("First screenshot time no match now. Screenshot the status immediately after posting.");return}}
+await db.from("profiles").update({whatsapp:wa}).eq("id",currentUser.id);
+const today=new Date();today.setHours(0,0,0,0);
+const ex=await db.from("status_posts").select("*").eq("user_id",currentUser.id).gte("created_at",today.toISOString()).limit(1);
+if(ex.data?.length){localStorage.setItem("gnStatusPostedMin",postedMin);notify("You already submit today. Wait 6 hours, then submit second screenshot.");checkStatusPost();return}
+const r=await db.from("status_posts").insert({user_id:currentUser.id,email:currentUser.email,amount:dailyAmt(),credited:false});
+if(r.error){notify(r.error.message);return}
+localStorage.setItem("gnStatusPostedMin",postedMin);
+notify("First screenshot accepted. After 6 hours, submit second screenshot.");checkStatusPost()}catch(e){notify(e.message)}}
+async function checkStatusPost(){try{const r=await db.from("status_posts").select("*").eq("user_id",currentUser.id).eq("credited",false).order("created_at",{ascending:false}).limit(1);const x=r.data?.[0];const el=$("statusTimer");if(!x){if(el)el.textContent="";return}
+const left=new Date(x.created_at).getTime()+21600000-Date.now();
+if(left>0){if(el)el.textContent="First screenshot received. Time remaining: "+Math.floor(left/3600000)+"h "+Math.ceil(left%3600000/60000)+"m";$("statusProofBox")?.classList.add("hidden");return}
+if(el)el.textContent="6 hours complete. Submit second screenshot now for automatic approval.";
+$("statusProofBox")?.classList.remove("hidden")}catch(e){}}
+async function submitStatusProof(){try{const r=await db.from("status_posts").select("*").eq("user_id",currentUser.id).eq("credited",false).order("created_at",{ascending:false}).limit(1);const x=r.data?.[0];
+if(!x){notify("Submit first screenshot first.");return}
+if(Date.now()<new Date(x.created_at).getTime()+21600000){notify("6 hours never complete.");checkStatusPost();return}
+const shot=await readShotTime($("statusShot2").files[0]);const low=shot.text.toLowerCase();
+if(!/(global|network|github|referral|whatsapp|status|my status)/.test(low)){notify("Second screenshot no clear. Make sure same status show.");return}
+const postedMin=Number(localStorage.getItem("gnStatusPostedMin"));
+let ok=false,readText="";
+if(shot.minutesAgo!==null){ok=shot.minutesAgo>=360;readText=Math.floor(shot.minutesAgo/60)+" hours ago"}
+else if(!isNaN(postedMin)){const diffs=shot.clocks.map(c=>clockDiff(postedMin,c));const best=Math.max(...diffs);ok=best>=360&&best<=720;readText=Math.floor(best/60)+"h "+(best%60)+"m difference"}
+if(!ok){notify("Automatic check fail: screenshot time never show 6 hours. Read: "+(readText||"no clear time"));return}
+const amt=Number(x.amount||dailyAmt());await saveProfile(currentUser);
+const bal=Number(currentProfile?.dollar_balance||0)+amt;
+const up=await db.from("profiles").update({dollar_balance:bal}).eq("id",currentUser.id);if(up.error){notify(up.error.message);return}
+await db.from("status_posts").update({credited:true,credited_at:new Date().toISOString()}).eq("id",x.id);
+await db.from("assignment_submissions").insert({assignment_title:"WhatsApp Status 6 Hours",reward:amt,user_id:currentUser.id,email:currentUser.email,proof:"Auto-approved by screenshot time: "+readText,status:"approved"});
+if(currentProfile)currentProfile.dollar_balance=bal;localStorage.removeItem("gnStatusPostedMin");
+$("statusProofBox")?.classList.add("hidden");$("statusTimer").textContent="Approved automatically. Daily earning credited: "+usd(amt);
+notify("Approved automatically. Credited: "+usd(amt));loadBalance()}catch(e){notify(e.message)}}
 async function loadReferralStats(p){const code=p.referral_code||myCode(currentUser);const r=await db.from("profiles").select("id",{count:"exact",head:true}).eq("referred_by",code).eq("activated",true);const n=r.count||0;$("refCount").textContent=n+(n===1?" person referred":" people referred");
 const today=new Date();today.setHours(0,0,0,0);const sub=await db.from("assignment_submissions").select("reward,created_at").eq("user_id",currentUser.id).eq("status","approved").gte("created_at",today.toISOString());
 const st=await db.from("status_posts").select("amount,credited_at").eq("user_id",currentUser.id).eq("credited",true).gte("credited_at",today.toISOString());
@@ -185,7 +232,7 @@ $("dailyEarning").textContent=usd(total)}
 async function loadBalance(){if(!currentUser)return;await saveProfile(currentUser);await checkActivationPayment();const p=currentProfile||{};
 const name=(p.full_name||currentUser.user_metadata?.full_name||currentUser.email.split("@")[0]).trim();
 const first=name.split(" ")[0];localStorage.setItem("gn_name",first);
-$("dashName").textContent="Welcome back, "+first;$("avatar").textContent=(name[0]||"G").toUpperCase();
+$("dashName").textContent="Welcome back, "+first;setAvatar($("avatar"),p.avatar_url,name);
 document.getElementById("dashboard").classList.toggle("proDash",isPro()&&!isDiamond());document.getElementById("dashboard").classList.toggle("diamondDash",isDiamond());document.getElementById("dashboard").classList.toggle("silverDash",isSilver());document.getElementById("dashboard").classList.toggle("vipDash",isVip());document.getElementById("dashboard").classList.toggle("masterDash",isMaster());$("levelTop").textContent=isMaster()?"🔥 Master":isVip()?"👑 VIP":isSilver()?"🥈 Silver":isDiamond()?"💎 Diamond":isPro()?"Professional":"Standard";$("levelBadge").textContent=isMaster()?"🔥 Master • $70/day":isVip()?"👑 VIP • $35/day":isSilver()?"🥈 Silver • $9/day":isDiamond()?"💎 Diamond • $6/day":isPro()?"Professional • $4/day":"Standard • $2/day";
 $("dollarBalance").textContent=balanceHidden?"****":usd(p.dollar_balance);$("balanceEye").textContent=balanceHidden?"👁️":"🙈";$("refEarnings").textContent=usd(p.referral_earnings);
 $("dailyEarning").textContent="$0.00";loadReferralStats(p);$("earningText").textContent=isMaster()?"Master level: $70 per day":isVip()?"VIP level: $35 per day":isSilver()?"Silver level: $9 per day":isDiamond()?"Diamond level: $6 per day":isPro()?"Professional level: $4 per day":"Standard level: $2 per day";
@@ -197,7 +244,7 @@ if(p.whatsapp&&$("statusWhatsapp"))$("statusWhatsapp").value=p.whatsapp;if(p.ven
 function openProfile(){if(!requireActivation())return;show("profilePage");loadProfilePage()}
 async function loadProfilePage(){await saveProfile(currentUser);const p=currentProfile||{};
 const name=p.full_name||currentUser.user_metadata?.full_name||"Member";
-$("profileName").textContent=name;$("profileAvatar").textContent=(name[0]||"G").toUpperCase();
+$("profileName").textContent=name;setAvatar($("profileAvatar"),p.avatar_url,name);
 $("profileLevel").textContent=isPro()?"Professional":"Standard";
 $("infoName").textContent=name;$("infoEmail").textContent=currentUser.email;
 $("infoPhone").textContent=p.phone||currentUser.user_metadata?.phone||"Not added";
@@ -210,6 +257,24 @@ $("infoMfa").textContent=verified?"On":"Off";
 $("mfaStatus").textContent=verified?"Two-factor authentication is on.":"Set up an authenticator app for extra security.";
 $("mfaBtn").classList.toggle("hidden",!!verified);$("mfaOffBtn").classList.toggle("hidden",!verified);
 if(verified)mfaFactorId=verified.id}
+
+function setAvatar(el,url,name){if(!el)return;if(url){el.innerHTML='<img src="'+url+'" alt="Profile picture">'}else{el.textContent=(name?.[0]||"G").toUpperCase()}}
+async function uploadProfilePic(){const file=$("profilePicFile").files[0];if(!file){notify("Choose a picture first.");return}
+if(!file.type.startsWith("image/")){notify("Please choose an image file.");return}
+notify("Uploading profile picture...");
+const img=new Image();const obj=URL.createObjectURL(file);
+img.onload=async()=>{const size=256;const c=document.createElement("canvas");c.width=size;c.height=size;const ctx=c.getContext("2d");
+const scale=Math.max(size/img.width,size/img.height);const w=img.width*scale,h=img.height*scale;
+ctx.drawImage(img,(size-w)/2,(size-h)/2,w,h);URL.revokeObjectURL(obj);
+const dataUrl=c.toDataURL("image/jpeg",0.82);
+const r=await db.from("profiles").update({avatar_url:dataUrl}).eq("id",currentUser.id).select().single();
+if(r.error){notify(r.error.message);return}currentProfile=r.data;
+setAvatar($("avatar"),dataUrl,currentProfile.full_name);setAvatar($("profileAvatar"),dataUrl,currentProfile.full_name);
+gnSuccess("Profile picture updated","Your profile picture has been saved successfully.")};
+img.onerror=()=>notify("That picture could not be opened. Try another one.");
+img.src=obj}
+async function removeProfilePic(){const r=await db.from("profiles").update({avatar_url:null}).eq("id",currentUser.id).select().single();
+if(r.error){notify(r.error.message);return}currentProfile=r.data;loadProfilePage();loadBalance();notify("Profile picture removed.")}
 async function saveProfileInfo(){const nm=$("editName").value.trim();const ph=$("editPhone").value.trim();
 if(!nm||!ph){notify("Enter your full name and phone number.");return}
 const r=await db.from("profiles").update({full_name:nm,phone:ph,email:currentUser.email}).eq("id",currentUser.id).select().single();
