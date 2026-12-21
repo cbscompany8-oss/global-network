@@ -1,4 +1,4 @@
-<!-- GLOBAL NETWORK index v566 -->
+<!-- GLOBAL NETWORK index v568 -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLOBAL NETWORK</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GLOBAL NETWORK"><link rel="apple-touch-icon" href="icon.svg">
@@ -176,11 +176,11 @@ const upd=await db.from("profiles").update(u).eq("id",user.id).select().single()
 return currentProfile}
 async function sendCode(email,data,isRegister){pendingEmail=email.trim().toLowerCase();pendingData=data||{};pendingRegister=!!isRegister;if(!pendingRegister){const chk=await db.rpc("email_is_registered",{p_email:pendingEmail});if(chk.error||chk.data!==true){notify("This email is not registered. Please create an account first.");return}}notify("Sending your code...");
 const r=await db.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:pendingRegister,data:pendingData,emailRedirectTo:location.origin+location.pathname}});
-if(r.error){notify(pendingRegister?r.error.message:"This email is not registered. Please create an account first.");return}
+if(r.error){notify(r.error.message);return}
 $("otpText").textContent="We sent a 6-digit code to "+pendingEmail;show("otp");notify("Code sent.")}
 function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData,pendingRegister)}
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();sendCode($("loginEmail").value,{},false)});
-$("registerForm").addEventListener("submit",e=>{e.preventDefault();showProcessing("Creating your account","GLOBAL NETWORK is processing your registration...",2500,()=>sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone:($("countryCode").value+$("phoneInput").value.trim().replace(/[^0-9]/g,"").replace(/^0+/,"")),referred_by:$("promo").value.trim().toUpperCase()},true))});
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();const phone=($("countryCode").value+$("phoneInput").value.trim().replace(/[^0-9]/g,"").replace(/^0+/,""));const chk=await db.rpc("email_or_phone_registered",{p_email:$("regEmail").value.trim().toLowerCase(),p_phone:phone});if(chk.error){notify(chk.error.message);return}if(chk.data===true){notify("This Gmail or phone number is already registered. Please log in instead.");return}showProcessing("Creating your account","GLOBAL NETWORK is processing your registration...",2500,()=>sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone:phone,referred_by:$("promo").value.trim().toUpperCase()},true))});
 $("otpForm").addEventListener("submit",async e=>{e.preventDefault();
 const r=await db.auth.verifyOtp({email:pendingEmail,token:$("otpCode").value.trim(),type:"email"});
 if(r.error){notify(r.error.message);return}currentUser=r.data.user;await saveProfile(currentUser);
