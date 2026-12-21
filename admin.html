@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GLOBAL NETWORK Admin</title>
+<title>GLOBAL NETWORK Admin</title><link rel="manifest" href="manifest-admin.json"><meta name="theme-color" content="#070707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GN Admin"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#070707;color:#fff}
@@ -39,7 +39,7 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <p id="adminStats"></p>
 <div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button><button onclick="adminTab('crypto')">Crypto</button><button onclick="adminTab('sales')">Dollar Sales</button></div>
 <div id="adminContent"></div>
-<button class="btn2" onclick="logout()">Log out</button>
+<button class="btn2" id="adminInstallBtn" onclick="installAdminApp()">Install Admin App</button><button class="btn2" onclick="enableAdminNotifications()">🔔 Admin Notifications</button><button class="btn2" onclick="logout()">Log out</button>
 <a href="index.html"><button class="btn2">Back to main site</button></a>
 </div></div><div id="toast"></div>
 <script>
@@ -156,4 +156,4 @@ const r=await supabaseClient.from('activation_payments').select('*').limit(100);
 $('adminContent').innerHTML=(r.data||[]).map(x=>'<div class="member"><p>'+esc(x.email||'')+'<br>'+esc(x.reference||'')+'<br>'+esc(x.amount?('₦'+Number(x.amount).toLocaleString()):'')+'</p></div>').join('')||'<p>No records yet.</p>'}
 (async()=>{const s=await supabaseClient.auth.getSession();
 if(s.data.session?.user?.email===ADMIN_EMAIL){currentUser=s.data.session.user;openPanel()}})();
-</script></body></html>
+const ADMIN_VAPID_PUBLIC_KEY='BLjvDtTblXVd8MC_EdzOh7ehCGdJIr_8OTxJn3WY30aMBav6uPmKR2hkE_hxrkEpphVZtJmXQrelTnqvFfyjPWA';let adminInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();adminInstallPrompt=e});if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});async function installAdminApp(){if(adminInstallPrompt){adminInstallPrompt.prompt();await adminInstallPrompt.userChoice;adminInstallPrompt=null}else notify('For iPhone: tap Share, then Add to Home Screen. Open GN Admin from your home screen after that.')}function adminUrlB64(b){const p='='.repeat((4-b.length%4)%4);const r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}async function enableAdminNotifications(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window)){notify('Install GN Admin first. For iPhone: Share, Add to Home Screen, open the admin app, then tap Admin Notifications again.');return}const perm=await Notification.requestPermission();if(perm!=='granted'){notify('Admin notifications not allowed.');return}const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:adminUrlB64(ADMIN_VAPID_PUBLIC_KEY)});const j=sub.toJSON();const r=await supabaseClient.from('push_subscriptions').upsert({endpoint:j.endpoint,subscription:j,email:ADMIN_EMAIL,role:'admin'},{onConflict:'endpoint'});if(r.error){notify(r.error.message);return}notify('Admin notifications are on. You will receive support message alerts on this phone.')}catch(e){notify(e.message)}}</script></body></html>
