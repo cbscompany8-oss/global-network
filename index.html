@@ -1,6 +1,6 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GLOBAL NETWORK</title>
+<title>GLOBAL NETWORK</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GLOBAL NETWORK"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://js.paystack.co/v2/inline.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -53,7 +53,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 .presence{display:inline-block;width:13px;height:13px;border-radius:50%;background:#555;margin-right:8px;vertical-align:middle}.presence.on{background:#22c55e;box-shadow:0 0 12px #22c55e,0 0 22px rgba(34,197,94,.65)}
 </style></head><body>
 <div class="top" id="topbar">Assignments at 9am and 7pm • Standard $2/day • Professional $4/day • Diamond $6/day • Silver $9/day</div>
-<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
+<nav id="mainnav"><div class="logo"><span>G</span> GLOBAL NETWORK</div><div><button class="btn2" onclick="enableNotifications()">🔔 Notifications</button> <button class="btn2" id="installBtn" onclick="installApp()">Install App</button> <a href="support.html" style="color:#d4a017;font-weight:800">Support</a> <button class="btn2" onclick="show('login')">Log in</button></div></nav>
 <main id="home"><div class="hero"><div class="tag">CONNECT • PARTICIPATE • GROW</div><h1>Opportunity moves when we <span>connect.</span></h1>
 <p>Complete assignments at 9am and 7pm, earn in dollars, sell your earnings to verified vendors, and receive payment.</p>
 <p style="margin-top:24px"><button class="btn" onclick="show('register')">Create your account</button></p>
@@ -522,7 +522,7 @@ if(!admin)upd.last_spin_date=todayStr;
 const r=await db.from("profiles").update(upd).eq("id",currentUser.id).select().single();
 spinning=false;if(r.error){notify(r.error.message);return}currentProfile=r.data;loadBalance();spinStatus();
 notify(prize>0?"You won $"+prize.toFixed(2):"Try again next Friday.")},5200)}
-const PRIZES=[100,70,40,30,15];
+let PRIZES=[100,70,40,30,15];async function loadPrizes(){try{const r=await db.from('support_messages').select('*').eq('subject','COMPETITION_PRIZES').order('created_at',{ascending:false}).limit(1);const p=JSON.parse(r.data?.[0]?.message||'null');if(Array.isArray(p)&&p.length===5)PRIZES=p.map(Number)}catch(e){}return PRIZES}
 async function getLeaderboard(){const r=await db.from("profiles").select("id,full_name,email,referral_code,referred_by,activated,activated_at");
 const all=r.data||[];const st=await db.from("support_messages").select("*").eq("subject","COMPETITION_START").order("created_at",{ascending:false}).limit(1);
 const start=st.data?.[0]?.message||null;const counts={};
@@ -532,7 +532,7 @@ async function loadMyRefCount(){try{const an=await db.from("support_messages").s
 if(an.data?.[0])$("compAnnounce").textContent=an.data[0].message;
 const lb=await getLeaderboard();const me=lb.find(x=>x.id===currentUser.id);
 $("myRefCount").textContent=me?"You have "+me.refCount+" activated referral(s). Position #"+(lb.indexOf(me)+1):"You have 0 activated referrals yet."}catch(e){}}
-async function openCompetition(){show("competitionPage");const lb=await getLeaderboard();
+async function openCompetition(){show("competitionPage");await loadPrizes();const lb=await getLeaderboard();
 $("leaderboard").innerHTML=lb.slice(0,20).map((x,i)=>'<div class="card"><h3>'+(i+1)+'. '+esc((x.full_name||"Member").split(" ")[0])+'</h3><p>'+x.refCount+' activated referral(s)'+(i<5?" • Prize $"+PRIZES[i]:"")+'</p></div>').join("")||'<div class="card"><p>No activated referrals yet.</p></div>'}
 async function openHistory(){show("historyPage");$("historyList").innerHTML='<div class="card"><p>Loading history...</p></div>';
 const tables=[["activation_payments","Account Activation"],["upgrade_payments","Professional Upgrade"],["vendor_payments","Vendor Activation"]];
@@ -546,5 +546,5 @@ const ref=new URLSearchParams(location.search).get("ref");if(ref){$("promo").val
 (async()=>{const s=await db.auth.getSession();if(s.data.session?.user){currentUser=s.data.session.user;await saveProfile(currentUser);
 const aal=await db.auth.mfa.getAuthenticatorAssuranceLevel();
 if(aal.data&&aal.data.nextLevel==="aal2"&&aal.data.currentLevel!=="aal2")show("mfaLogin");else openDashboard()}})();
-</script><div id="gnModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10000;align-items:center;justify-content:center;padding:20px"><div style="background:#111;border:1px solid #d4a017;border-radius:26px;padding:30px;text-align:center;max-width:380px;width:100%"><div id="gnLogo" style="color:#d4a017;font-weight:900;letter-spacing:2px;margin-bottom:14px">⬢ GLOBAL NETWORK</div><div id="gnModalIcon" style="font-size:76px;line-height:1"></div><h2 id="gnModalTitle"></h2><p id="gnModalText" style="white-space:pre-line"></p><button class="btn full" id="gnModalOk">Confirm</button><button class="btn2 full" id="gnModalCancel">Cancel</button></div></div>
+let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});async function installApp(){if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return}gnSuccess('Install GLOBAL NETWORK','Tap your browser Share or menu button, then tap Add to Home Screen. The app will appear on your phone.')}if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});const VAPID_PUBLIC_KEY='BLjvDtTblXVd8MC_EdzOh7ehCGdJIr_8OTxJn3WY30aMBav6uPmKR2hkE_hxrkEpphVZtJmXQrelTnqvFfyjPWA';function urlB64ToUint8(b){const p='='.repeat((4-b.length%4)%4);const r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}async function enableNotifications(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window)){gnSuccess('Notifications','Install the app first. For iPhone: Share, then Add to Home Screen, open the app and tap Notifications again.');return}const perm=await Notification.requestPermission();if(perm!=='granted'){notify('Notifications not allowed.');return}const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});const j=sub.toJSON();const r=await db.from('push_subscriptions').upsert({endpoint:j.endpoint,subscription:j,email:currentUser?.email||null,user_id:currentUser?.id||null},{onConflict:'endpoint'});if(r.error){notify(r.error.message);return}gnSuccess('Notifications On','You will now receive GLOBAL NETWORK notifications on this phone.')}catch(e){notify(e.message)}}</script><div id="gnModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10000;align-items:center;justify-content:center;padding:20px"><div style="background:#111;border:1px solid #d4a017;border-radius:26px;padding:30px;text-align:center;max-width:380px;width:100%"><div id="gnLogo" style="color:#d4a017;font-weight:900;letter-spacing:2px;margin-bottom:14px">⬢ GLOBAL NETWORK</div><div id="gnModalIcon" style="font-size:76px;line-height:1"></div><h2 id="gnModalTitle"></h2><p id="gnModalText" style="white-space:pre-line"></p><button class="btn full" id="gnModalOk">Confirm</button><button class="btn2 full" id="gnModalCancel">Cancel</button></div></div>
 </body></html>
