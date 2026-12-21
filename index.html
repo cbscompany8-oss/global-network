@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLOBAL NETWORK</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GLOBAL NETWORK"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://js.paystack.co/v2/inline.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://js.paystack.co/v2/inline.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}body{background:#070707;color:#fff;-webkit-font-smoothing:antialiased}
 .hidden{display:none!important}.top{background:#d4a017;color:#000;text-align:center;padding:10px 14px;font-size:12px;font-weight:800;letter-spacing:.4px}
@@ -108,7 +108,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 <div class="row"><span>Phone number</span><b id="infoPhone">-</b></div><div class="row"><span>Level</span><b id="infoLevel">-</b></div>
 <div class="row"><span>Activation</span><b id="infoActivated">-</b></div><div class="row"><span>Referral code</span><b id="infoRef">-</b></div>
 <div class="row"><span>Two-factor</span><b id="infoMfa">-</b></div></div>
-<div class="card"><h3>Profile picture</h3><p>Upload a clear picture. It will show on your dashboard and profile.</p><input type="file" id="profilePicFile" accept="image/*" onchange="uploadProfilePic(this)"><p>Or tap your profile picture above to change it.</p><button class="btn2 full" onclick="removeProfilePic()">Remove picture</button></div>
+<input type="file" id="profilePicFile" accept="image/*" class="hidden" onchange="uploadProfilePic(this)">
 <div class="card"><h3>Edit profile</h3><p>For your security, a verification code will be sent to your current email before any change is saved.</p><input id="editName" placeholder="Full name"><input id="editEmail" type="email" placeholder="Email address"><input id="editPhone" placeholder="Phone number"><button class="btn full" onclick="sendProfileCode()">Send verification code to my email</button><div id="profileCodeBox" class="hidden"><input id="profileCode" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code" style="text-align:center;font-size:24px;letter-spacing:6px;font-weight:900"><button class="btn full" onclick="verifyProfileCode()">Verify code and save changes</button></div></div>
 <div class="card"><h3>Two-factor authentication</h3><p id="mfaStatus"></p><div id="mfaSetup" class="hidden"><img id="mfaQr" alt="QR code"><p id="mfaSecret"></p><input id="mfaCode" maxlength="6" placeholder="------"><button class="btn full" onclick="verifyMfaSetup()">Verify and enable</button></div>
 <button class="btn full" id="mfaBtn" onclick="startMfaSetup()">Set up two-factor</button><button class="btn2 full hidden" id="mfaOffBtn" onclick="turnOffMfa()">Disable two-factor</button></div>
@@ -202,7 +202,7 @@ const c=await db.from("support_messages").select("id").eq("subject","COMPETITION
 const m=await db.from("support_messages").select("id").eq("subject","ADMIN MESSAGE TO: "+currentUser.email).limit(1);
 const sale=await db.from("dollar_sales").select("id").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).in("status",["vendor_paid","completed","disputed"]).limit(1);
 document.getElementById("notifDot")?.classList.toggle("on",!!(m.data?.length||sale.data?.length))}catch(e){}}
-async function readShotTime(file){if(!file)throw Error("Choose screenshot first.");notify("Reading screenshot time...");const r=await Tesseract.recognize(file,"eng");const text=(r.data.text||"").replace(/\s+/g," ");const low=text.toLowerCase();
+function loadScript(src){return new Promise((res,rej)=>{const x=document.createElement("script");x.src=src;x.onload=res;x.onerror=rej;document.head.appendChild(x)})} async function readShotTime(file){if(!file)throw Error("Choose screenshot first.");notify("Reading screenshot time...");if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");const r=await Tesseract.recognize(file,"eng");const text=(r.data.text||"").replace(/\s+/g," ");const low=text.toLowerCase();
 let rel=low.match(/(\d+)\s*(hour|hr)s?\s*ago/);if(rel)return{text,minutesAgo:Number(rel[1])*60,clock:null};
 rel=low.match(/(\d+)\s*(minute|min)s?\s*ago/);if(rel)return{text,minutesAgo:Number(rel[1]),clock:null};
 if(/just now/.test(low))return{text,minutesAgo:0,clock:null};
