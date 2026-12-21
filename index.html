@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLOBAL NETWORK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -127,7 +127,7 @@ const myCode=u=>u.id.replace(/-/g,"").slice(0,8).toUpperCase();
 function showProcessing(title,text,ms,done){$("processingTitle").textContent=title;$("processingText").textContent=text||"Please wait...";$("processingOverlay").style.display="flex";setTimeout(()=>{$("processingOverlay").style.display="none";if(done)done()},ms||2500)}
 function gnConfirm(title,text,icon){return new Promise(res=>{$("gnModalIcon").textContent=icon||"⬢";$("gnModalTitle").textContent=title;$("gnModalText").textContent=text;$("gnModalCancel").style.display="block";$("gnModalOk").textContent="Confirm";$("gnModal").style.display="flex";$("gnModalOk").onclick=()=>{$("gnModal").style.display="none";res(true)};$("gnModalCancel").onclick=()=>{$("gnModal").style.display="none";res(false)}})}
 function gnSuccess(title,text){$("gnModalIcon").textContent="✅";$("gnModalTitle").textContent=title;$("gnModalText").textContent=text;$("gnModalCancel").style.display="none";$("gnModalOk").textContent="Done";$("gnModal").style.display="flex";$("gnModalOk").onclick=()=>$("gnModal").style.display="none"}
-document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(b&&!/(show\(|pay)/.test(b.getAttribute("onclick")||""))showProcessing("GLOBAL NETWORK","Please wait...",2000)},true);
+document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(b&&b.type!=="submit"&&!/(show\(|pay)/.test(b.getAttribute("onclick")||""))showProcessing("GLOBAL NETWORK","Please wait...",2000)},true);
 function notify(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4500)}
 function show(page){if(page==="login"){const n=localStorage.getItem("gn_name");if(n)$("loginWelcome").textContent="Welcome back, "+n+"."}
 ["home","login","register","otp","mfaLogin","dashboard","upgradePage","invitePage","vendorPage","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage","cryptoPage"].forEach(id=>$(id).classList.toggle("hidden",id!==page));
@@ -459,7 +459,7 @@ notify("Order cancelled after 5 minutes. Dollar returned to seller.")}
 if(r.data?.length){await saveProfile(currentUser);const b=$("dollarBalance");if(b&&currentProfile)b.textContent=balanceHidden?"****":usd(currentProfile.dollar_balance)}
 }catch(e){}expiringSales=false}
 setInterval(expireOldSales,30000);
-async function loadMySales(){await expireOldSales();{const els=[document.getElementById("mySales"),document.getElementById("vendorOrders")].filter(Boolean);if(!els.length||!currentUser)return;
+async function loadMySales(){await expireOldSales();const els=[document.getElementById("mySales"),document.getElementById("vendorOrders")].filter(Boolean);if(!els.length||!currentUser)return;
 const r=await db.from("dollar_sales").select("*").or("seller_id.eq."+currentUser.id+",vendor_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(30);
 if(r.error){els.forEach(el=>el.innerHTML='<div class="card"><p>'+esc(r.error.message)+'</p></div>');return}
 const salesHtml=(r.data||[]).map(x=>{const mine=x.seller_id===currentUser.id;let btn="";
