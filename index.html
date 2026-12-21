@@ -129,7 +129,7 @@ input:focus,textarea:focus,select:focus{border-color:#d4a017}
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
 const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
 const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
-let balanceHidden=true;let payoutMethod="",payoutDetails="";let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
+let balanceHidden=true;let payoutMethod="",payoutDetails="",sellerWhatsapp="",sellerCall="";let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,mfaFactorId="";
 const $=id=>document.getElementById(id);
 const usd=v=>"$"+Number(v||0).toFixed(2);
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -258,10 +258,13 @@ const mine={};(sub.data||[]).forEach(x=>mine[x.assignment_id]=x);
 $("taskList").innerHTML=(r.data||[]).map(a=>{const m=mine[a.id];return '<div class="card"><h3>'+esc(a.title||"Assignment")+'</h3><p>'+esc(a.description||"")+'</p><p><b>'+usd(a.reward||1.5)+'</b></p>'+(m?'<p>Status: <b>'+esc(m.status)+'</b></p>'+(m.status==="approved"?'<p>Reward credited to your dollar balance.</p>':""):'<input id="proof-'+a.id+'" placeholder="WhatsApp number + screenshot/proof link"><button class="btn full" onclick="submitProof(\''+a.id+'\',\''+esc(a.title||"Assignment").replace(/'/g,"")+'\','+Number(a.reward||1.5)+')">Submit proof</button>')+'</div>'}).join("")||'<div class="card"><p>No assignments yet. Check at 9am or 7pm.</p></div>'}
 async function openSell(reset){if(!requireActivation())return;show("sell");if(reset){payoutDetails="";payoutMethod="";}
 if(!payoutDetails){$("vendorList").innerHTML='<div class="card"><h3>How would you like to receive your payment?</h3>'
++'<button class="btn2 full" onclick="payoutDetails=\'check\';openSell()">Check my pending sale</button>'
 +'<button class="payopt" onclick="selectPayout(\'BTC\')"><span class="paylogo" style="background:#f7931a">₿</span><span><b>Bitcoin</b><small>BTC wallet</small></span><span class="payarrow">›</span></button>'
 +'<button class="payopt" onclick="selectPayout(\'USDT\')"><span class="paylogo" style="background:#26a17b">₮</span><span><b>Tether</b><small>USDT wallet</small></span><span class="payarrow">›</span></button>'
 +'<button class="payopt" onclick="selectPayout(\'PayPal\')"><span class="paylogo" style="background:#0070ba;font-style:italic">P</span><span><b>PayPal</b><small>PayPal email</small></span><span class="payarrow">›</span></button>'
 +'<button class="payopt" onclick="selectPayout(\'Naira\')"><span class="paylogo" style="background:#008751">₦</span><span><b>Naira</b><small>Bank transfer</small></span><span class="payarrow">›</span></button></div>';return}
+const mine=await db.from("dollar_sales").select("*").eq("seller_id",currentUser.id).in("status",["pending","vendor_paid"]).order("created_at",{ascending:false});
+let myHtml=(mine.data||[]).map(x=>'<div class="card"><h3>Your pending sale</h3><p>$'+Number(x.amount_usd).toFixed(2)+' • '+esc(x.status==="vendor_paid"?"Vendor don pay, confirm am":"Waiting for vendor to pay")+'</p>'+(x.status==="vendor_paid"?'<button class="btn full" onclick="confirmSale(\''+x.id+'\',true)">Payment received</button><button class="btn2 full" onclick="confirmSale(\''+x.id+'\',false)">I never receive payment</button>':'')+'</div>').join("");
 const r=await db.from("profiles").select("*").eq("is_vendor",true).eq("vendor_online",true);
 let html=(r.data||[]).map(v=>'<div class="card"><h3>'+esc(v.full_name||"Vendor")+'</h3><p>Rate: ₦'+Number(v.vendor_rate||0).toLocaleString()+' / $1</p><p>'+esc(v.phone||"")+'</p><input id="sellAmt-'+v.id+'" type="number" step="0.01" placeholder="Amount in dollars, e.g. 10"><button class="btn full" onclick="createSale(\''+v.id+'\',\''+esc(v.email||"")+'\','+Number(v.vendor_rate||0)+')">Sell to this vendor</button><button class="btn2 full" onclick="reportVendor(\''+v.id+'\',\''+esc(v.email||"")+'\')">Report this vendor</button></div>').join("")||'<div class="card"><p>No vendors online.</p></div>';
 html+='<h3 style="margin:22px 0 8px">My Dollar Sales</h3><div id="mySales"><p>Loading...</p></div>';
@@ -280,7 +283,9 @@ function savePayout(){if(payoutMethod==="Naira"){const bank=$("bankSelect");cons
 if(acct.length!==10||!name){notify("Enter account number and account name.");return}
 payoutDetails=bank.options[bank.selectedIndex].text+" | "+acct+" | "+name}
 else{const v=$("payoutInput").value.trim();if(!v){notify("Enter your payment details.");return}payoutDetails=v}
-openSell()}
+showContactPage()}
+function showContactPage(){$("vendorList").innerHTML='<div class="card"><h3>Your contact numbers</h3><p>Vendor fit message or call you if dollar release delay.</p><input id="sellerWhatsapp" placeholder="WhatsApp number"><input id="sellerCall" placeholder="Calling number"><button class="btn full" onclick="saveSellerContacts()">Continue</button><button class="btn2 full" onclick="openSell(true)">Back</button></div>'}
+function saveSellerContacts(){sellerWhatsapp=$("sellerWhatsapp").value.trim();sellerCall=$("sellerCall").value.trim();if(!sellerWhatsapp||!sellerCall){notify("Enter WhatsApp and calling number.");return}openSell()}
 async function createSale(vendorId,vendorEmail,rate){await saveProfile(currentUser);
 const amount=Number(document.getElementById("sellAmt-"+vendorId)?.value||0);
 if(!amount||amount<=0){notify("Enter the dollar amount.");return}
@@ -288,7 +293,7 @@ if(amount>Number(currentProfile.dollar_balance||0)){notify("Insufficient dollar 
 if(!confirm("Sell $"+amount.toFixed(2)+" for ₦"+(amount*rate).toLocaleString()+"? Your dollar will be held until you confirm the vendor has paid you."))return;
 const upd=await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)-amount}).eq("id",currentUser.id).select().single();
 if(upd.error){notify(upd.error.message);return}currentProfile=upd.data;
-const r=await db.from("dollar_sales").insert({seller_id:currentUser.id,seller_email:currentUser.email,vendor_id:vendorId,vendor_email:vendorEmail,amount_usd:amount,rate:rate,amount_ngn:amount*rate,status:"pending",payout_method:payoutMethod,payout_details:payoutDetails}).select().single();
+const r=await db.from("dollar_sales").insert({seller_id:currentUser.id,seller_email:currentUser.email,vendor_id:vendorId,vendor_email:vendorEmail,amount_usd:amount,rate:rate,amount_ngn:amount*rate,status:"pending",payout_method:payoutMethod,payout_details:payoutDetails+" | WhatsApp: "+sellerWhatsapp+" | Call: "+sellerCall}).select().single();
 if(r.error){await db.from("profiles").update({dollar_balance:Number(currentProfile.dollar_balance)+amount}).eq("id",currentUser.id);notify(r.error.message);return}
 await db.from("support_messages").insert({name:"GLOBAL NETWORK Team",email:vendorEmail,subject:"ADMIN MESSAGE TO: "+vendorEmail,message:"A member wants to sell $"+amount.toFixed(2)+" to you for ₦"+(amount*rate).toLocaleString()+". Open Sell Dollar to see the sale and pay the member."});
 loadBalance();openSell();notify("Sale created. Dollar held. Wait for vendor payment.")}
@@ -297,7 +302,7 @@ const r=await db.from("dollar_sales").select("*").or("seller_id.eq."+currentUser
 if(r.error){el.innerHTML='<div class="card"><p>'+esc(r.error.message)+'</p></div>';return}
 el.innerHTML=(r.data||[]).map(x=>{const mine=x.seller_id===currentUser.id;let btn="";
 if(!mine&&x.status==="pending")btn='<button class="btn full" onclick="vendorPaid(\''+x.id+'\')">I have paid the naira</button>';
-if(mine&&x.status==="vendor_paid")btn='<button class="btn full" onclick="confirmSale(\''+x.id+'\')">I confirm I received the naira</button><button class="btn2 full" onclick="disputeSale(\''+x.id+'\')">I did not receive it</button>';
+if(mine&&x.status==="vendor_paid")btn='<button class="btn full" onclick="confirmSale(\''+x.id+'\')">Payment received</button><button class="btn2 full" onclick="disputeSale(\''+x.id+'\')">I did not receive it</button>';
 if(mine&&x.status==="pending")btn='<button class="btn2 full" onclick="cancelSale(\''+x.id+'\')">Cancel and refund my dollar</button>';
 return '<div class="card"><h3>'+(mine?"You are selling":"Member is selling to you")+' $'+Number(x.amount_usd).toFixed(2)+'</h3><p>₦'+Number(x.amount_ngn).toLocaleString()+' • Rate ₦'+Number(x.rate).toLocaleString()+'</p><p>Status: '+esc(x.status)+'</p><p>'+esc(mine?x.vendor_email:x.seller_email)+'</p>'+btn+'</div>'}).join("")||'<div class="card"><p>No dollar sales yet.</p></div>'}
 async function vendorPaid(id){const r=await db.from("dollar_sales").update({status:"vendor_paid"}).eq("id",id).eq("vendor_id",currentUser.id);
