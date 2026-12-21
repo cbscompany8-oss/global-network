@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GLOBAL NETWORK Admin</title>
+<title>GLOBAL NETWORK Admin</title><link rel="manifest" href="manifest-admin.json"><meta name="theme-color" content="#070707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GN Admin"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#070707;color:#fff}
@@ -37,9 +37,9 @@ input,textarea{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1
 <input id="cryptoRate" type="number" placeholder="Crypto rate: Naira per $1, e.g. 1600">
 <button class="btn" onclick="saveCryptoSettings()">Save crypto wallets</button></div>
 <p id="adminStats"></p>
-<div class="tabs"><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button><button onclick="adminTab('crypto')">Crypto</button><button onclick="adminTab('sales')">Dollar Sales</button></div>
+<div class="tabs"><button onclick="adminTab('assignments')">Assignments</button><button onclick="adminTab('members')">Members</button><button onclick="adminTab('payments')">Payments</button><button onclick="adminTab('vendors')">Vendors</button><button onclick="adminTab('support')">Support</button><button onclick="adminTab('competition')">Competition</button><button onclick="adminTab('crypto')">Crypto</button><button onclick="adminTab('sales')">Dollar Sales</button></div>
 <div id="adminContent"></div>
-<button class="btn2" onclick="logout()">Log out</button>
+<button class="btn2" id="adminInstallBtn" onclick="installAdminApp()">Install Admin App</button><button class="btn2" onclick="enableAdminNotifications()">🔔 Admin Notifications</button><button class="btn2" onclick="logout()">Log out</button>
 <a href="index.html"><button class="btn2">Back to main site</button></a>
 </div></div><div id="toast"></div>
 <script>
@@ -121,9 +121,7 @@ const pr=await supabaseClient.from('profiles').select('*').eq('id',x.user_id).si
 const prev=user?.account_level||'beginner';
 await supabaseClient.from('profiles').update({activated:true,account_level:x.level_key,activated_at:new Date().toISOString()}).eq('id',x.user_id);
 await supabaseClient.from('crypto_payments').update({status:'approved'}).eq('id',id);
-if(user?.referred_by){const reward=(LEVELS[x.level_key]||3)-(x.purpose==='activation'?0:(LEVELS[prev]||3));
-if(reward>0){const rr=await supabaseClient.from('profiles').select('*').eq('referral_code',user.referred_by).maybeSingle();
-if(rr.data)await supabaseClient.from('profiles').update({dollar_balance:Number(rr.data.dollar_balance||0)+reward,referral_earnings:Number(rr.data.referral_earnings||0)+reward}).eq('id',rr.data.id)}}
+await supabaseClient.rpc('admin_credit_referral',{p_user:x.user_id,p_new:x.level_key,p_prev:x.purpose==='upgrade'?prev:''});
 await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:x.email,subject:'ADMIN MESSAGE TO: '+x.email,message:'Your '+x.coin+' payment has been confirmed. Your '+x.level_key+' level is now active.'});
 notify('Crypto payment approved and level activated.');adminTab('crypto')}
 async function rejectCrypto(id){if(!confirm('Reject this crypto payment?'))return;
@@ -134,7 +132,13 @@ const r=await supabaseClient.from('dollar_sales').update({status:'vendor_paid'})
 if(r.error){notify(r.error.message);return}
 await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:r.data.seller_email,subject:'ADMIN MESSAGE TO: '+r.data.seller_email,message:'Admin has paid for your $'+Number(r.data.amount_usd).toFixed(2)+' dollar sale. Please confirm payment received in Sell Dollar.'});
 notify('Marked as paid. Member will confirm.');adminTab('sales')}
-async function adminTab(tab){$('adminContent').innerHTML='<p>Loading...</p>';
+async function approveAssignment(id){const r=await supabaseClient.from('assignment_submissions').select('*').eq('id',id).single();if(r.error||!r.data){notify('Submission not found.');return}const x=r.data;if(x.status!=='pending'){notify('Already '+x.status+'.');return}const u=await supabaseClient.from('assignment_submissions').update({status:'approved'}).eq('id',id).eq('status','pending');if(u.error){notify(u.error.message);return}const p=await supabaseClient.from('profiles').select('*').eq('id',x.user_id).single();if(p.data)await supabaseClient.from('profiles').update({dollar_balance:Number(p.data.dollar_balance||0)+Number(x.reward||0)}).eq('id',x.user_id);await supabaseClient.from('support_messages').insert({name:'GLOBAL NETWORK Team',email:x.email,subject:'ADMIN MESSAGE TO: '+x.email,message:'Your assignment proof for '+x.assignment_title+' has been approved. '+usd(x.reward)+' has been credited to your dollar balance.'});notify('Approved and reward credited.');adminTab('assignments')}
+async function rejectAssignment(id){if(!confirm('Reject this proof?'))return;const r=await supabaseClient.from('assignment_submissions').update({status:'rejected'}).eq('id',id).eq('status','pending');if(r.error){notify(r.error.message);return}notify('Proof rejected.');adminTab('assignments')}
+async function adminTab(tab){
+if(tab==='assignments'){const r=await supabaseClient.from('assignment_submissions').select('*').order('created_at',{ascending:false}).limit(100);
+$('adminStats').textContent='Assignment proof submissions';
+$('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>{const pr=String(x.proof||'');const i=pr.indexOf('SCREENSHOT:');const txt=i>=0?pr.slice(0,i):pr;const img=i>=0?pr.slice(i+11):'';return '<div class="member"><b>'+esc(x.assignment_title||'Assignment')+' • '+usd(x.reward)+' • '+esc(x.status)+'</b><p>'+esc(x.email||'')+'<br>'+esc(txt)+'</p>'+(img.startsWith('data:image')?'<img src="'+img+'" style="width:100%;border-radius:14px;margin:10px 0">':'')+(x.status==='pending'?'<button class="btn" onclick="approveAssignment(\''+x.id+'\')">Approve and credit reward</button><button class="btn" style="background:#dc2626;color:#fff" onclick="rejectAssignment(\''+x.id+'\')">Reject</button>':'')+'</div>'}).join('')||'<p>No assignment submissions yet.</p>');return}
+$('adminContent').innerHTML='<p>Loading...</p>';
 if(tab==='sales'){const r=await supabaseClient.from('dollar_sales').select('*').eq('vendor_email',ADMIN_EMAIL).order('created_at',{ascending:false}).limit(100);
 $('adminStats').textContent='Vendors selling dollars to admin';
 $('adminContent').innerHTML=r.error?'<p>'+esc(r.error.message)+'</p>':((r.data||[]).map(x=>'<div class="member"><b>$'+Number(x.amount_usd||0).toFixed(2)+' • NGN '+Number(x.amount_ngn||0).toLocaleString()+' • '+esc(x.status)+'</b><p>'+esc(x.seller_email||'')+'<br>Rate: NGN '+Number(x.rate||0).toLocaleString()+'<br>'+esc(x.payout_method||'')+': '+esc(x.payout_details||'')+'</p>'+(x.status==='pending'?'<button class="btn" onclick="adminPaidSale(\''+x.id+'\')">I have paid the member</button>':'')+'</div>').join('')||'<p>No dollar sales yet.</p>');return}
@@ -156,4 +160,4 @@ const r=await supabaseClient.from('activation_payments').select('*').limit(100);
 $('adminContent').innerHTML=(r.data||[]).map(x=>'<div class="member"><p>'+esc(x.email||'')+'<br>'+esc(x.reference||'')+'<br>'+esc(x.amount?('₦'+Number(x.amount).toLocaleString()):'')+'</p></div>').join('')||'<p>No records yet.</p>'}
 (async()=>{const s=await supabaseClient.auth.getSession();
 if(s.data.session?.user?.email===ADMIN_EMAIL){currentUser=s.data.session.user;openPanel()}})();
-</script></body></html>
+const ADMIN_VAPID_PUBLIC_KEY='BLjvDtTblXVd8MC_EdzOh7ehCGdJIr_8OTxJn3WY30aMBav6uPmKR2hkE_hxrkEpphVZtJmXQrelTnqvFfyjPWA';let adminInstallPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();adminInstallPrompt=e});if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});async function installAdminApp(){if(adminInstallPrompt){adminInstallPrompt.prompt();await adminInstallPrompt.userChoice;adminInstallPrompt=null}else notify('For iPhone: tap Share, then Add to Home Screen. Open GN Admin from your home screen after that.')}function adminUrlB64(b){const p='='.repeat((4-b.length%4)%4);const r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}async function enableAdminNotifications(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window)){notify('Install GN Admin first. For iPhone: Share, Add to Home Screen, open the admin app, then tap Admin Notifications again.');return}const perm=await Notification.requestPermission();if(perm!=='granted'){notify('Admin notifications not allowed.');return}const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:adminUrlB64(ADMIN_VAPID_PUBLIC_KEY)});const j=sub.toJSON();const r=await supabaseClient.from('push_subscriptions').upsert({endpoint:j.endpoint,subscription:j,email:ADMIN_EMAIL,role:'admin'},{onConflict:'endpoint'});if(r.error){notify(r.error.message);return}notify('Admin notifications are on. You will receive support message alerts on this phone.')}catch(e){notify(e.message)}}</script></body></html>
