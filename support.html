@@ -47,7 +47,7 @@ if(!name||!email||!message){showModal("Incomplete details","Please complete your
 $("sendBtn").disabled=true;$("sendBtn").textContent="Sending...";
 const r=await db.from("support_messages").insert({name,email,subject:"SUPPORT: "+subject,message});
 await db.from("support_tickets").insert({name,email,subject,message}).then(()=>{},()=>{});
-$("sendBtn").disabled=false;$("sendBtn").textContent="Send to Support";
+await db.functions.invoke("notify-admin",{body:{name,email,subject,message}});$("sendBtn").disabled=false;$("sendBtn").textContent="Send to Support";
 if(r.error){showModal("Message not sent","We could not send your message at this time. Please try again shortly.");return}
 $("message").value="";
 showModal("Request received","Thank you, "+name.split(" ")[0]+". Your message has been received by our support team and will be reviewed shortly.");
