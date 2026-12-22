@@ -1,17 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>GLOBAL NETWORK</title>
-<style>body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:45px 20px}</style></head><body>
-<svg width="130" height="130" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#0b0b0b" stroke="#d4a017" stroke-width="2"/></svg><h1 style="letter-spacing:5px;margin:18px 0 8px">GLOBAL <span style="color:#d4a017">NETWORK</span></h1>
-<p style="letter-spacing:3px;color:#d8c58a;font-size:12px">CONNECT • PARTICIPATE • GROW</p><h2 style="font-size:32px;line-height:1.25;margin:42px 0 12px">Opportunity moves when we connect.</h2>
-<p style="color:#cccccc;line-height:1.7">A structured membership community built on daily participation, trusted referrals, and clear progression.</p><button style="width:100%;padding:17px;border:0;border-radius:14px;background:#d4a017;color:#000;font-size:16px;font-weight:900;margin-top:18px">Create your account</button>
-<button style="width:100%;padding:17px;border:1px solid #8a6d1f;border-radius:14px;background:transparent;color:#f3c94b;font-size:16px;font-weight:900;margin-top:12px">Log in to your account</button><button onclick="document.getElementById('register').style.display='none'" style="width:100%;padding:17px;border:1px solid #8a6d1f;border-radius:14px;background:transparent;color:#f3c94b;font-weight:900;margin-top:12px">Back to home</button></div>
-<script>document.querySelectorAll("button")[0].onclick=function(){document.getElementById("register").style.display="block";document.getElementById("register").scrollIntoView()};</script><div id="register" style="display:none;margin-top:30px"><h2>Create your account</h2>
-<input id="regName" placeholder="Full name" style="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:1px solid #444;background:#111;color:#fff"><input id="regEmail" type="email" placeholder="Gmail address" style="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:1px solid #444;background:#111;color:#fff">
-<input id="regPhone" placeholder="Phone number" style="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:1px solid #444;background:#111;color:#fff"><input id="regRef" placeholder="Referral code (if you have one)" style="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:1px solid #444;background:#111;color:#fff">
-<button style="width:100%;padding:17px;border:0;border-radius:14px;background:#d4a017;color:#000;font-weight:900;margin-top:12px">Create account and send code</button><script>var b=document.querySelectorAll("button");b[0].style.cssText="width:100%;padding:18px;border:1px solid #d4a017;border-radius:8px;background:linear-gradient(#1a1405,#0b0b0b);color:#f3c94b;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:22px";
-b[1].style.cssText="width:100%;padding:18px;border:1px solid #3a3a3a;border-radius:8px;background:transparent;color:#ffffff;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:12px";</script><script>var c=document.createElement("select");c.id="regCountry";c.style.cssText="width:100%;padding:16px;margin:8px 0;border-radius:14px;border:1px solid #444;background:#111;color:#fff";
-c.innerHTML='<option value="">Select country</option><option>🇳🇬 Nigeria +234</option><option>🇬🇭 Ghana +233</option><option>🇰🇪 Kenya +254</option><option>🇿🇦 South Africa +27</option><option>🇬🇧 United Kingdom +44</option><option>🇺🇸 United States +1</option>';document.getElementById("regPhone").before(c);</script><script>document.querySelectorAll("button").forEach(function(x){if(x.textContent.trim()==="Create your account")x.style.cssText="width:100%;padding:18px;border:1px solid #d4a017;border-radius:8px;background:linear-gradient(#1a1405,#0b0b0b);color:#f3c94b;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:22px";
-if(x.textContent.trim()==="Log in to your account")x.style.cssText="width:100%;padding:18px;border:1px solid #3a3a3a;border-radius:8px;background:transparent;color:#fff;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:12px"});</script><script>var r=document.getElementById("register");r.style.display="none";
-if(r.querySelector("h2"))r.querySelector("h2").remove();</script><script>document.querySelectorAll("h2").forEach(function(x){if(x.textContent.trim()==="Create your account")x.remove()});
-["regName","regEmail","regCountry","regPhone","regRef"].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display="none"});document.querySelectorAll("button").forEach(function(x){if(x.textContent.includes("send code"))x.style.display="none"});</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLOBAL NETWORK</title>
+<style>body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:38px 20px}h1{letter-spacing:5px;margin:16px 0 8px}h1 span{color:#d4a017}.tag{letter-spacing:3px;color:#d8c58a;font-size:12px}h2{font-size:32px;line-height:1.25;margin:40px 0 12px}.text{color:#ccc;line-height:1.7}.btn{width:100%;padding:18px;border:1px solid #d4a017;border-radius:8px;background:linear-gradient(#1a1405,#0b0b0b);color:#f3c94b;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:14px}.btn2{border-color:#3a3a3a;background:transparent;color:#fff}input,select{width:100%;box-sizing:border-box;padding:16px;margin:8px 0;border-radius:12px;border:1px solid #444;background:#111;color:#fff;font-size:16px}.hidden{display:none}</style>
+</head><body>
+<svg width="130" height="130" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="#0b0b0b" stroke="#d4a017" stroke-width="2"/><path d="M24 84 L42 63 L60 73 L79 52 L97 67" stroke="#f3c94b" fill="none" opacity=".7"/><circle cx="24" cy="84" r="3" fill="#f3c94b"/><circle cx="97" cy="67" r="3" fill="#f3c94b"/><circle cx="60" cy="43" r="15" fill="#d4a017"/><path d="M32 92c4-17 15-25 28-25s24 8 28 25z" fill="#d4a017"/></svg>
+<h1>GLOBAL <span>NETWORK</span></h1>
+<p class="tag">CONNECT • PARTICIPATE • GROW</p>
+<div id="home">
+<h2>Opportunity moves when we connect.</h2>
+<p class="text">A structured membership community built on daily participation, trusted referrals, and clear progression.</p>
+<button class="btn" onclick="openRegister()">Create your account</button>
+<button class="btn btn2">Log in to your account</button>
+</div>
+<div id="register" class="hidden">
+<h2>Registration</h2>
+<input id="regName" placeholder="Full name">
+<input id="regEmail" type="email" placeholder="Gmail address">
+<select id="regCountry"><option value="">Select country</option><option>🇳🇬 Nigeria +234</option><option>🇬🇭 Ghana +233</option><option>🇰🇪 Kenya +254</option><option>🇿🇦 South Africa +27</option><option>🇬🇧 United Kingdom +44</option><option>🇺🇸 United States +1</option></select>
+<input id="regPhone" placeholder="Phone number">
+<input id="regRef" placeholder="Referral code (if you have one)">
+<button class="btn">Create account and send code</button>
+<button class="btn btn2" onclick="closeRegister()">Back to home</button>
+</div>
+<script>
+function openRegister(){document.getElementById("home").classList.add("hidden");document.getElementById("register").classList.remove("hidden");window.scrollTo(0,0)}
+function closeRegister(){document.getElementById("register").classList.add("hidden");document.getElementById("home").classList.remove("hidden");window.scrollTo(0,0)}
+</script>
+</body></html>
