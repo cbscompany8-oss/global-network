@@ -5,16 +5,15 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
-body{background:#060606;color:#fff;min-height:100dvh;position:relative;touch-action:pan-y}
+body{background:#060606;color:#fff;min-height:100dvh;touch-action:pan-y}
 .hidden{display:none!important}
 .wrap{width:100%;max-width:520px;margin:0 auto;padding:42px 22px;text-align:center}
 .logo{width:132px;height:132px;margin:auto}
-h1{font-size:42px;letter-spacing:5px;line-height:1.15;margin-top:24px}
-h1 span{color:#c9a227}
+h1{font-size:42px;letter-spacing:5px;line-height:1.15;margin-top:24px}h1 span{color:#c9a227}
 .tag{color:#d8c58a;letter-spacing:4px;font-size:12px;margin:16px 0 34px}
-.lead{color:#bbb;line-height:1.7;font-size:16px;margin-bottom:30px}
+.lead{color:#bbb;line-height:1.7;margin-bottom:30px}
 .btn{width:100%;padding:17px;border-radius:14px;border:1px solid #c9a227;background:#c9a227;color:#111;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
-.btn2{background:#111;color:#fff;border-color:#444}
+.btn:disabled{opacity:.45}.btn2{background:#111;color:#fff;border-color:#444}
 .card{background:#101010;border:1px solid #2b2b2b;border-radius:22px;padding:26px 20px;text-align:left}
 h2{font-size:30px;margin-bottom:8px}.sub{color:#aaa;line-height:1.6;margin-bottom:18px}
 label{display:block;color:#ccc;font-size:13px;margin:14px 0 6px}
@@ -26,92 +25,61 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 .payBtn.selected{border:2px solid #c9a227;background:#171307}
 .payLogo{width:46px;height:46px;margin:0 auto 9px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#111;background:#c9a227}
 .payBtn small{display:block;color:#aaa;font-weight:400;margin-top:4px}
-.msg{color:#e7c65a;line-height:1.6;margin-top:14px;text-align:center}
+.msg{color:#e7c65a;line-height:1.6;margin-top:14px;text-align:center;min-height:24px}
+.nameBox{background:#0b0b0b;border:1px solid #2b2b2b;border-radius:12px;padding:15px;color:#e7c65a;min-height:52px}
 </style></head><body>
 
 <main id="home" class="wrap">
-<svg class="logo" viewBox="0 0 120 120">
-<circle cx="60" cy="60" r="56" fill="none" stroke="#c9a227" stroke-width="3"/>
-<circle cx="60" cy="42" r="17" fill="#c9a227"/>
-<path d="M28 96c5-22 18-32 32-32s27 10 32 32z" fill="#c9a227"/>
-</svg>
+<svg class="logo" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="#c9a227" stroke-width="3"/><circle cx="60" cy="42" r="17" fill="#c9a227"/><path d="M28 96c5-22 18-32 32-32s27 10 32 32z" fill="#c9a227"/></svg>
 <h1>GLOBAL<br><span>NETWORK</span></h1>
 <div class="tag">CONNECT • PARTICIPATE • GROW</div>
 <p class="lead">A professional community built on connection, participation and steady growth.</p>
 <button type="button" class="btn" onclick="showPage('register')">Create your account</button>
 <button type="button" class="btn btn2" onclick="showPage('login')">Log in</button>
-</main><section id="register" class="wrap hidden"><div class="card">
+</main>
+<section id="register" class="wrap hidden"><div class="card">
 <button type="button" class="back" onclick="showPage('home')">← Back</button>
-<h2>Create your account</h2>
-<p class="sub">Complete your details. A verification code will be sent to your Gmail address.</p>
+<h2>Create your account</h2><p class="sub">Complete your details. A verification code will be sent to your Gmail address.</p>
 <form id="registerForm">
-<label>Full name</label>
-<input id="fullName" required placeholder="Enter your full name">
-<label>Gmail address</label>
-<input id="regEmail" required type="email" placeholder="Enter your Gmail address">
-<label>Phone number</label>
-<input id="phone" required type="tel" placeholder="Enter your phone number">
-<label>Country</label>
-<select id="country" required>
-<option value="">Select your country</option>
-<option>🇳🇬 Nigeria</option>
-<option>🇬🇭 Ghana</option>
-<option>🇰🇪 Kenya</option>
-<option>🇿🇦 South Africa</option>
-<option>🇨🇲 Cameroon</option>
-<option>🇺🇬 Uganda</option>
-<option>🇬🇧 United Kingdom</option>
-<option>🇺🇸 United States</option>
-</select>
-<label>Referral code (optional)</label>
-<input id="referral" placeholder="Enter referral code">
-<label>Activation level</label>
-<select id="level" required>
-<option value="">Select activation level</option>
-<option value="beginner">Beginner — ₦25,000</option>
-<option value="novice">Novice — ₦50,000</option>
-<option value="apprentice">Apprentice — ₦100,000</option>
-<option value="intermediate">Intermediate — ₦250,000</option>
-<option value="advanced">Advanced — ₦750,000</option>
-<option value="expert">Expert — ₦1,500,000</option>
-<option value="elite">Elite — ₦4,000,000</option>
-<option value="master">Master — ₦10,000,000</option>
-<option value="grandmaster">Grandmaster — ₦25,000,000</option>
-<option value="legendary">Legendary — ₦50,000,000</option>
-</select>
-<button class="btn">Send verification code</button>
-<p class="msg" id="registerMsg"></p>
-</form>
-<p class="link">Already registered? <a onclick="showPage('login')">Log in</a></p>
+<label>Full name</label><input id="fullName" required placeholder="Enter your full name">
+<label>Gmail address</label><input id="regEmail" required type="email" placeholder="Enter your Gmail address">
+<label>Phone number</label><input id="phone" required type="tel" placeholder="Enter your phone number">
+<label>Country</label><select id="country" required><option value="">Select your country</option><option>🇳🇬 Nigeria</option><option>🇬🇭 Ghana</option><option>🇰🇪 Kenya</option><option>🇿🇦 South Africa</option><option>🇨🇲 Cameroon</option><option>🇺🇬 Uganda</option><option>🇬🇧 United Kingdom</option><option>🇺🇸 United States</option></select>
+<label>Referral code (optional)</label><input id="referral" placeholder="Enter referral code">
+<label>Activation level</label><select id="level" required><option value="">Select activation level</option></select>
+<button class="btn" id="registerBtn">Send verification code</button><p class="msg" id="registerMsg"></p>
+</form><p class="link">Already registered? <a onclick="showPage('login')">Log in</a></p>
 </div></section>
 
 <section id="login" class="wrap hidden"><div class="card">
 <button type="button" class="back" onclick="showPage('home')">← Back</button>
-<h2>Welcome back</h2>
-<p class="sub">Enter your registered Gmail address. A sign-in code will be sent to you.</p>
-<form id="loginForm">
-<label>Gmail address</label>
-<input id="loginEmail" required type="email" placeholder="Enter your Gmail address">
-<button class="btn">Send sign-in code</button>
-<p class="msg" id="loginMsg"></p>
-</form>
+<h2>Welcome back</h2><p class="sub">Enter your registered Gmail address. A sign-in code will be sent to you.</p>
+<form id="loginForm"><label>Gmail address</label><input id="loginEmail" required type="email" placeholder="Enter your Gmail address">
+<button class="btn" id="loginBtn">Send sign-in code</button><p class="msg" id="loginMsg"></p></form>
 <p class="link">New here? <a onclick="showPage('register')">Create your account</a></p>
-</div></section><section id="dashboard" class="wrap hidden"><div class="card">
+</div></section>
+
+<section id="otp" class="wrap hidden"><div class="card">
+<button type="button" class="back" onclick="showPage('home')">← Back</button>
+<h2>Enter verification code</h2><p class="sub" id="otpText"></p>
+<form id="otpForm"><label>6-digit code</label><input id="otpCode" required inputmode="numeric" maxlength="6" placeholder="Enter code">
+<button class="btn" id="otpBtn">Verify and continue</button><p class="msg" id="otpMsg"></p></form>
+<p class="link"><a onclick="resendCode()">Resend code</a></p>
+</div></section>
+
+<section id="dashboard" class="wrap hidden"><div class="card">
 <button type="button" class="back" onclick="showPage('home')">← Back to home</button>
-<h2>Dashboard</h2>
-<p class="sub" id="dashText"></p>
-<div id="activateBox"></div>
+<h2>Dashboard</h2><p class="sub" id="dashText"></p><div id="activateBox"></div>
 <button type="button" class="btn" onclick="showPage('assignments')">Assignments</button>
+<button type="button" class="btn btn2" onclick="showPage('sell')">Sell Dollar</button>
+<button type="button" class="btn btn2" onclick="showPage('withdraw')">Withdraw</button>
 <button type="button" class="btn btn2" onclick="showPage('assistant')">Assistant</button>
 <button type="button" class="btn btn2" onclick="logout()">Log out</button>
 </div></section>
-
 <section id="activation" class="wrap hidden"><div class="card">
 <button type="button" class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
-<h2>Kindly activate your account</h2>
-<p class="sub">Select any level of your choice. You may change the level you selected during registration before you pay.</p>
-<label>Activation level</label>
-<select id="activationLevel" onchange="updateActivation()"></select>
+<h2>Kindly activate your account</h2><p class="sub">Select any level of your choice. You may change the level you selected during registration before you pay.</p>
+<label>Activation level</label><select id="activationLevel"></select>
 <p class="sub" id="activationText" style="margin-top:16px"></p>
 <label>How would you like to activate your account?</label>
 <div class="payGrid">
@@ -126,51 +94,49 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 
 <section id="assignments" class="wrap hidden"><div class="card">
 <button type="button" class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
-<h2>Assignments</h2>
-<p class="sub">Your daily assignments will appear here at 9:00 AM and 7:00 PM.</p>
+<h2>Assignments</h2><p class="sub">Your daily assignments will appear here at 9:00 AM and 7:00 PM.</p>
 <p class="sub">Complete the assignment, upload your first screenshot, then upload your second screenshot after six hours.</p>
 <button type="button" class="btn" onclick="showPage('dashboard')">Back to dashboard</button>
 </div></section>
 
-<section id="assistant" class="wrap hidden"><div class="card">
+<section id="sell" class="wrap hidden"><div class="card">
 <button type="button" class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
-<h2>Assistant</h2>
-<p class="sub">How can we help you today?</p>
-<label>Your message</label>
-<input placeholder="Write your message">
-<button type="button" class="btn">Send message</button>
+<h2>Sell Dollar</h2><p class="sub">Enter your bank details. Your account name will generate automatically before you submit.</p>
+<form id="sellForm">
+<label>Sell to</label><select id="sellTo"><option value="vendor">Vendor</option><option value="company">Company (vendor only, minimum $100)</option></select>
+<label>Amount ($)</label><input id="sellAmount" required type="number" min="1" step="0.01" placeholder="Enter amount">
+<label>Bank</label><select id="bankCode" required><option value="">Select bank</option><option value="058">GTBank</option><option value="044">Access Bank</option><option value="011">First Bank</option><option value="033">UBA</option><option value="057">Zenith Bank</option><option value="070">Fidelity Bank</option><option value="214">FCMB</option><option value="232">Sterling Bank</option><option value="035">Wema Bank</option><option value="090267">Kuda</option><option value="100004">OPay</option><option value="100033">PalmPay</option></select>
+<label>Account number</label><input id="accountNumber" required inputmode="numeric" maxlength="10" placeholder="Enter 10-digit account number">
+<label>Account name</label><div class="nameBox" id="accountName">Account name will appear here</div>
+<button class="btn" id="sellBtn" disabled>Submit sell order</button><p class="msg" id="sellMsg"></p>
+</form>
 <button type="button" class="btn btn2" onclick="showPage('dashboard')">Back to dashboard</button>
 </div></section>
 
-<section id="otp" class="wrap hidden"><div class="card">
-<button type="button" class="back" onclick="showPage('home')">← Back</button>
-<h2>Enter verification code</h2>
-<p class="sub" id="otpText"></p>
-<form id="otpForm">
-<label>6-digit code</label>
-<input id="otpCode" required inputmode="numeric" maxlength="6" placeholder="Enter code">
-<button class="btn">Verify and continue</button>
-<p class="msg" id="otpMsg"></p>
-</form>
-<p class="link"><a onclick="resendCode()">Resend code</a></p>
-</div></section><script>
-function showPage(id){
-['home','register','login','otp','dashboard','activation','assignments','assistant'].forEach(function(x){
-var e=document.getElementById(x);
-if(e)e.classList.toggle('hidden',x!==id);
-});
-window.scrollTo(0,0);
-}
-</script>
+<section id="withdraw" class="wrap hidden"><div class="card">
+<button type="button" class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
+<h2>Withdraw</h2><p class="sub">Minimum withdrawal is $8.</p>
+<form id="withdrawForm"><label>Amount ($)</label><input id="withdrawAmount" required type="number" min="8" step="0.01" placeholder="Minimum $8">
+<button class="btn">Submit withdrawal</button><p class="msg" id="withdrawMsg"></p></form>
+<button type="button" class="btn btn2" onclick="showPage('dashboard')">Back to dashboard</button>
+</div></section>
+
+<section id="assistant" class="wrap hidden"><div class="card">
+<button type="button" class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
+<h2>Assistant</h2><p class="sub">How can we help you today?</p>
+<label>Your message</label><input placeholder="Write your message">
+<button type="button" class="btn">Send message</button>
+<button type="button" class="btn btn2" onclick="showPage('dashboard')">Back to dashboard</button>
+</div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://js.paystack.co/v2/inline.js"></script>
 <script>
-const db=window.supabase?supabase.createClient(
-"https://dwbqhpnyexxdytptgxrg.supabase.co",
-"sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI"
-):null;
-const $=id=>document.getElementById(id);
-const LEVELS=[
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var PAGES=["home","register","login","otp","dashboard","activation","assignments","sell","withdraw","assistant"];
+function showPage(id){PAGES.forEach(function(x){$(x).classList.toggle("hidden",x!==id);});window.scrollTo(0,0);}
+var db=window.supabase?supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI"):null;
+var LEVELS=[
 {key:"beginner",name:"Beginner",price:25000,daily:2,referral:3},
 {key:"novice",name:"Novice",price:50000,daily:4,referral:5},
 {key:"apprentice",name:"Apprentice",price:100000,daily:7,referral:8},
@@ -180,239 +146,155 @@ const LEVELS=[
 {key:"elite",name:"Elite",price:4000000,daily:180,referral:70},
 {key:"master",name:"Master",price:10000000,daily:420,referral:140},
 {key:"grandmaster",name:"Grandmaster",price:25000000,daily:1000,referral:300},
-{key:"legendary",name:"Legendary",price:50000000,daily:2000,referral:550}
-];
-let payMethod="naira";
-let pendingEmail="",pendingData={},pendingRegister=false;
-let currentUser=null,currentProfile=null;
+{key:"legendary",name:"Legendary",price:50000000,daily:2000,referral:550}];
+var payMethod="naira",pendingEmail="",pendingData={},pendingRegister=false;
+var currentUser=null,currentProfile=null,resolvedName="",sellTimer=null;
 
-function selectPay(m){
-payMethod=m;
-["naira","btc","usdt"].forEach(x=>{
-$("pay-"+x).classList.toggle("selected",x===m);
-});
-updateActivation();
+function levelOptions(sel,keep){
+  var first=keep?'<option value="">Select activation level</option>':"";
+  sel.innerHTML=first+LEVELS.map(function(x){return '<option value="'+x.key+'">'+x.name+" — ₦"+x.price.toLocaleString()+"</option>";}).join("");
 }
+levelOptions($("level"),true);levelOptions($("activationLevel"),false);
 
-function updateActivation(){
-const x=LEVELS.find(v=>v.key===$("activationLevel").value)||LEVELS[0];
-$("activationText").textContent=
-x.name+" • ₦"+x.price.toLocaleString()+
-" • $"+x.daily+" daily • Referral $"+x.referral;
-$("activateBtn").textContent=
-payMethod==="naira"
-?"Activate "+x.name+" — ₦"+x.price.toLocaleString()
-:"Continue with "+payMethod.toUpperCase()+" — "+x.name;
-}
+function selectPay(m){payMethod=m;["naira","btc","usdt"].forEach(function(x){$("pay-"+x).classList.toggle("selected",x===m);});updateActivation();}
+function chosenLevel(){return LEVELS.filter(function(v){return v.key===$("activationLevel").value;})[0]||LEVELS[0];}
+function updateActivation(){var x=chosenLevel();$("activationText").textContent=x.name+" • ₦"+x.price.toLocaleString()+" • $"+x.daily+" daily • Referral $"+x.referral;$("activateBtn").textContent=payMethod==="naira"?"Activate "+x.name+" — ₦"+x.price.toLocaleString():"Continue with "+payMethod.toUpperCase()+" — "+x.name;}
+$("activationLevel").addEventListener("change",updateActivation);updateActivation();
 
 function openActivation(){
-$("activationLevel").innerHTML=LEVELS.map(x=>
-'<option value="'+x.key+'">'+x.name+" — ₦"+
-x.price.toLocaleString()+"</option>"
-).join("");
-$("activationLevel").value=
-pendingData.selected_level||
-currentProfile?.account_level||"beginner";
-updateActivation();
-showPage("activation");
+  $("activationLevel").value=pendingData.selected_level||(currentProfile&&currentProfile.account_level)||"beginner";
+  updateActivation();showPage("activation");
 }
-
 function renderDashboard(){
-const a=!!currentProfile?.activated;
-$("dashText").textContent=a
-?"Welcome back. Your account is activated."
-:"Kindly activate your account to unlock assignments and earnings.";
-$("activateBox").innerHTML=a?""
-:'<button type="button" class="btn" onclick="openActivation()">Select level and activate</button>';
+  var a=!!(currentProfile&&currentProfile.activated);
+  $("dashText").textContent=a?"Welcome back. Your account is activated.":"Kindly activate your account to unlock assignments and earnings.";
+  $("activateBox").innerHTML=a?"":'<button type="button" class="btn" onclick="openActivation()">Select level and activate</button>';
 }
+async function logout(){if(db)await db.auth.signOut();currentUser=null;currentProfile=null;showPage("home");}
 
-async function logout(){
-if(db)await db.auth.signOut();
-currentUser=null;
-currentProfile=null;
-showPage("home");
-}currentProfile=null;
-showPage("home");
-}
 function payActivation(){
-if(payMethod!=="naira"){
-$("activationMsg").textContent=
-payMethod.toUpperCase()+
-" wallet address has not been added yet. Please select Naira for now.";
-return;
+  if(payMethod!=="naira"){$("activationMsg").textContent=payMethod.toUpperCase()+" wallet address has not been added yet. Please select Naira for now.";return;}
+  if(!currentUser){$("activationMsg").textContent="Please log in first.";return;}
+  var x=chosenLevel(),reference="GN-ACT-"+Date.now();
+  new PaystackPop().newTransaction({
+    key:"pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f",
+    email:currentUser.email,amount:x.price*100,currency:"NGN",reference:reference,
+    onSuccess:async function(tx){
+      await db.from("activation_payments").insert({user_id:currentUser.id,email:currentUser.email,amount:x.price,reference:tx.reference||reference,status:"confirmed"});
+      await db.from("profiles").update({activated:true,account_level:x.key}).eq("id",currentUser.id);
+      try{await db.rpc("credit_my_referral",{p_new:x.key,p_prev:""});}catch(e){}
+      currentProfile=Object.assign({},currentProfile,{activated:true,account_level:x.key});
+      renderDashboard();showPage("dashboard");
+    },
+    onCancel:function(){$("activationMsg").textContent="Payment cancelled.";}
+  });
 }
-const x=LEVELS.find(v=>v.key===$("activationLevel").value)||LEVELS[0];
-if(!currentUser){
-$("activationMsg").textContent="Please log in first.";
-return;
+async function sendCode(email,data,isRegister,msg,btn){
+  if(!db){msg.textContent="Connection is slow. Please refresh the page and try again.";return;}
+  pendingEmail=email.trim().toLowerCase();pendingData=data||{};pendingRegister=isRegister;
+  if(!pendingEmail.endsWith("@gmail.com")){msg.textContent="Please enter a valid Gmail address.";return;}
+  btn.disabled=true;msg.textContent="Checking your Gmail address...";
+  try{
+    if(isRegister){
+      var c=await db.rpc("email_or_phone_registered",{p_email:pendingEmail,p_phone:pendingData.phone});
+      if(c.error){msg.textContent=c.error.message;return;}
+      if(c.data===true){msg.textContent="This Gmail address or phone number is already registered. Please log in.";return;}
+    }else{
+      var c2=await db.rpc("email_is_registered",{p_email:pendingEmail});
+      if(c2.error||c2.data!==true){msg.textContent="This Gmail address is not registered. Please create your account first.";return;}
+    }
+    msg.textContent="Sending your code...";
+    var r=await db.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:isRegister,data:[STRIPPED]
+    if(r.error){msg.textContent=r.error.message;return;}
+    $("otpText").textContent="We sent a 6-digit code to "+pendingEmail+".";
+    $("otpMsg").textContent="";showPage("otp");
+  }finally{btn.disabled=false;}
 }
-const reference="GN-ACT-"+Date.now();
-new PaystackPop().newTransaction({
-key:"pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f",
-email:currentUser.email,
-amount:x.price*100,
-currency:"NGN",
-reference:reference,
-onSuccess:async tx=>{
-await db.from("activation_payments").insert({
-user_id:currentUser.id,
-email:currentUser.email,
-amount:x.price,
-reference:tx.reference||reference,
-status:"confirmed"
+function resendCode(){sendCode(pendingEmail,pendingData,pendingRegister,$("otpMsg"),$("otpBtn"));}
+
+async function loadProfile(){
+  if(!db)return false;
+  var s=await db.auth.getSession();currentUser=s.data.session?s.data.session.user:null;
+  if(!currentUser)return false;
+  var r=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+  currentProfile=r.data||{id:currentUser.id,email:currentUser.email,activated:false,account_level:pendingData.selected_level||"beginner"};
+  renderDashboard();return true;
+}
+
+$("registerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone:$("phone").value.trim(),country:$("country").value,referral_code:$("referral").value.trim(),selected_level:$("level").value},true,$("registerMsg"),$("registerBtn"));
 });
-await db.from("profiles")
-.update({activated:true,account_level:x.key})
-.eq("id",currentUser.id);
-try{
-await db.rpc("credit_my_referral",{p_new:x.key,p_prev:""});
-}catch(e){}
-currentProfile={...currentProfile,activated:true,account_level:x.key};
-renderDashboard();
-showPage("dashboard");
-},
-onCancel:()=>{
-$("activationMsg").textContent="Payment cancelled.";
-}
+$("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  sendCode($("loginEmail").value,{},false,$("loginMsg"),$("loginBtn"));
 });
+$("otpForm").addEventListener("submit",async function(e){
+  e.preventDefault();$("otpBtn").disabled=true;$("otpMsg").textContent="Checking your code...";
+  var r=await db.auth.verifyOtp({email:pendingEmail,token:$("otpCode").value.trim(),type:"email"});
+  $("otpBtn").disabled=false;
+  if(r.error){$("otpMsg").textContent="Wrong or expired code. Please try again.";return;}
+  currentUser=r.data.user;
+  if(pendingRegister){
+    await db.from("profiles").upsert({id:currentUser.id,email:pendingEmail,full_name:pendingData.full_name,phone:pendingData.phone,country:pendingData.country,account_level:pendingData.selected_level,activated:false});
+  }
+  await loadProfile();
+  if(currentProfile&&currentProfile.activated){showPage("dashboard");}else{openActivation();}
+});async function resolveAccountName(){
+  resolvedName="";$("sellBtn").disabled=true;
+  var bank=$("bankCode").value,acct=$("accountNumber").value.trim();
+  if(!bank||acct.length!==10){$("accountName").textContent="Account name will appear here";return;}
+  $("accountName").textContent="Checking account name...";
+  try{
+    var r=await db.functions.invoke("resolve-bank",{body:{bank_code:bank,account_number:acct}});
+    if(r.error||!r.data||!r.data.account_name)throw new Error("not found");
+    resolvedName=r.data.account_name;
+    $("accountName").textContent=resolvedName;
+    $("sellBtn").disabled=false;$("sellMsg").textContent="";
+  }catch(e){
+    $("accountName").textContent="Account name could not be confirmed. Check the bank and account number.";
+  }
 }
+$("bankCode").addEventListener("change",resolveAccountName);
+$("accountNumber").addEventListener("input",resolveAccountName);
 
-async function sendCode(email,data,isRegister,msg){
-if(!db){
-msg.textContent="Connection is slow. Please refresh the page and try again.";
-return;
-}
-pendingEmail=email.trim().toLowerCase();
-pendingData=data||{};
-pendingRegister=isRegister;
-
-if(!pendingEmail.endsWith("@gmail.com")){
-msg.textContent="Please enter a valid Gmail address.";
-return;
-}
-
-msg.textContent="Checking your Gmail address...";
-
-if(isRegister){
-const c=await db.rpc("email_or_phone_registered",{
-p_email:pendingEmail,
-p_phone:pendingData.phone
-});
-if(c.error){
-msg.textContent=c.error.message;
-return;
-}
-if(c.data===true){
-msg.textContent=
-"This Gmail address or phone number is already registered. Please log in.";
-return;
-}
-}else{
-const c=await db.rpc("email_is_registered",{
-p_email:pendingEmail
-});
-if(c.error||c.data!==true){
-msg.textContent=
-"This Gmail address is not registered. Please create your account first.";
-return;
-}
-}
-
-msg.textContent="Sending your code...";
-
-const r=await db.auth.signInWithOtp({
-email:pendingEmail,
-options:{
-shouldCreateUser:isRegister,
-data:pendingData
-}
+$("sellForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var amount=Number($("sellAmount").value),to=$("sellTo").value;
+  if(!resolvedName){$("sellMsg").textContent="Wait for your account name to appear first.";return;}
+  if(to==="company"&&amount<100){$("sellMsg").textContent="Minimum amount to sell to the company is $100.";return;}
+  if(amount<=0){$("sellMsg").textContent="Enter a valid amount.";return;}
+  $("sellBtn").disabled=true;$("sellMsg").textContent="Submitting your order...";
+  var expires=new Date(Date.now()+5*60*1000).toISOString();
+  var r=await db.from("sell_orders").insert({
+    user_id:currentUser?currentUser.id:null,amount:amount,sell_to:to,
+    bank_code:$("bankCode").value,account_number:$("accountNumber").value.trim(),
+    account_name:resolvedName,status:"pending",expires_at:expires
+  }).select().single();
+  if(r.error){$("sellMsg").textContent=r.error.message;$("sellBtn").disabled=false;return;}
+  var orderId=r.data.id,left=300;
+  $("sellMsg").textContent="Order submitted. Vendor must pay within 5:00 minutes.";
+  clearInterval(sellTimer);
+  sellTimer=setInterval(async function(){
+    left--;
+    if(left<=0){
+      clearInterval(sellTimer);
+      await db.from("sell_orders").update({status:"cancelled"}).eq("id",orderId).eq("status","pending");
+      $("sellMsg").textContent="Order cancelled automatically. Vendor did not make payment within 5 minutes.";
+      $("sellBtn").disabled=false;return;
+    }
+    var m=Math.floor(left/60),s=("0"+(left%60)).slice(-2);
+    $("sellMsg").textContent="Waiting for vendor payment... "+m+":"+s+" remaining.";
+  },1000);
 });
 
-if(r.error){
-msg.textContent=r.error.message;
-return;
-}
-
-$("otpText").textContent=
-"We sent a 6-digit code to "+pendingEmail+".";
-$("otpMsg").textContent="";
-showPage("otp");
-}
-
-function resendCode(){
-sendCode(pendingEmail,pendingData,pendingRegister,$("otpMsg"));
-}async function loadProfile(){
-const s=await db.auth.getSession();
-currentUser=s.data.session?.user||null;
-if(!currentUser)return false;
-const r=await db.from("profiles")
-.select("*")
-.eq("id",currentUser.id)
-.maybeSingle();
-currentProfile=r.data||{
-id:currentUser.id,
-email:currentUser.email,
-activated:false,
-account_level:pendingData.selected_level||"beginner"
-};
-renderDashboard();
-return true;
-}
-
-$("registerForm").onsubmit=e=>{
-e.preventDefault();
-sendCode($("regEmail").value,{
-full_name:$("fullName").value.trim(),
-phone:$("phone").value.trim(),
-country:$("country").value,
-referral_code:$("referral").value.trim(),
-selected_level:$("level").value
-},true,$("registerMsg"));
-};
-
-$("loginForm").onsubmit=e=>{
-e.preventDefault();
-sendCode($("loginEmail").value,{},false,$("loginMsg"));
-};
-
-$("otpForm").onsubmit=async e=>{
-e.preventDefault();
-$("otpMsg").textContent="Checking your code...";
-const r=await db.auth.verifyOtp({
-email:pendingEmail,
-token:$("otpCode").value.trim(),
-type:"email"
+$("withdrawForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var amount=Number($("withdrawAmount").value);
+  if(amount<8){$("withdrawMsg").textContent="Minimum withdrawal is $8.";return;}
+  $("withdrawMsg").textContent="Withdrawal request submitted.";
 });
-if(r.error){
-$("otpMsg").textContent="Wrong or expired code. Please try again.";
-return;
-}
-currentUser=r.data.user;
-if(pendingRegister){
-await db.from("profiles").upsert({
-id:currentUser.id,
-email:pendingEmail,
-full_name:pendingData.full_name,
-phone:pendingData.phone,
-country:pendingData.country,
-account_level:pendingData.selected_level,
-activated:false
-});
-}
-await loadProfile();
-if(currentProfile?.activated){
-showPage("dashboard");
-}else{
-openActivation();
-}
-};
 
-if(db){
-db.auth.onAuthStateChange(async()=>{
-await loadProfile();
-});
-loadProfile();
-}
+if(db){loadProfile();}
 </script>
-</body>
-</html>
+</body></html>
