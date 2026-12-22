@@ -287,7 +287,7 @@ $("dailyEarning").textContent="$0.00";loadReferralStats(p);$("earningText").text
 $("refLink").value=location.origin+location.pathname+"?ref="+(p.referral_code||myCode(currentUser));
 updateActivationChoice();$("activateBanner").classList.toggle("hidden",isActivated());document.getElementById("dashboard").classList.toggle("lockedDash",!isActivated());
 renderLevels();
-$("vendorLocked").classList.toggle("hidden",isVendor());$("vendorArea").classList.toggle("hidden",!isVendor());checkVendorPayment();spinStatus();if(isActivated()&&!sessionStorage.getItem("gn_ref_backfill")){sessionStorage.setItem("gn_ref_backfill","1");payReferralForLevel(effectiveLevel(),null)}
+$("vendorLocked").classList.toggle("hidden",isVendor());$("vendorArea").classList.toggle("hidden",!isVendor());checkVendorPayment();spinStatus();if(isActivated()&&!sessionStorage.getItem("gn_ref_backfill")){sessionStorage.setItem("gn_ref_backfill","1");0&&payReferralForLevel(effectiveLevel(),null)}
 if(p.whatsapp&&$("statusWhatsapp"))$("statusWhatsapp").value=p.whatsapp;if(p.vendor_username)$("vendorUsername").value=p.vendor_username;if(p.vendor_rate)$("vendorRate").value=p.vendor_rate;if(p.phone)$("vendorCall").value=p.phone;if(p.whatsapp)$("vendorWhatsapp").value=p.whatsapp;$("vendorOnline").checked=!!p.vendor_online;loadMyRefCount();loadIndicators();loadPendingSale();checkStatusPost();loadMySales()}
 function openProfile(){if(!requireActivation())return;show("profilePage");loadProfilePage()}
 async function loadProfilePage(){await saveProfile(currentUser);const p=currentProfile||{};
