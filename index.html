@@ -5,56 +5,35 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLOBAL NETWORK</title>
 <style>
-body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;text-align:center}
-header{padding:22px;border-bottom:1px solid #332a10}
-.logo{width:92px;height:92px;margin:auto;border:2px solid #d4a017;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:#111}
-h1{letter-spacing:3px;margin:14px 0 6px}h1 span{color:#d4a017}
-p{color:#ccc;line-height:1.6;padding:0 22px}
-button{background:linear-gradient(#f3c94b,#d4a017);color:#000;border:0;padding:16px 28px;border-radius:14px;font-weight:900;font-size:16px;margin:10px}
-.btn2{background:#151515;color:#f3c94b;border:1px solid #d4a017}
-input{display:block;width:86%;margin:12px auto;padding:16px;border-radius:14px;border:1px solid #444;background:#111;color:#fff;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#211806,#050505 55%);color:#fff;font-family:Georgia,serif;text-align:center}
+header{padding:26px 18px 18px}
+.logo{width:104px;height:104px;margin:auto}
+h1{font-family:Arial,sans-serif;letter-spacing:5px;font-size:29px;margin:12px 0 4px}
+h1 span{color:#d4a017}
+.tag{font-family:Arial,sans-serif;letter-spacing:3px;font-size:11px;color:#d8c58a;text-transform:uppercase}
+main{max-width:520px;margin:auto;padding:18px}
+h2{font-size:34px;line-height:1.2;margin:18px 0 10px}
+p{font-family:Arial,sans-serif;color:#cfcfcf;line-height:1.7}
+button{width:100%;background:linear-gradient(#f3c94b,#c99700);color:#000;border:0;padding:17px;border-radius:14px;font-weight:900;font-size:16px;margin:9px 0}
+.btn2{background:transparent;color:#f3c94b;border:1px solid #8a6d1f}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(212,160,23,.35);border-radius:20px;padding:20px;margin:16px 0;text-align:left}
+.card h3{margin:0 0 7px;color:#f3c94b;font-family:Arial,sans-serif}
+.card p{margin:0;font-size:14px}
+label{display:block;text-align:left;font-family:Arial,sans-serif;font-size:13px;color:#d8c58a;margin:14px 0 6px}
+input{width:100%;padding:16px;border-radius:14px;border:1px solid #444;background:#0d0d0d;color:#fff;font-size:16px}
 .hidden{display:none}
+.small{font-size:12px;color:#999}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">♟️</div>
-<h1>GLOBAL <span>NETWORK</span></h1>
-<p>Connect. Participate. Grow.</p>
-</header>
-
-<section id="home">
-<h2>Opportunity moves when we connect.</h2>
-<p>Daily assignments, referral rewards and membership levels.</p>
-<button onclick="showPage('register')">Create your account</button><br>
-<button class="btn2" onclick="showPage('login')">Log in</button>
-</section>
-
-<section id="register" class="hidden">
-<h2>Create your account</h2>
-<input id="regName" placeholder="Full name">
-<input id="regEmail" type="email" placeholder="Gmail address">
-<input id="regPhone" placeholder="Phone number">
-<input id="regRef" placeholder="Referral code (if you have one)">
-<button onclick="alert('Registration page is working')">Create account and send code</button><br>
-<button class="btn2" onclick="showPage('home')">Back</button>
-</section>
-
-<section id="login" class="hidden">
-<h2>Welcome back</h2>
-<p>Enter your registered Gmail address to receive your login code.</p>
-<input id="loginEmail" type="email" placeholder="Gmail address">
-<button onclick="alert('Login page is working')">Send login code</button><br>
-<button class="btn2" onclick="showPage('home')">Back</button>
-</section>
-
-<script>
-function showPage(id){
-["home","register","login"].forEach(function(page){
-document.getElementById(page).classList.toggle("hidden",page!==id);
-});
-window.scrollTo(0,0);
-}
-</script>
-</body>
-</html>
+<svg class="logo" viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="54" fill="#0b0b0b" stroke="#d4a017" stroke-width="2"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="#5c470d"/>
+<path d="M25 82 L42 62 L60 72 L79 52 L96 66" stroke="#d4a017" fill="none" opacity=".65"/>
+<circle cx="25" cy="82" r="3" fill="#f3c94b"/><circle cx="42" cy="62" r="3" fill="#f3c94b"/>
+<circle cx="79" cy="52" r="3" fill="#f3c94b"/><circle cx="96" cy="66" r="3" fill="#f3c94b"/>
+<circle cx="60" cy="43" r="15" fill="#d4a017"/>
+<path d="M32 91c4-17 15-25 28-25s24 8 28 25z" fill="#d4a017"/>
+<path d="M48 38c5-7 19-7 24 
