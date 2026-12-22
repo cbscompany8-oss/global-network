@@ -129,7 +129,66 @@ textarea{min-height:150px;line-height:1.6}
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
 const TELEGRAM="https://t.me/+7RC1HPeJ8nkwMmU0";
 const PAYSTACK_KEY="pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f";
-if(typeof supabase==="undefined"){document.getElementById("home").innerHTML="<div class=hero><h1>Connection slow</h1><p>Check internet and refresh.</p></div>";throw newasync function loadBalance(){if(!currentUser)return;await saveProfile(currentUser);await checkActivation();const p=currentProfile||{};
+if(typeof supabase==="undefined"){document.getElementById("home").innerHTML="<div class=hero><h1>Connection slow</h1><p>Check internet and refresh.</p></div>"; throw new Error("supabase not loaded")}
+const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
+const $=id=>document.getElementById(id), usd=v=>"$"+Number(v||0).toFixed(2);
+const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const myCode=u=>u.id.replace(/-/g,"").slice(0,8).toUpperCase();
+let currentUser=null,currentProfile=null,pendingEmail="",pendingData={},pendingRegister=false,balanceHidden=false;
+let payoutMethod="",payoutDetails="",sellerWhatsapp="",sellerCall="";
+const LEVELS=[
+{key:"beginner",name:"Beginner",price:25000,daily:2,referral:3,color:"#22c55e",icon:"🌱"},
+{key:"novice",name:"Novice",price:50000,daily:4,referral:5,color:"#38bdf8",icon:"🔹"},
+{key:"apprentice",name:"Apprentice",price:100000,daily:7,referral:8,color:"#a78bfa",icon:"🛠️"},
+{key:"intermediate",name:"Intermediate",price:250000,daily:15,referral:12,color:"#f59e0b",icon:"⚡"},
+{key:"advanced",name:"Advanced",price:750000,daily:40,referral:22,color:"#fb7185",icon:"🚀"},
+{key:"expert",name:"Expert",price:1500000,daily:75,referral:35,color:"#2dd4bf",icon:"🎯"},
+{key:"elite",name:"Elite",price:4000000,daily:180,referral:70,color:"#e879f9",icon:"💎"},
+{key:"master",name:"Master",price:10000000,daily:420,referral:140,color:"#ef4444",icon:"🔥"},
+{key:"grandmaster",name:"Grandmaster",price:25000000,daily:1000,referral:300,color:"#facc15",icon:"👑"},
+{key:"legendary",name:"Legendary",price:50000000,daily:2000,referral:550,color:"#ffffff",icon:"🏆"}];
+const OLD={standard:"beginner",professional:"novice",diamond:"apprentice",silver:"intermediate",vip:"advanced"};
+const effLevel=()=>{const x=localStorage.getItem("gn_level_"+currentUser?.id)||currentProfile?.account_level||"beginner";return OLD[x]||x};
+const myLevel=()=>LEVELS.find(x=>x.key===effLevel())||LEVELS[0];
+const rank=()=>LEVELS.indexOf(myLevel()), dailyAmt=()=>myLevel().daily, halfAmt=()=>dailyAmt()/2;
+const isActivated=()=>!!currentProfile?.activated||currentUser?.email===ADMIN_EMAIL||(currentUser&&localStorage.getItem("gn_activated_"+currentUser.id)==="1");
+const isVendor=()=>!!currentProfile?.vendor_activated||currentUser?.email===ADMIN_EMAIL||(currentUser&&localStorage.getItem("gn_vendor_"+currentUser.id)==="1");
+function notify(m){$("toast").textContent=m;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4500)}
+function gnSuccess(t,x){$("gnIcon").textContent="✅";$("gnTitle").textContent=t;$("gnText").textContent=x;$("gnCancel").style.display="none";$("gnModal").style.display="flex";$("gnOk").onclick=()=>$("gnModal").style.display="none"}
+function gnConfirm(t,x){return new Promise(res=>{$("gnIcon").textContent="⬢";$("gnTitle").textContent=t;$("gnText").textContent=x;$("gnCancel").style.display="block";$("gnModal").style.display="flex";$("gnOk").onclick=()=>{$("gnModal").style.display="none";res(true)};$("gnCancel").onclick=()=>{$("gnModal").style.display="none";res(false)}})}
+const PAGES=["home","login","register","otp","dashboard","upgradePage","invitePage","vendorPage","tasks","sell","spin","profilePage","notificationsPage","competitionPage","historyPage"];
+function show(page){PAGES.forEach(id=>$(id).classList.toggle("hidden",id!==page));const app=!["home","login","register","otp"].includes(page);$("topbar").classList.toggle("hidden",app);$("mainnav").classList.toggle("hidden",app);window.scrollTo(0,0)}
+$("homeLevels").innerHTML=LEVELS.map(x=>'<div class="row"><span style="color:'+x.color+';font-weight:900">'+x.icon+' '+x.name+'</span><b>₦'+x.price.toLocaleString()+' • $'+x.daily+'/day • Referral $'+x.referral+'</b></div>').join("");
+async function saveProfile(user){if(!user)return null;const ex=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+const ref=(user.user_metadata?.referred_by||pendingData.referred_by||localStorage.getItem("gn_ref")||"").trim().toUpperCase()||null;
+if(!ex.data){const ins=await db.from("profiles").insert({id:user.id,email:user.email,full_name:user.user_metadata?.full_name||pendingData.full_name||"",phone:user.user_metadata?.phone||pendingData.phone||"",role:user.email===ADMIN_EMAIL?"admin":"member",activated:user.email===ADMIN_EMAIL,vendor_activated:user.email===ADMIN_EMAIL,account_level:"beginner",referral_code:myCode(user),referred_by:ref===myCode(user)?null:ref,dollar_balance:0}).select().single();currentProfile=ins.data}
+else{const u={referral_code:ex.data.referral_code||myCode(user),email:user.email};if(!ex.data.referred_by&&ref&&ref!==myCode(user))u.referred_by=ref;
+if(!ex.data.full_name&&(user.user_metadata?.full_name||pendingData.full_name))u.full_name=user.user_metadata?.full_name||pendingData.full_name;
+if(!ex.data.phone&&(user.user_metadata?.phone||pendingData.phone))u.phone=user.user_metadata?.phone||pendingData.phone;
+const upd=await db.from("profiles").update(u).eq("id",user.id).select().single();currentProfile=upd.data||ex.data}return currentProfile}
+async function sendCode(email,data,isRegister){pendingEmail=email.trim().toLowerCase();pendingData=data||{};pendingRegister=!!isRegister;
+if(!pendingRegister){const chk=await db.rpc("email_is_registered",{p_email:pendingEmail});if(chk.error||chk.data!==true){notify("This email is not registered. Please create an account first.");show("register");return}}
+notify("Sending your code...");
+const opts={shouldCreateUser:pendingRegister,data:pendingData};
+const r=await db.auth.signInWithOtp({email:pendingEmail,options:opts});
+if(r.error){notify(r.error.message);return}$("otpText").textContent="We sent a 6-digit code to "+pendingEmail;show("otp");notify("Code sent.")}
+function resendCode(){if(pendingEmail)sendCode(pendingEmail,pendingData,pendingRegister)}
+$("loginForm").onsubmit=e=>{e.preventDefault();sendCode($("loginEmail").value,{},false)};
+$("registerForm").onsubmit=async e=>{e.preventDefault();const phone=$("countryCode").value+$("phoneInput").value.replace(/[^0-9]/g,"").replace(/^0+/,"");
+const chk=await db.rpc("email_or_phone_registered",{p_email:$("regEmail").value.trim().toLowerCase(),p_phone:phone});
+if(chk.error){notify(chk.error.message);return}if(chk.data===true){notify("This Gmail or phone is already registered. Please log in.");return}
+sendCode($("regEmail").value,{full_name:$("fullName").value.trim(),phone,referred_by:$("promo").value.trim().toUpperCase()},true)};
+$("otpForm").onsubmit=async e=>{e.preventDefault();let r=await db.auth.verifyOtp({email:pendingEmail,token:$("otpCode").value.trim(),type:pendingRegister?"signup":"email"});
+if(r.error)r=await db.auth.verifyOtp({email:pendingEmail,token:$("otpCode").value.trim(),type:"email"});
+if(r.error){notify(r.error.message);return}currentUser=r.data.user;await saveProfile(currentUser);openDashboard()};
+async function checkActivation(){if(currentProfile?.activated)return;const r=await db.from("activation_payments").select("*").eq("user_id",currentUser.id).order("amount",{ascending:false}).limit(1);
+if(r.data?.length){const lv=LEVELS.filter(v=>Number(r.data[0].amount)>=v.price).pop()||LEVELS[0];localStorage.setItem("gn_level_"+currentUser.id,lv.key);
+const u=await db.from("profiles").update({activated:true,account_level:lv.key}).eq("id",currentUser.id).select().single();if(u.data)currentProfile=u.data}}
+async function openDashboard(){await saveProfile(currentUser);await checkActivation();show("dashboard");loadBalance()}
+function requireActivation(){if(isActivated())return true;notify("Kindly activate your account first.");return false}
+function toggleBalance(){balanceHidden=!balanceHidden;loadBalance()}
+function setAvatar(el,url,name){if(url)el.innerHTML='<img src="'+url+'">';else el.textContent=(name?.[0]||"G").toUpperCase()}
+async function loadBalance(){if(!currentUser)return;await saveProfile(currentUser);await checkActivation();const p=currentProfile||{};
 const name=(p.full_name||currentUser.email.split("@")[0]).trim(),first=name.split(" ")[0];
 $("dashName").textContent="Welcome back, "+first;setAvatar($("avatar"),p.avatar_url,name);
 const lv=myLevel();document.documentElement.style.setProperty("--level",lv.color);
