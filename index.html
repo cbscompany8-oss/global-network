@@ -2,4 +2,9 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GLOBAL NETWORK</title>
 <style>body{background:#060606;color:#fff;font-family:Arial;text-align:center;padding:50px 22px}button{width:100%;max-width:420px;padding:17px;border:0;border-radius:14px;background:#c9a227;color:#111;font-size:16px;font-weight:700}</style>
 </head><body>
-<main id="home"><h1>GLOBAL NETWORK</h1><button type="button" onclick="document.getElementById('home').style.display='none';document.getElementById('register').style.display='block'">Create your account</button></main><section id="register" style="display:none"><h2>Create your account</h2><p>Button is working.</p></section></body></html>
+<main id="home"><h1>GLOBAL NETWORK</h1><button type="button" onclick="document.getElementById('home').style.display='none';document.getElementById('register').style.display='block'">Create your account</button></main><section id="register" style="display:none"><h2>Create your account</h2></section></body></html>
+<form id="registerForm" onsubmit="event.preventDefault();document.getElementById('msg').textContent='Form is working. It did not reload.'">
+<label>Full name</label><br><input id="fullName" required><br><br>
+<label>Gmail address</label><br><input id="regEmail" type="email" required><br><br>
+<label>Phone number</label><br><input id="phone" required><br><br>
+<button>Send verification code</button><p id="msg"></p></form>
