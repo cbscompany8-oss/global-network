@@ -73,7 +73,7 @@ const r=await supabaseClient.from('assignments').insert({title,description,rewar
 if(r.error){notify(r.error.message);return}
 $('adminTaskTitle').value='';$('adminTaskDesc').value='';$('adminTaskReward').value='';
 supabaseClient.functions.invoke('send-push',{body:{title:'New Assignment',body:title,url:'./index.html'}}).catch(()=>{});const e=await supabaseClient.functions.invoke('notify-assignment',{body:{title,description,reward}});
-notify(e.error?'Assignment published. In-app notifications are ready; email delivery is not yet configured.':'Assignment published and all members have been notified.')}
+const em=await supabaseClient.functions.invoke('send-assignment-email',{body:{title:'New Assignment: '+title,message:description||title,link:'https://cbscompany8-oss.github.io/global-network/'}});notify(e.error?'Assignment published. In-app notifications are ready; email delivery is not yet configured.':'Assignment published and all members have been notified.')}
 async function getLeaderboard(){await loadPrizes();
 const r=await supabaseClient.from('profiles').select('id,full_name,email,referral_code,referred_by,activated,activated_at,dollar_balance,competition_paid');
 const all=r.data||[];
