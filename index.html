@@ -8,11 +8,12 @@
 body{margin:0;background:#050505;color:#fff;font-family:Arial,sans-serif;text-align:center}
 header{padding:22px;border-bottom:1px solid #332a10}
 .logo{width:92px;height:92px;margin:auto;border:2px solid #d4a017;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:#111}
-h1{letter-spacing:3px;margin:14px 0 6px}
-h1 span{color:#d4a017}
+h1{letter-spacing:3px;margin:14px 0 6px}h1 span{color:#d4a017}
 p{color:#ccc;line-height:1.6;padding:0 22px}
-button{background:linear-gradient(#f3c94b,#d4a017);border:0;padding:16px 28px;border-radius:14px;font-weight:900;font-size:16px;margin-top:18px}
-#msg{color:#f3c94b;font-weight:700}
+button{background:linear-gradient(#f3c94b,#d4a017);color:#000;border:0;padding:16px 28px;border-radius:14px;font-weight:900;font-size:16px;margin:10px}
+.btn2{background:#151515;color:#f3c94b;border:1px solid #d4a017}
+input{display:block;width:86%;margin:12px auto;padding:16px;border-radius:14px;border:1px solid #444;background:#111;color:#fff;font-size:16px}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -22,9 +23,38 @@ button{background:linear-gradient(#f3c94b,#d4a017);border:0;padding:16px 28px;bo
 <p>Connect. Participate. Grow.</p>
 </header>
 
+<section id="home">
 <h2>Opportunity moves when we connect.</h2>
 <p>Daily assignments, referral rewards and membership levels.</p>
-<button onclick="document.getElementById('msg').textContent='Button is working ✅'">Create your account</button>
-<p id="msg"></p>
+<button onclick="showPage('register')">Create your account</button><br>
+<button class="btn2" onclick="showPage('login')">Log in</button>
+</section>
+
+<section id="register" class="hidden">
+<h2>Create your account</h2>
+<input id="regName" placeholder="Full name">
+<input id="regEmail" type="email" placeholder="Gmail address">
+<input id="regPhone" placeholder="Phone number">
+<input id="regRef" placeholder="Referral code (if you have one)">
+<button onclick="alert('Registration page is working')">Create account and send code</button><br>
+<button class="btn2" onclick="showPage('home')">Back</button>
+</section>
+
+<section id="login" class="hidden">
+<h2>Welcome back</h2>
+<p>Enter your registered Gmail address to receive your login code.</p>
+<input id="loginEmail" type="email" placeholder="Gmail address">
+<button onclick="alert('Login page is working')">Send login code</button><br>
+<button class="btn2" onclick="showPage('home')">Back</button>
+</section>
+
+<script>
+function showPage(id){
+["home","register","login"].forEach(function(page){
+document.getElementById(page).classList.toggle("hidden",page!==id);
+});
+window.scrollTo(0,0);
+}
+</script>
 </body>
 </html>
