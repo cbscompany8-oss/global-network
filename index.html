@@ -40,6 +40,7 @@ label{display:block;color:#ccc;font-size:13px;margin:14px 0 6px}
 input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838;background:#080808;color:#fff;font-size:16px}
 .link{text-align:center;color:#bbb;margin-top:18px}.link a{color:#c9a227;font-weight:700;cursor:pointer}
 .back{background:none;border:0;color:#c9a227;font-size:15px;cursor:pointer;margin-bottom:18px}
+.payGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}.payBtn{background:#0b0b0b;color:#fff;border:1px solid #3a3a3a;border-radius:16px;padding:16px 6px;font-weight:700;cursor:pointer}.payBtn.selected{border:2px solid #c9a227;background:#171307}.payLogo{width:46px;height:46px;margin:0 auto 9px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#111;background:#c9a227}.payBtn small{display:block;color:#aaa;font-weight:400;margin-top:4px}
 .msg{color:#e7c65a;line-height:1.6;margin-top:14px;text-align:center}
 </style></head><body>
 
@@ -117,6 +118,12 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 <p class="sub">Select any level of your choice. You may change the level you selected during registration before you pay.</p>
 <label>Activation level</label><select id="activationLevel" onchange="updateActivation()"></select>
 <p class="sub" id="activationText" style="margin-top:16px"></p>
+<label>How would you like to activate your account?</label>
+<div class="payGrid">
+<button type="button" class="payBtn selected" id="pay-naira" onclick="selectPay('naira')"><span class="payLogo">₦</span>Naira<small>Bank / Card</small></button>
+<button type="button" class="payBtn" id="pay-btc" onclick="selectPay('btc')"><span class="payLogo">₿</span>BTC<small>Bitcoin</small></button>
+<button type="button" class="payBtn" id="pay-usdt" onclick="selectPay('usdt')"><span class="payLogo">₮</span>USDT<small>Tether</small></button>
+</div>
 <button class="btn" id="activateBtn" onclick="payActivation()"></button>
 <p class="msg" id="activationMsg"></p>
 <button class="btn btn2" onclick="showPage('dashboard')">Back to dashboard</button></div></section>
@@ -142,13 +149,14 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 const db=supabase.createClient("https://dwbqhpnyexxdytptgxrg.supabase.co","sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI");
 const $=id=>document.getElementById(id);
 const LEVELS=[{"key": "beginner", "name": "Beginner", "price": 25000, "daily": 2, "referral": 3}, {"key": "novice", "name": "Novice", "price": 50000, "daily": 4, "referral": 5}, {"key": "apprentice", "name": "Apprentice", "price": 100000, "daily": 7, "referral": 8}, {"key": "intermediate", "name": "Intermediate", "price": 250000, "daily": 15, "referral": 12}, {"key": "advanced", "name": "Advanced", "price": 750000, "daily": 40, "referral": 22}, {"key": "expert", "name": "Expert", "price": 1500000, "daily": 75, "referral": 35}, {"key": "elite", "name": "Elite", "price": 4000000, "daily": 180, "referral": 70}, {"key": "master", "name": "Master", "price": 10000000, "daily": 420, "referral": 140}, {"key": "grandmaster", "name": "Grandmaster", "price": 25000000, "daily": 1000, "referral": 300}, {"key": "legendary", "name": "Legendary", "price": 50000000, "daily": 2000, "referral": 550}];
+let payMethod="naira";function selectPay(m){payMethod=m;["naira","btc","usdt"].forEach(x=>$("pay-"+x).classList.toggle("selected",x===m));updateActivation()}
 let pendingEmail="",pendingData={},pendingRegister=false,currentUser=null,currentProfile=null;
 function showPage(id){['home','register','login','otp','dashboard','activation','assignments','assistant'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
 async function logout(){await db.auth.signOut();currentUser=null;currentProfile=null;showPage('home')}
-function updateActivation(){const x=LEVELS.find(v=>v.key===$('activationLevel').value)||LEVELS[0];$('activationText').textContent=x.name+' • ₦'+x.price.toLocaleString()+' • $'+x.daily+' daily • Referral $'+x.referral;$('activateBtn').textContent='Activate '+x.name+' — ₦'+x.price.toLocaleString()}
+function updateActivation(){const x=LEVELS.find(v=>v.key===$('activationLevel').value)||LEVELS[0];$('activationText').textContent=x.name+' • ₦'+x.price.toLocaleString()+' • $'+x.daily+' daily • Referral $'+x.referral;$('activateBtn').textContent=payMethod==='naira'?'Activate '+x.name+' — ₦'+x.price.toLocaleString():'Continue with '+payMethod.toUpperCase()+' — '+x.name}
 function openActivation(){$('activationLevel').innerHTML=LEVELS.map(x=>'<option value="'+x.key+'">'+x.name+' — ₦'+x.price.toLocaleString()+'</option>').join('');$('activationLevel').value=pendingData.selected_level||currentProfile?.account_level||'beginner';updateActivation();showPage('activation')}
 function renderDashboard(){const a=!!currentProfile?.activated;$('dashText').textContent=a?'Welcome back. Your account is activated.':'Kindly activate your account to unlock assignments and earnings.';$('activateBox').innerHTML=a?'':'<button class="btn" onclick="openActivation()">Select level and activate</button>'}
-function payActivation(){const x=LEVELS.find(v=>v.key===$('activationLevel').value)||LEVELS[0];if(!currentUser){$('activationMsg').textContent='Please log in first.';return}const reference='GN-ACT-'+Date.now();
+function payActivation(){if(payMethod!=='naira'){$('activationMsg').textContent=payMethod.toUpperCase()+' wallet address has not been added yet. Please select Naira for now.';return}const x=LEVELS.find(v=>v.key===$('activationLevel').value)||LEVELS[0];if(!currentUser){$('activationMsg').textContent='Please log in first.';return}const reference='GN-ACT-'+Date.now();
 new PaystackPop().newTransaction({key:'pk_test_9eeaac9d6f024f3e6c6ef114406df4655366865f',email:currentUser.email,amount:x.price*100,currency:'NGN',reference,
 onSuccess:async tx=>{await db.from('activation_payments').insert({user_id:currentUser.id,email:currentUser.email,amount:x.price,reference:tx.reference||reference,status:'confirmed'});await db.from('profiles').update({activated:true,account_level:x.key}).eq('id',currentUser.id);try{await db.rpc('credit_my_referral',{p_new:x.key,p_prev:''})}catch(e){}currentProfile={...currentProfile,activated:true,account_level:x.key};renderDashboard();showPage('dashboard')},
 onCancel:()=>{$('activationMsg').textContent='Payment cancelled.'}})}
