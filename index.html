@@ -204,7 +204,11 @@
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .field input, .field select, .field textarea {
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="email"],
+    .field select,
+    .field textarea {
       width: 100%;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -214,8 +218,29 @@
       font-size: 15px;
       font-family: inherit;
     }
-    .field input, .field select { height: 46px; padding: 0 12px; }
-    .field textarea { min-height: 108px; resize: vertical; }
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="email"],
+    .field select { height: 46px; padding: 0 12px; }
+    .field textarea { min-height: 96px; resize: vertical; }
+
+    .file-box {
+      border: 1px dashed var(--red-border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #09090b;
+    }
+    .file-box input[type="file"] { width: 100%; color: var(--muted); font-size: 13px; }
+    .proof-preview {
+      margin-top: 10px;
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: none;
+      border: 1px solid var(--border);
+    }
+    .proof-preview.visible { display: block; }
 
     .link-box {
       margin: 14px 0;
@@ -256,8 +281,17 @@
       font-size: 13px;
       line-height: 1.45;
     }
+    .history-thumb {
+      margin-top: 8px;
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
     .history-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .sheet-msg { margin-top: 12px; font-size: 13px; color: #86efac; min-height: 18px; }
+    .sheet-msg.error { color: #fca5a5; }
   </style>
 </head>
 <body>
@@ -306,13 +340,13 @@
       </div>
     </section>
 
-    <!-- Tasks / Submit Assignment Screen -->
+    <!-- Tasks / Submit Assignment + Proof Picture Screen -->
     <section id="view-tasks" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
         <div class="eyebrow">DAILY ASSIGNMENTS</div>
         <h2 style="margin:6px 0 4px;">Submit Assignment</h2>
-        <p class="screen-body">Complete your daily assignment and submit your link or proof below.</p>
+        <p class="screen-body">Submit your assignment details and upload a proof picture.</p>
         <form onsubmit="submitAssignment(event)">
           <div class="field">
             <label for="task-part">Assignment part</label>
@@ -323,16 +357,23 @@
           </div>
           <div class="field">
             <label for="task-proof">Submission link or notes</label>
-            <textarea id="task-proof" placeholder="Paste your submission link or describe completed work..." required></textarea>
+            <textarea id="task-proof" placeholder="Paste link or describe completed assignment..." required></textarea>
           </div>
-          <button class="btn-red" type="submit">Submit assignment</button>
+          <div class="field">
+            <label for="task-photo">Proof picture</label>
+            <div class="file-box">
+              <input id="task-photo" type="file" accept="image/*" onchange="previewProofPhoto(event)" />
+              <img id="task-photo-preview" class="proof-preview" alt="Proof preview" />
+            </div>
+          </div>
+          <button class="btn-red" type="submit">Submit assignment &amp; proof</button>
         </form>
         <div class="sheet-msg" id="task-msg"></div>
         <div class="history-list" id="task-submissions"></div>
       </div>
     </section>
 
-    <!-- Support / Report Issue Screen -->
+    <!-- Support / Type Your Issue Screen -->
     <section id="view-support" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -433,6 +474,7 @@
     const SB_KEY = "YOUR-ANON-KEY";
 
     let balanceHidden = false;
+    let currentProofDataUrl = "";
     const realBalance = "$116.00";
 
     const MODULES = {
@@ -458,6 +500,38 @@
 
     function openDashboardView() { showOnlyView("view-dashboard"); }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setMsg(id, text, isError) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.classList.toggle("error", Boolean(isError));
+    }
+
+    function previewProofPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById("task-photo-preview");
+      currentProofDataUrl = "";
+      if (!file) {
+        preview.classList.remove("visible");
+        preview.removeAttribute("src");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        currentProofDataUrl = String(reader.result || "");
+        preview.src = currentProofDataUrl;
+        preview.classList.add("visible");
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderSubmissions() {
       const items = readJson("gn_assignments", []);
       const el = document.getElementById("task-submissions");
@@ -466,8 +540,11 @@
         return;
       }
       el.innerHTML = items.map(function (it) {
+        const imgHtml = it.photo
+          ? '<img class="history-thumb" src="' + it.photo + '" alt="Submitted proof" />'
+          : "";
         return '<div class="history-item"><strong>' + escapeHtml(it.part) + '</strong>: ' + escapeHtml(it.proof) +
-          '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
+          imgHtml + '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
       }).join("");
     }
 
@@ -484,29 +561,21 @@
       }).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     function openTasksView() {
-      document.getElementById("task-msg").textContent = "";
+      setMsg("task-msg", "", false);
       renderSubmissions();
       showOnlyView("view-tasks");
     }
 
     function openSupportView() {
-      document.getElementById("support-msg").textContent = "";
+      setMsg("support-msg", "", false);
       renderTickets();
       showOnlyView("view-support");
     }
 
     function openHistoryView() {
       const assignments = readJson("gn_assignments", []).map(function (a) {
-        return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time };
+        return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time, photo: a.photo };
       });
       const issues = readJson("gn_issues", []).map(function (i) {
         return { label: "Issue (" + i.topic + ")", detail: i.text, time: i.time };
@@ -515,8 +584,11 @@
       const combined = assignments.concat(issues, base);
 
       document.getElementById("history-list").innerHTML = combined.map(function (row) {
+        const imgHtml = row.photo
+          ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />'
+          : "";
         return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
-          '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
+          imgHtml + '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
       }).join("");
       showOnlyView("view-history");
     }
@@ -542,7 +614,7 @@
     }
 
     function openInviteView() {
-      document.getElementById("invite-msg").textContent = "";
+      setMsg("invite-msg", "", false);
       document.getElementById("referral-link-box").textContent = getReferralLink();
       showOnlyView("view-invite");
     }
@@ -552,7 +624,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(link).catch(function () {});
       }
-      document.getElementById("invite-msg").textContent = "Referral link copied.";
+      setMsg("invite-msg", "Referral link copied.", false);
     }
 
     function shareReferralLink() {
@@ -597,7 +669,7 @@
 
     function openProfileView() {
       hydrateProfile();
-      document.getElementById("profile-msg").textContent = "";
+      setMsg("profile-msg", "", false);
       showOnlyView("view-profile");
     }
 
@@ -612,13 +684,34 @@
       const proof = document.getElementById("task-proof").value.trim();
       if (!proof) return;
 
-      const entry = { part: part, proof: proof, time: new Date().toLocaleString() };
+      if (!currentProofDataUrl) {
+        setMsg("task-msg", "Please choose a proof picture before submitting.", true);
+        return;
+      }
+
+      const entry = {
+        part: part,
+        proof: proof,
+        photo: currentProofDataUrl,
+        time: new Date().toLocaleString()
+      };
       const items = readJson("gn_assignments", []);
       items.unshift(entry);
-      localStorage.setItem("gn_assignments", JSON.stringify(items));
+      try {
+        localStorage.setItem("gn_assignments", JSON.stringify(items));
+      } catch (_) {
+        setMsg("task-msg", "Photo is too large for browser storage; pick a smaller image.", true);
+        return;
+      }
 
       document.getElementById("task-proof").value = "";
-      document.getElementById("task-msg").textContent = "Assignment submitted.";
+      document.getElementById("task-photo").value = "";
+      currentProofDataUrl = "";
+      const preview = document.getElementById("task-photo-preview");
+      preview.classList.remove("visible");
+      preview.removeAttribute("src");
+
+      setMsg("task-msg", "Assignment and proof picture submitted.", false);
       renderSubmissions();
       hydrateProfile();
     }
@@ -635,7 +728,7 @@
       localStorage.setItem("gn_issues", JSON.stringify(items));
 
       document.getElementById("issue-text").value = "";
-      document.getElementById("support-msg").textContent = "Issue submitted.";
+      setMsg("support-msg", "Issue submitted.", false);
       renderTickets();
     }
 
@@ -659,7 +752,7 @@
         }
       } catch (_) {}
 
-      document.getElementById("profile-msg").textContent = "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".";
+      setMsg("profile-msg", "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".", false);
     }
 
     hydrateProfile();
