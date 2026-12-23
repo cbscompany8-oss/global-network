@@ -26,39 +26,36 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#060606;color:#fff;min-height:100vh}
 .hidden{display:none!important}
-.wrap{max-width:520px;margin:auto;padding:42px 22px;text-align:center}
-.logo{width:132px;height:132px;margin:auto}
-h1{font-size:42px;letter-spacing:5px;line-height:1.15;margin-top:24px}
+.wrap{max-width:520px;margin:auto;padding:42px 22px}
+.center{text-align:center}
+.logo{width:120px;height:120px;margin:auto;display:block}
+h1{font-size:42px;letter-spacing:5px;line-height:1.15;margin-top:24px;text-align:center}
 h1 span{color:#c9a227}
-.tag{color:#d8c58a;letter-spacing:4px;font-size:12px;margin:16px 0 34px}
-.lead{color:#bbb;line-height:1.7;font-size:16px;margin-bottom:30px}
-.btn{width:100%;padding:17px;border-radius:14px;border:1px solid #c9a227;background:#c9a227;color:#111;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.tag{color:#d8c58a;letter-spacing:4px;font-size:12px;margin:16px 0 30px;text-align:center}
+.lead{color:#bbb;line-height:1.7;text-align:center;margin-bottom:28px}
+.btn{display:block;width:100%;padding:17px;border-radius:14px;border:1px solid #c9a227;background:#c9a227;color:#111;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
 .btn2{background:#111;color:#fff;border-color:#444}
-.card{background:#101010;border:1px solid #2b2b2b;border-radius:22px;padding:26px 20px;text-align:left}
+.card{background:#101010;border:1px solid #2b2b2b;border-radius:22px;padding:26px 20px}
 h2{font-size:30px;margin-bottom:8px}.sub{color:#aaa;line-height:1.6;margin-bottom:18px}
 label{display:block;color:#ccc;font-size:13px;margin:14px 0 6px}
-input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838;background:#080808;color:#fff;font-size:15px}
+input,select,textarea{width:100%;padding:15px;border-radius:12px;border:1px solid #383838;background:#080808;color:#fff;font-size:15px}
 .link{text-align:center;color:#bbb;margin-top:18px}.link a{color:#c9a227;font-weight:700;cursor:pointer}
 .back{background:none;border:0;color:#c9a227;font-size:15px;cursor:pointer;margin-bottom:18px}
 .msg{color:#e7c65a;line-height:1.6;margin-top:14px;text-align:center}
-.dash{text-align:left}.member{color:#c9a227;letter-spacing:3px;font-size:12px;font-weight:800}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.quick a{text-decoration:none}
-.quick button{width:100%;padding:22px 8px;border-radius:18px;border:1px solid #3a3a3a;background:#101010;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.member{color:#c9a227;letter-spacing:3px;font-size:12px;font-weight:800}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.quick button,.quick a{width:100%;padding:22px 8px;border-radius:18px;border:1px solid #3a3a3a;background:#101010;color:#fff;font-size:16px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}
 .quick span{display:block;font-size:28px;margin-bottom:8px}
 </style></head><body>
 
 <main id="home" class="wrap">
-<svg class="logo" viewBox="0 0 120 120" aria-label="Global Network logo">
-<circle cx="60" cy="60" r="56" fill="none" stroke="#c9a227" stroke-width="3"></circle>
-<circle cx="60" cy="42" r="17" fill="#c9a227"></circle>
-<path d="M28 96c5-22 18-32 32-32s27 10 32 32z" fill="#c9a227"></path>
-</svg>
+<svg class="logo" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="#c9a227" stroke-width="3"></circle><circle cx="60" cy="42" r="17" fill="#c9a227"></circle><path d="M28 96c5-22 18-32 32-32s27 10 32 32z" fill="#c9a227"></path></svg>
 <h1>GLOBAL<br><span>NETWORK</span></h1>
 <div class="tag">CONNECT • PARTICIPATE • GROW</div>
 <p class="lead">A professional community built on connection, participation and steady growth.</p>
 <button class="btn" onclick="showPage('register')">Create your account</button>
 <button class="btn btn2" onclick="showPage('login')">Log in</button>
-<a href="https://t.me/+7RC1HPeJ8nkwMmU0" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="btn btn2">✈️ Join our Telegram channel</button></a>
+<a class="btn btn2" href="https://t.me/+7RC1HPeJ8nkwMmU0" target="_blank" rel="noopener">✈️ Join our Telegram channel</a>
 </main>
 
 <section id="register" class="wrap hidden"><div class="card">
@@ -69,25 +66,12 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 <label>Full name</label><input required="" placeholder="Enter your full name">
 <label>Gmail address</label><input required="" type="email" placeholder="Enter your Gmail address">
 <label>Phone number</label><input required="" type="tel" placeholder="Enter your phone number">
-<label>Country</label>
-<select required="">
-<option value="">Select your country</option>
-<option>🇳🇬 Nigeria</option><option>🇬🇭 Ghana</option><option>🇰🇪 Kenya</option>
-<option>🇿🇦 South Africa</option><option>🇨🇲 Cameroon</option><option>🇺🇬 Uganda</option>
-<option>🇬🇧 United Kingdom</option><option>🇺🇸 United States</option>
-</select>
+<label>Country</label><select required=""><option value="">Select your country</option><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>Cameroon</option><option>Uganda</option><option>United Kingdom</option><option>United States</option></select>
 <label>Referral code (optional)</label><input placeholder="Enter referral code">
-<label>Activation level</label>
-<select required="">
-<option value="">Select activation level</option>
-<option>Beginner — ₦25,000</option><option>Professional — ₦50,000</option>
-<option>Diamond — ₦100,000</option><option>Silver — ₦250,000</option>
-<option>VIP — ₦750,000</option><option>Master — ₦2,000,000</option>
-</select>
 <button class="btn">Send verification code</button>
 <p class="msg" id="registerMsg"></p>
 </form>
-<a href="https://t.me/+7RC1HPeJ8nkwMmU0" target="_blank" rel="noopener" style="text-decoration:none"><button type="button" class="btn btn2">✈️ Join our Telegram channel</button></a>
+<a class="btn btn2" href="https://t.me/+7RC1HPeJ8nkwMmU0" target="_blank" rel="noopener">✈️ Join our Telegram channel</a>
 <p class="link">Already registered? <a onclick="showPage('login')">Log in</a></p>
 </div></section>
 
@@ -100,40 +84,40 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 <button class="btn">Send sign-in code</button>
 <p class="msg" id="loginMsg"></p>
 </form>
-<button type="button" class="btn btn2" onclick="showPage('dashboard')">Open dashboard</button>
+<button class="btn btn2" onclick="showPage('dashboard')">Open dashboard</button>
 <p class="link">New here? <a onclick="showPage('register')">Create your account</a></p>
 </div></section>
 
-<section id="dashboard" class="wrap hidden"><div class="dash">
+<section id="dashboard" class="wrap hidden">
 <p class="member">GLOBAL NETWORK MEMBER</p>
 <h2 style="margin-top:8px">Welcome back</h2>
 <p class="sub">Your member dashboard.</p>
 <div class="quick">
-<button type="button" onclick="showPage('assignments')"><span>🎯</span>Assignments</button>
-<a href="https://t.me/+7RC1HPeJ8nkwMmU0" target="_blank" rel="noopener"><button type="button"><span>✈️</span>Telegram</button></a>
-<button type="button" onclick="showPage('support')"><span>✉️</span>Support</button>
-<button type="button" onclick="showPage('history')"><span>↻</span>History</button>
-<button type="button" onclick="showPage('profile')"><span>👤</span>Profile</button>
+<button onclick="showPage('assignments')"><span>🎯</span>Assignments</button>
+<a href="https://t.me/+7RC1HPeJ8nkwMmU0" target="_blank" rel="noopener"><span>✈️</span>Telegram</a>
+<button onclick="showPage('support')"><span>✉️</span>Support</button>
+<button onclick="showPage('history')"><span>↻</span>History</button>
+<button onclick="showPage('profile')"><span>👤</span>Profile</button>
 </div>
 <button class="btn btn2" onclick="showPage('home')">Log out</button>
-</div></section>
+</section>
 
 <section id="assignments" class="wrap hidden"><div class="card">
 <button class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
 <h2>Daily Assignment</h2>
 <p class="sub">One assignment will be published once a day. Complete it and upload your picture here.</p>
-<div id="assignmentList"><p class="sub">Today's assignment has not been published yet. Please check again later.</p></div>
+<p class="sub">Today's assignment has not been published yet. Please check again later.</p>
 <label>Upload your picture</label>
 <input id="assignmentPic" type="file" accept="image/*">
 <img id="assignmentPreview" alt="Uploaded picture preview" style="display:none;width:100%;border-radius:16px;margin-top:14px">
-<button type="button" class="btn" onclick="submitAssignment()">Submit assignment</button>
+<button class="btn" onclick="submitAssignment()">Submit assignment</button>
 <p class="msg" id="assignmentMsg"></p>
 </div></section>
 
 <section id="support" class="wrap hidden"><div class="card">
 <button class="back" onclick="showPage('dashboard')">← Back to dashboard</button>
 <h2>Support</h2><p class="sub">How can we help you today?</p>
-<label>Your message</label><input placeholder="Write your message">
+<label>Your message</label><textarea placeholder="Write your message"></textarea>
 <button class="btn">Send message</button>
 </div></section>
 
@@ -149,31 +133,28 @@ input,select{width:100%;padding:15px;border-radius:12px;border:1px solid #383838
 
 <script>
 function showPage(id){
-['home','register','login','dashboard','assignments','support','history','profile'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+['home','register','login','dashboard','assignments','support','history','profile'].forEach(function(x){
+document.getElementById(x).classList.toggle('hidden',x!==id);
+});
 window.scrollTo(0,0);
 }
-document.getElementById('registerForm').onsubmit=e=>{
-e.preventDefault();
-document.getElementById('registerMsg').textContent='Registration received. Gmail verification will be connected next.';
-};
-document.getElementById('loginForm').onsubmit=e=>{
-e.preventDefault();
-document.getElementById('loginMsg').textContent='Sign-in received. Gmail verification will be connected next.';
-};
-document.getElementById('assignmentPic').onchange=e=>{
-const file=e.target.files[0];if(!file)return;
-const img=document.getElementById('assignmentPreview');
+document.getElementById('registerForm').onsubmit=function(e){e.preventDefault();document.getElementById('registerMsg').textContent='Registration received. Gmail verification will be connected next.';};
+document.getElementById('loginForm').onsubmit=function(e){e.preventDefault();document.getElementById('loginMsg').textContent='Sign-in received. Gmail verification will be connected next.';};
+document.getElementById('assignmentPic').onchange=function(e){
+var file=e.target.files[0];if(!file)return;
+var img=document.getElementById('assignmentPreview');
 img.src=URL.createObjectURL(file);img.style.display='block';
 document.getElementById('assignmentMsg').textContent='Picture selected: '+file.name;
 };
 function submitAssignment(){
-const msg=document.getElementById('assignmentMsg');
-const today=new Date().toISOString().slice(0,10);
-if(localStorage.getItem('assignmentSubmitted')===today){msg.textContent='You have already submitted today\'s assignment. Please come back tomorrow.';return}
-const file=document.getElementById('assignmentPic').files[0];
-if(!file){msg.textContent='Please upload your picture first.';return}
+var msg=document.getElementById('assignmentMsg');
+var today=new Date().toISOString().slice(0,10);
+if(localStorage.getItem('assignmentSubmitted')===today){msg.textContent="You have already submitted today's assignment. Please come back tomorrow.";return;}
+var file=document.getElementById('assignmentPic').files[0];
+if(!file){msg.textContent='Please upload your picture first.';return;}
 localStorage.setItem('assignmentSubmitted',today);
 msg.textContent='Assignment picture submitted for review.';
 }
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+</body></html>
