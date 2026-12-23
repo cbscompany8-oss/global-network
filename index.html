@@ -2,161 +2,521 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>Global Network</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>GLOBAL NETWORK</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-    html,body{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#070709;color:#f7f7f8}
-    .app{width:100%;max-width:440px;height:100dvh;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-    section{width:100%;min-height:calc(100dvh - 42px)}
-    .hidden{display:none!important}
-    .card{background:#121216;border:1px solid #26262d;border-radius:18px;padding:16px;margin-bottom:12px}
-    label{display:block;font-size:12px;color:#9a9aa4;margin:10px 0 5px}
-    input,select,textarea{width:100%;background:#0c0c10;border:1px solid #2e2e36;color:#f7f7f8;padding:11px;border-radius:12px;font-size:16px;outline:none}
-    .btn{width:100%;min-height:46px;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#d32f2f,#ff5b57);margin-top:12px;cursor:pointer;touch-action:manipulation}
-    .btn.sec{background:#1e1e26;border:1px solid #30303a}
-    .msg{margin-top:10px;padding:10px;border-radius:10px;font-size:13px;background:#102617;color:#86efac}
-    .msg.err{background:#2d1215;color:#ff9b9b}
-    .hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;height:56px}
-    .av{width:52px;height:52px;border-radius:50%;background:#23232a;border:2px solid #3a181c;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
-    .av img{width:100%;height:100%;object-fit:cover}
-    .meta{flex:1;min-width:0}
-    .name{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pill{display:inline-block;margin-top:3px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#c62828}
-    .bal{background:linear-gradient(135deg,#d83b3b,#6d1919 55%,#170d0e);border:1px solid #ff5b5755;border-radius:20px;padding:20px;margin-bottom:14px;min-height:146px}
-    .bal-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:1.2px}
-    .bal-amt{font-size:36px;font-weight:800;margin:10px 0 6px;font-variant-numeric:tabular-nums}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
-    .tile{background:#101014;border:1px solid #3a181c;border-radius:16px;padding:12px 4px;text-align:center;min-height:86px;cursor:pointer;touch-action:manipulation}
-    .tile i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:0 auto 6px;border-radius:50%;background:#1a1214;border:1px solid #592227;font-style:normal}
-    .tile span{font-size:11px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .stat{background:#121216;border:1px solid #24242b;border-radius:16px;padding:14px}
-    .sub-hdr{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:6px 0 12px;background:#070709}
-    .back{background:#121216;border:1px solid #2d2d35;color:#fff;padding:9px 13px;border-radius:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #23232a}
-    .row:last-child{border-bottom:0}
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --surface-2: #171717;
+      --border: #2c2c2c;
+      --text: #ffffff;
+      --muted: #9e9e9e;
+      --gold: #c69923;
+      --gold-hover: #d8aa2d;
+      --danger-bg: #2a1013;
+      --danger-border: #7f1d1d;
+      --danger-text: #fca5a5;
+      --ok-bg: #102618;
+      --ok-border: #166534;
+      --ok-text: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 24px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Welcome screen */
+    .welcome {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 22px;
+      padding: 24px 4px;
+    }
+
+    .avatar-ring {
+      width: 124px;
+      height: 124px;
+      border-radius: 999px;
+      border: 4px solid var(--gold);
+      display: grid;
+      place-items: center;
+      margin-bottom: 6px;
+    }
+
+    .avatar-ring svg {
+      width: 72px;
+      height: 72px;
+      fill: var(--gold);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.06;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .brand-title span {
+      display: block;
+      color: var(--gold);
+    }
+
+    .pillars {
+      margin: 2px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: #b8b8b8;
+      text-transform: uppercase;
+    }
+
+    .tagline {
+      margin: 0;
+      max-width: 320px;
+      font-size: 16px;
+      line-height: 1.48;
+      color: #b3b3b3;
+    }
+
+    .stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      width: 100%;
+      height: 56px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #0b0b0b;
+    }
+
+    .btn-gold:active:not(:disabled) {
+      background: var(--gold-hover);
+    }
+
+    .btn-dark {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Register / Login screens */
+    .back-link {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid #222222;
+      border-radius: 20px;
+      padding: 22px 18px;
+    }
+
+    .heading {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subcopy {
+      margin: 0 0 22px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #e5e5e5;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 52px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d0d0d;
+      color: var(--text);
+      font-size: 16px; /* prevents iOS zoom */
+      padding: 0 14px;
+      outline: none;
+      appearance: none;
+    }
+
+    .field select {
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 20px) 22px, calc(100% - 14px) 22px;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 36px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--gold);
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .status.error {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .status.ok {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .otp-row {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #242424;
+      display: none;
+    }
+
+    .otp-row.visible {
+      display: block;
+    }
   </style>
 </head>
 <body>
-<div class="app" id="scroll">
-  <section id="v-auth">
-    <div class="card" style="margin-top:32px">
-      <div style="color:#ff5b57;font-size:12px;font-weight:700;letter-spacing:2px">GLOBAL NETWORK</div>
-      <h2 id="auth-t" style="margin:6px 0 10px">Member Login</h2>
-      <label>Email</label><input id="a-email" type="email" placeholder="you@example.com" />
-      <div id="a-reg" class="hidden">
-        <label>Full Name</label><input id="a-name" placeholder="Your name" />
-        <label>Referral Code (optional)</label><input id="a-ref" placeholder="Code" />
+  <main class="app">
+    <!-- 1. Welcome Screen -->
+    <section id="screen-welcome" class="screen welcome active" aria-label="Welcome">
+      <div class="avatar-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5v1H4v-1z" />
+        </svg>
       </div>
-      <div id="a-otp-w" class="hidden"><label>6-Digit Code</label><input id="a-otp" inputmode="numeric" maxlength="6" /></div>
-      <button class="btn" id="a-btn" onclick="authGo()">Send Code</button>
-      <button class="btn sec" id="a-tog" onclick="toggleReg()">New member? Register</button>
-      <div id="a-msg"></div>
-    </div>
-  </section>
 
-  <section id="v-dash" class="hidden">
-    <div class="hdr">
-      <div class="av" id="d-av" onclick="go('profile')">GN</div>
-      <div class="meta">
-        <div style="font-size:10px;letter-spacing:1.5px;color:#ff5b57;font-weight:700">GLOBAL NETWORK</div>
-        <div class="name" id="d-name">Welcome</div>
-        <div class="pill" id="d-lvl">Starter • $2.00/day</div>
+      <h1 class="brand-title">GLOBAL<span>NETWORK</span></h1>
+      <p class="pillars">Connect &bull; Participate &bull; Grow</p>
+      <p class="tagline">A professional community built on connection, participation and steady growth.</p>
+
+      <div class="stack">
+        <button id="go-register" class="btn btn-gold" type="button">Create your account</button>
+        <button id="go-login" class="btn btn-dark" type="button">Log in</button>
       </div>
-      <button class="back" onclick="logout()">↪</button>
-    </div>
-    <div class="bal">
-      <div class="bal-top"><span>DOLLAR BALANCE</span><button class="back" style="padding:4px 10px" onclick="toggleEye()">👁</button></div>
-      <div class="bal-amt" id="d-bal">$0.00</div>
-      <div style="font-size:12px;color:#f1dede" id="d-note">Activate your account to earn daily tasks.</div>
-    </div>
-    <div class="grid">
-      <div class="tile" onclick="go('tasks')"><i>📋</i><span>Tasks</span></div>
-      <div class="tile" onclick="go('sell')"><i>💲</i><span>Sell $</span></div>
-      <div class="tile" onclick="go('support')"><i>✉️</i><span>Support</span></div>
-      <div class="tile" onclick="go('history')"><i>🕘</i><span>History</span></div>
-      <div class="tile" onclick="openTg()"><i>✈️</i><span>Telegram</span></div>
-      <div class="tile" onclick="go('upgrade')"><i>⬆️</i><span>Upgrade</span></div>
-      <div class="tile" onclick="go('comp')"><i>🏆</i><span>Competition</span></div>
-      <div class="tile" onclick="go('invite')"><i>➕</i><span>Invite</span></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><div style="font-size:11px;color:#9a9aa4">REFERRALS</div><div style="font-size:19px;font-weight:800;margin:6px 0 2px" id="d-ref-usd">$0.00</div><div style="font-size:12px;color:#9a9aa4" id="d-ref-cnt">0 people</div></div>
-      <div class="stat"><div style="font-size:11px;color:#9a9aa4">DAILY EARNING</div><div style="font-size:19px;font-weight:800;margin:6px 0 2px" id="d-day-usd">$0.00</div><div style="font-size:12px;color:#9a9aa4">Lifetime</div></div>
-    </div>
-  </section>
+    </section>
 
-  <section id="v-tasks" class="hidden"><div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Tasks</h2></div><div class="card" id="tasks-box"></div></section>
-  <section id="v-sell" class="hidden">
-    <div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Sell Dollar</h2></div>
-    <div class="card">
-      <label>Amount (USD)</label><input id="s-amt" type="number" step="0.01" oninput="sPrev()" />
-      <label>Method</label><select id="s-m" onchange="sPrev()"><option value="bank">Bank (NGN)</option><option value="btc">BTC</option><option value="usdt">USDT</option></select>
-      <label>Account / Wallet</label><textarea id="s-d" rows="2"></textarea>
-      <div id="s-prev" style="font-size:13px;color:#86efac;margin-top:8px"></div>
-      <button class="btn" onclick="sellGo()">Submit (5-min Escrow)</button><div id="s-msg"></div>
-    </div>
-  </section>
-  <section id="v-upgrade" class="hidden">
-    <div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Upgrade</h2></div>
-    <div class="card">
-      <label>Level</label><select id="u-lvl" onchange="uSum()"></select>
-      <label>Method</label><select id="u-m" onchange="uSum()"><option value="paystack">Paystack</option><option value="btc">BTC</option><option value="usdt">USDT</option></select>
-      <div id="u-sum" class="msg"></div>
-      <div id="u-cry" class="hidden"><label>Wallet</label><input id="u-wal" readonly /><label>TX Hash</label><input id="u-tx" /></div>
-      <button class="btn" onclick="uGo()">Continue</button><div id="u-msg"></div>
-    </div>
-  </section>
-  <section id="v-comp" class="hidden"><div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Competition</h2></div><div class="card" id="comp-box"></div></section>
-  <section id="v-invite" class="hidden"><div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Invite</h2></div><div class="card"><label>Your Code</label><input id="inv-code" readonly /><button class="btn" onclick="navigator.clipboard.writeText(inv-code.value)">Copy</button></div></section>
-  <section id="v-support" class="hidden"><div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Support</h2></div><div class="card"><label>Subject</label><input id="sup-s" /><label>Message</label><textarea id="sup-m" rows="4"></textarea><button class="btn" onclick="supGo()">Send</button><div id="sup-msg"></div></div></section>
-  <section id="v-history" class="hidden"><div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>History</h2></div><div class="card" id="hist-box"></div></section>
-  <section id="v-profile" class="hidden">
-    <div class="sub-hdr"><button class="back" onclick="go('dash')">← Back</button><h2>Profile</h2></div>
-    <div class="card">
-      <label>Photo</label><input type="file" accept="image/*" onchange="upAv(event)" />
-      <label>Full Name</label><input id="p-name" /><label>Phone</label><input id="p-phone" /><label>Country</label><input id="p-country" />
-      <div id="p-otp-w" class="hidden"><label>OTP Code</label><input id="p-otp" maxlength="6" /></div>
-      <button class="btn" id="p-btn" onclick="pGo()">Send OTP to Save</button>
-      <div class="row" style="margin-top:12px"><span>2FA Login</span><input id="p-2fa" type="checkbox" style="width:20px" onchange="t2fa()" /></div>
-      <div id="p-msg"></div>
-    </div>
-  </section>
-</div>
-<script>
-const SB_URL='https://YOUR-PROJECT.supabase.co',SB_KEY='YOUR-ANON-KEY';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
-let S={u:null,p:null,cfg:null,lvls:[],reg:false,otp:false,potp:false};
-const $=id=>document.getElementById(id),usd=n=>'$'+Number(n||0).toFixed(2);
-const msg=(id,t,err=false)=>$(id).innerHTML=`<div class="msg ${err?'err':''}">${t}</div>`;
-function go(v){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$('scroll').scrollTop=0;$('v-'+v).classList.remove('hidden');
-  if(v==='dash')draw();if(v==='tasks')loadTasks();if(v==='sell')sPrev();if(v==='upgrade')loadU();if(v==='comp')loadComp();if(v==='history')loadH();if(v==='invite')$('inv-code').value=S.p?.referral_code||'';if(v==='profile')fillP();}
-function toggleReg(){S.reg=!S.reg;S.otp=false;$('a-reg').classList.toggle('hidden',!S.reg);$('a-otp-w').classList.add('hidden');$('auth-t').textContent=S.reg?'Register':'Member Login';$('a-btn').textContent=S.reg?'Send Code':'Send Login Code';}
-async function authGo(){const e=$('a-email').value.trim();if(!e)return msg('a-msg','Enter email',1);
-  if(!S.otp){const{error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:S.reg,data:S.reg?{full_name:$('a-name').value.trim(),referral_code:$('a-ref').value.trim()}:undefined}});if(error)return msg('a-msg',S.reg?error.message:'Email not registered',1);S.otp=true;$('a-otp-w').classList.remove('hidden');$('a-btn').textContent='Verify';msg('a-msg','Code sent');}
-  else{const{data,error}=await sb.auth.verifyOtp({email:e,token:$('a-otp').value.trim(),type:'email'});if(error)return msg('a-msg',error.message,1);boot(data.user);}}
-async function boot(u){S.u=u;const[{data:p},{data:cfg},{data:lvls}]=await Promise.all([sb.from('profiles').select('*').eq('id',u.id).single(),sb.from('admin_settings').select('*').eq('id',1).single(),sb.from('levels').select('*').order('id')]);S.p=p;S.cfg=cfg;S.lvls=lvls||[];go('dash');}
-function draw(){const p=S.p,l=S.lvls.find(x=>x.id===p.level_id)||{name:'Starter',daily_earning_usd:2},h=p.hide_balance;$('d-name').textContent=p.full_name||'Member';$('d-lvl').textContent=`${l.name} • ${usd(l.daily_earning_usd)}/day`;$('d-bal').textContent=h?'••••••':usd(p.balance_usd);$('d-note').textContent=p.is_active?'Active account':'Tap Upgrade to activate';$('d-ref-usd').textContent=h?'••••':usd(p.total_referral_earned_usd);$('d-ref-cnt').textContent=(p.total_referrals_count||0)+' people';$('d-day-usd').textContent=h?'••••':usd(p.total_daily_earned_usd);$('d-av').innerHTML=p.avatar_url?`<img src="${p.avatar_url}">`:(p.full_name||'GN').slice(0,2).toUpperCase();}
-async function toggleEye(){S.p.hide_balance=!S.p.hide_balance;await sb.from('profiles').update({hide_balance:S.p.hide_balance}).eq('id',S.u.id);draw();}
-function openTg(){window.open(S.cfg?.telegram_url||'https://t.me/','_blank');}
-async function loadTasks(){const{data}=await sb.from('assignments').select('*').eq('is_published',true).order('created_at',{ascending:false});$('tasks-box').innerHTML=(data||[]).map(t=>`<div class="row"><div><b>${t.title}</b><div style="font-size:12px;color:#9a9aa4">${t.instructions}</div></div></div>`).join('')||'No tasks yet';}
-function sPrev(){const a=+$('s-amt').value||0,m=$('s-m').value,r=S.cfg?.sell_rate_ngn_per_usd||1450;$('s-prev').textContent=a>0?(m==='bank'?'₦'+(a*r).toLocaleString():usd(a)+' '+m.toUpperCase()):'';}
-async function sellGo(){const{error}=await sb.rpc('create_sell_order',{p_amount_usd:+$('s-amt').value,p_payout_method:$('s-m').value,p_payout_details:{text:$('s-d').value}});if(error)return msg('s-msg',error.message,1);msg('s-msg','Order locked for 5 min');boot(S.u);}
-function loadU(){$('u-lvl').innerHTML=S.lvls.map(l=>`<option value="${l.id}">${l.name} — ₦${Number(l.activation_price_ngn).toLocaleString()}</option>`).join('');uSum();}
-function uSum(){const l=S.lvls.find(x=>x.id==$('u-lvl').value),m=$('u-m').value,r=S.cfg?.buy_rate_ngn_per_usd||1500;$('u-sum').textContent=m==='paystack'?'Paystack: ₦'+Number(l?.activation_price_ngn||0).toLocaleString():'Send $'+((l?.activation_price_ngn||0)/r).toFixed(2)+' '+m.toUpperCase();$('u-cry').classList.toggle('hidden',m==='paystack');$('u-wal').value=m==='btc'?S.cfg?.btc_wallet:S.cfg?.usdt_wallet;}
-async function uGo(){const l=S.lvls.find(x=>x.id==$('u-lvl').value),m=$('u-m').value;if(m==='paystack'){PaystackPop.setup({key:S.cfg?.paystack_public_key||'',email:S.u.email,amount:l.activation_price_ngn*100,currency:'NGN',callback:async r=>{const{data:pay}=await sb.from('activation_payments').insert({user_id:S.u.id,target_level_id:l.id,method:'paystack',amount_ngn:l.activation_price_ngn,paystack_reference:r.reference}).select().single();await sb.rpc('approve_activation_payment',{p_payment_id:pay.id});boot(S.u);}}).openIframe();}else{await sb.from('activation_payments').insert({user_id:S.u.id,target_level_id:l.id,method:m,amount_ngn:l.activation_price_ngn,wallet_address:$('u-wal').value,tx_hash:$('u-tx').value});msg('u-msg','Submitted for approval');}}
-async function loadComp(){const{data:c}=await sb.from('competitions').select('*').eq('is_active',true).limit(1);if(!c?.length)return $('comp-box').textContent='No active competition';const{data:b}=await sb.rpc('get_competition_leaderboard',{p_comp_id:c[0].id});$('comp-box').innerHTML=`<b>${c[0].title}</b>`+(b||[]).map(r=>`<div class="row"><span>#${r.rank} ${r.display_name} (${r.referral_count})</span><b>${usd(r.prize_usd)}</b></div>`).join('');}
-async function loadH(){const{data}=await sb.from('transactions').select('*').eq('user_id',S.u.id).order('created_at',{ascending:false}).limit(25);$('hist-box').innerHTML=(data||[]).map(t=>`<div class="row"><span>${t.description}</span><b>${usd(t.amount_usd)}</b></div>`).join('')||'No history';}
-async function supGo(){await sb.from('support_tickets').insert({user_id:S.u.id,subject:$('sup-s').value,message:$('sup-m').value});msg('sup-msg','Sent');}
-function fillP(){$('p-name').value=S.p.full_name||'';$('p-phone').value=S.p.phone||'';$('p-country').value=S.p.country||'';$('p-2fa').checked=!!S.p.two_factor_enabled;S.potp=false;$('p-otp-w').classList.add('hidden');$('p-btn').textContent='Send OTP to Save';}
-async function pGo(){if(!S.potp){await sb.auth.signInWithOtp({email:S.u.email,options:{shouldCreateUser:false}});S.potp=true;$('p-otp-w').classList.remove('hidden');$('p-btn').textContent='Verify & Save';msg('p-msg','OTP sent');}else{const{error}=await sb.auth.verifyOtp({email:S.u.email,token:$('p-otp').value.trim(),type:'email'});if(error)return msg('p-msg',error.message,1);await sb.from('profiles').update({full_name:$('p-name').value,phone:$('p-phone').value,country:$('p-country').value}).eq('id',S.u.id);msg('p-msg','Saved');boot(S.u);}}
-async function upAv(e){const f=e.target.files[0];if(!f)return;const p=`${S.u.id}/${Date.now()}-${f.name}`;await sb.storage.from('avatars').upload(p,f,{upsert:true});const{data}=sb.storage.from('avatars').getPublicUrl(p);await sb.from('profiles').update({avatar_url:data.publicUrl}).eq('id',S.u.id);S.p.avatar_url=data.publicUrl;draw();}
-async function t2fa(){await sb.from('profiles').update({two_factor_enabled:$('p-2fa').checked}).eq('id',S.u.id);}
-async function logout(){await sb.auth.signOut();location.reload();}
-sb.auth.getSession().then(({data})=>{if(data.session?.user)boot(data.session.user);});
-</script>
+    <!-- 2. Create Your Account Screen -->
+    <section id="screen-register" class="screen" aria-label="Create your account">
+      <button class="back-link" type="button" data-back="screen-welcome">&larr; Back</button>
+
+      <div class="card">
+        <h2 class="heading">Create your account</h2>
+        <p class="subcopy">Complete your details. A verification code will be sent to your Gmail address.</p>
+
+        <form id="register-form" novalidate>
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" name="full_name" type="text" autocomplete="name" placeholder="Enter your full name" required />
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Gmail address</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="Enter your Gmail address" required />
+          </div>
+
+          <div class="field">
+            <label for="reg-phone">Phone number</label>
+            <input id="reg-phone" name="phone" type="tel" autocomplete="tel" placeholder="Enter your phone number" required />
+          </div>
+
+          <div class="field">
+            <label for="reg-country">Country</label>
+            <select id="reg-country" name="country" required>
+              <option value="" selected disabled>Select your country</option>
+              <option value="NG">Nigeria</option>
+              <option value="GH">Ghana</option>
+              <option value="KE">Kenya</option>
+              <option value="ZA">South Africa</option>
+              <option value="GB">United Kingdom</option>
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="reg-ref">Referral code (optional)</label>
+            <input id="reg-ref" name="referral_code" type="text" placeholder="Enter referral code" />
+          </div>
+
+          <div class="field">
+            <label for="reg-level">Activation level</label>
+            <select id="reg-level" name="level" required>
+              <option value="" selected disabled>Select activation level</option>
+              <option value="1">Level 1</option>
+              <option value="2">Level 2</option>
+              <option value="3">Level 3</option>
+              <option value="4">Level 4</option>
+              <option value="5">Level 5</option>
+              <option value="6">Level 6</option>
+              <option value="7">Level 7</option>
+              <option value="8">Level 8</option>
+              <option value="9">Level 9</option>
+              <option value="10">Level 10</option>
+            </select>
+          </div>
+
+          <button id="send-code-btn" class="btn btn-gold" type="submit">Send verification code</button>
+          <div id="reg-status" class="status" role="status" aria-live="polite"></div>
+        </form>
+
+        <div id="otp-verify-box" class="otp-row">
+          <div class="field">
+            <label for="otp-code">Verification code</label>
+            <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit code" />
+          </div>
+          <button id="verify-code-btn" class="btn btn-dark" type="button">Verify &amp; continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Login Screen -->
+    <section id="screen-login" class="screen" aria-label="Log in">
+      <button class="back-link" type="button" data-back="screen-welcome">&larr; Back</button>
+
+      <div class="card">
+        <h2 class="heading">Log in</h2>
+        <p class="subcopy">Enter your registered Gmail address to receive a sign-in code.</p>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Gmail address</label>
+            <input id="login-email" type="email" autocomplete="email" placeholder="Enter your Gmail address" required />
+          </div>
+          <button id="login-send-btn" class="btn btn-gold" type="submit">Send verification code</button>
+          <div id="login-status" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Replace with your real Supabase project URL and anon key before deploying
+    const SB_URL = "https://YOUR-PROJECT.supabase.co";
+    const SB_KEY = "YOUR-ANON-KEY";
+
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      $(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function setStatus(el, type, message) {
+      el.className = "status " + type;
+      el.textContent = message;
+    }
+
+    $("go-register").addEventListener("click", () => showScreen("screen-register"));
+    $("go-login").addEventListener("click", () => showScreen("screen-login"));
+    document.querySelectorAll("[data-back]").forEach((btn) => {
+      btn.addEventListener("click", () => showScreen(btn.dataset.back));
+    });
+
+    async function sendSupabaseOtp(email, metadata, statusEl, buttonEl) {
+      if (!SB_URL.startsWith("https://") || SB_URL.includes("YOUR-PROJECT") || SB_KEY.includes("YOUR-ANON-KEY")) {
+        setStatus(statusEl, "error", "Configure SB_URL and SB_KEY in index.html before sending codes.");
+        return false;
+      }
+
+      buttonEl.disabled = true;
+      setStatus(statusEl, "ok", "Sending verification code...");
+
+      try {
+        const res = await fetch(`${SB_URL}/auth/v1/otp`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_KEY,
+            Authorization: `Bearer ${SB_KEY}`,
+          },
+          body: JSON.stringify({
+            email,
+            create_user: true,
+            data: metadata,
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.msg || data.error_description || `Request failed (${res.status})`);
+        }
+
+        setStatus(statusEl, "ok", `Verification code sent to ${email}.`);
+        return true;
+      } catch (err) {
+        setStatus(statusEl, "error", err.message || "Load failed");
+        return false;
+      } finally {
+        buttonEl.disabled = false;
+      }
+    }
+
+    $("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = $("reg-status");
+      const btn = $("send-code-btn");
+
+      const full_name = $("reg-name").value.trim();
+      const email = $("reg-email").value.trim().toLowerCase();
+      const phone = $("reg-phone").value.trim();
+      const country = $("reg-country").value;
+      const referral_code = $("reg-ref").value.trim();
+      const activation_level = Number($("reg-level").value);
+
+      if (!full_name || !email || !phone || !country || !activation_level) {
+        setStatus(statusEl, "error", "Please fill in all required fields.");
+        return;
+      }
+
+      const ok = await sendSupabaseOtp(
+        email,
+        { full_name, phone, country, referral_code, activation_level },
+        statusEl,
+        btn
+      );
+
+      if (ok) {
+        $("otp-verify-box").classList.add("visible");
+      }
+    });
+
+    $("verify-code-btn").addEventListener("click", async () => {
+      const statusEl = $("reg-status");
+      const email = $("reg-email").value.trim().toLowerCase();
+      const token = $("otp-code").value.trim();
+
+      if (!token) {
+        setStatus(statusEl, "error", "Enter the verification code from your email.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SB_URL}/auth/v1/verify`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_KEY,
+            Authorization: `Bearer ${SB_KEY}`,
+          },
+          body: JSON.stringify({ type: "email", email, token }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.msg || data.error_description || "Invalid code.");
+        }
+        if (data.access_token) {
+          localStorage.setItem("gn_session", JSON.stringify(data));
+        }
+        setStatus(statusEl, "ok", "Verified. Redirecting to your account...");
+      } catch (err) {
+        setStatus(statusEl, "error", err.message || "Verification failed.");
+      }
+    });
+
+    $("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = $("login-status");
+      const btn = $("login-send-btn");
+      const email = $("login-email").value.trim().toLowerCase();
+
+      if (!email) {
+        setStatus(statusEl, "error", "Enter your Gmail address.");
+        return;
+      }
+
+      await sendSupabaseOtp(email, {}, statusEl, btn);
+    });
+  </script>
 </body>
 </html>
