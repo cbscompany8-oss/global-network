@@ -367,8 +367,17 @@
     .tier-9 .tier-swatch  { background: #2dd4bf; }
     .tier-10 .tier-swatch { background: #fde047; }
 
-    .tier-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tier-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .tier-price { font-size: 20px; font-weight: 800; }
+    .tier-meta { margin-top: 6px; font-size: 12px; color: #e4e4e7; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tier-chip {
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 600;
+    }
     .tier-badge {
       display: inline-block;
       margin-top: 4px;
@@ -496,7 +505,7 @@
         <button class="eye-btn" id="btn-toggle-bal" type="button" onclick="toggleBalance()" aria-label="Toggle balance">👁</button>
         <div class="balance-label">DOLLAR BALANCE</div>
         <div class="balance-amount" id="dollar-balance">$116.00</div>
-        <div class="tier-pill-dash" id="dashboard-tier-badge">Level 1 — Starter · $0.00</div>
+        <div class="tier-pill-dash" id="dashboard-tier-badge">Level 1 — Starter · ₦25,000</div>
       </div>
 
       <div class="action-grid">
@@ -514,11 +523,11 @@
         <div class="stat-card">
           <div class="stat-label">REFERRALS</div>
           <div class="stat-val" id="ref-balance-val">$11.00</div>
-          <p class="stat-sub" id="ref-count-sub">2 people referred</p>
+          <p class="stat-sub" id="ref-count-sub">2 people referred · 20% USD</p>
         </div>
         <div class="stat-card">
           <div class="stat-label">DAILY EARNING</div>
-          <div class="stat-val" id="dash-daily-val">$0.00</div>
+          <div class="stat-val" id="dash-daily-val">$2.00</div>
           <p class="stat-sub" id="dash-daily-parts">0 of 2 parts collected today</p>
         </div>
       </div>
@@ -710,7 +719,7 @@
       <div class="screen-card">
         <div class="eyebrow">REFERRAL PROGRAM</div>
         <h2 style="margin:6px 0 4px;">Invite Members</h2>
-        <p class="screen-body">Share your referral link so new members register under your account.</p>
+        <p class="screen-body">Share your referral link. Referrers earn 20% of the activated tier paid out in USD (baseline ₦1,500/$1).</p>
         <div class="info-list" style="margin:12px 0;">
           <div class="info-row">
             <span class="info-key">Your referral code</span>
@@ -761,6 +770,8 @@
     const SB_URL = "https://YOUR-PROJECT.supabase.co";
     const SB_KEY = "YOUR-ANON-KEY";
     const TELEGRAM_URL = "https://t.me/+7RC1HPeJ8nkwMmU0";
+    const REFERRAL_RATE = 0.20;
+    const REFERRAL_FX_NGN_PER_USD = 1500;
 
     let balanceHidden = false;
     let currentProofDataUrl = "";
@@ -772,21 +783,33 @@
 
     const MODULES = {
       telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
-      upgrade: ["ACCOUNT TIER", "Upgrade", "Passed and active levels stay listed without Activate. Pay to activate remaining levels."]
+      upgrade: ["ACCOUNT TIER", "Upgrade", "Prices are listed in Naira (₦). Pay with Naira, USDT, or BTC. Referrals earn 20% in USD."]
     };
 
     const UPGRADE_TIERS = [
-      { level: 1,  name: "Level 1 — Starter",   price: "$0.00",    accent: "tier-1",  bgClass: "tier-bg-1",  perks: "Basic daily assignments & referral link" },
-      { level: 2,  name: "Level 2 — Builder",   price: "$25.00",   accent: "tier-2",  bgClass: "tier-bg-2",  perks: "Higher referral rate & faster review queue" },
-      { level: 3,  name: "Level 3 — Pro",       price: "$60.00",   accent: "tier-3",  bgClass: "tier-bg-3",  perks: "Priority payouts & bonus assignment slots" },
-      { level: 4,  name: "Level 4 — Executive", price: "$120.00",  accent: "tier-4",  bgClass: "tier-bg-4",  perks: "VIP support & higher daily limits" },
-      { level: 5,  name: "Level 5 — Vanguard",  price: "$200.00",  accent: "tier-5",  bgClass: "tier-bg-5",  perks: "Expanded assignment slots" },
-      { level: 6,  name: "Level 6 — Sovereign", price: "$320.00",  accent: "tier-6",  bgClass: "tier-bg-6",  perks: "Fast-track escrow routing" },
-      { level: 7,  name: "Level 7 — Titan",     price: "$500.00",  accent: "tier-7",  bgClass: "tier-bg-7",  perks: "Boosted referral commission" },
-      { level: 8,  name: "Level 8 — Apex",      price: "$750.00",  accent: "tier-8",  bgClass: "tier-bg-8",  perks: "Dedicated helpdesk queue" },
-      { level: 9,  name: "Level 9 — Zenith",    price: "$1000.00", accent: "tier-9",  bgClass: "tier-bg-9",  perks: "High-volume payout limits" },
-      { level: 10, name: "Level 10 — Imperial", price: "$1500.00", accent: "tier-10", bgClass: "tier-bg-10", perks: "Maximum network tier & VIP perks" }
+      { level: 1,  name: "Level 1 — Starter",   priceNgn: 25000,   dailyUsd: 2,   accent: "tier-1",  bgClass: "tier-bg-1",  perks: "Basic daily assignments & referral link" },
+      { level: 2,  name: "Level 2 — Builder",   priceNgn: 50000,   dailyUsd: 4,   accent: "tier-2",  bgClass: "tier-bg-2",  perks: "Faster review queue & assignment slots" },
+      { level: 3,  name: "Level 3 — Pro",       priceNgn: 100000,  dailyUsd: 7,   accent: "tier-3",  bgClass: "tier-bg-3",  perks: "Priority payouts & bonus slots" },
+      { level: 4,  name: "Level 4 — Executive", priceNgn: 250000,  dailyUsd: 11,  accent: "tier-4",  bgClass: "tier-bg-4",  perks: "VIP support & higher limits" },
+      { level: 5,  name: "Level 5 — Vanguard",  priceNgn: 750000,  dailyUsd: 40,  accent: "tier-5",  bgClass: "tier-bg-5",  perks: "Expanded daily assignment capacity" },
+      { level: 6,  name: "Level 6 — Sovereign", priceNgn: 1200000, dailyUsd: 100, accent: "tier-6",  bgClass: "tier-bg-6",  perks: "Fast-track escrow routing" },
+      { level: 7,  name: "Level 7 — Titan",     priceNgn: 2000000, dailyUsd: 130, accent: "tier-7",  bgClass: "tier-bg-7",  perks: "High-tier priority desk" },
+      { level: 8,  name: "Level 8 — Apex",      priceNgn: 3500000, dailyUsd: 152, accent: "tier-8",  bgClass: "tier-bg-8",  perks: "Dedicated helpdesk support" },
+      { level: 9,  name: "Level 9 — Zenith",    priceNgn: 4800000, dailyUsd: 200, accent: "tier-9",  bgClass: "tier-bg-9",  perks: "High-volume payout limits" },
+      { level: 10, name: "Level 10 — Imperial", priceNgn: 6000000, dailyUsd: 360, accent: "tier-10", bgClass: "tier-bg-10", perks: "Maximum network tier & VIP perks" }
     ];
+
+    function formatNgn(amount) {
+      return "₦" + Number(amount || 0).toLocaleString("en-US");
+    }
+
+    function getReferralUsd(priceNgn) {
+      return (Number(priceNgn || 0) * REFERRAL_RATE) / REFERRAL_FX_NGN_PER_USD;
+    }
+
+    function formatUsd(amount) {
+      return "$" + Number(amount || 0).toFixed(2);
+    }
 
     (function captureIncomingReferral() {
       try {
@@ -843,12 +866,10 @@
       const tier = UPGRADE_TIERS.find(function (t) { return t.level === current; }) || UPGRADE_TIERS[0];
       const card = document.getElementById("dashboard-balance-card");
       const badge = document.getElementById("dashboard-tier-badge");
-      if (card) {
-        card.className = "balance-card " + tier.bgClass;
-      }
-      if (badge) {
-        badge.textContent = tier.name + " · " + tier.price;
-      }
+      const dailyVal = document.getElementById("dash-daily-val");
+      if (card) card.className = "balance-card " + tier.bgClass;
+      if (badge) badge.textContent = tier.name + " · " + formatNgn(tier.priceNgn);
+      if (dailyVal) dailyVal.textContent = formatUsd(tier.dailyUsd);
     }
 
     function activateTier(level) {
@@ -864,11 +885,12 @@
       if (!t) return renderUpgradeView();
       const card = document.querySelector("#view-module .screen-card");
       const refCode = "GN-ACT-" + t.level + "-" + Date.now().toString().slice(-5);
+      const refUsd = getReferralUsd(t.priceNgn);
 
       document.getElementById("module-eyebrow").textContent = "ACTIVATION PAYMENT";
-      document.getElementById("module-title").textContent = "Pay to Activate " + t.name;
+      document.getElementById("module-title").textContent = "Activate " + t.name;
       document.getElementById("module-body").textContent =
-        "Complete activation payment below. Once verified, your tier advances.";
+        "Listed price is in Naira (₦). Choose Naira, USDT, or BTC to complete activation.";
 
       const existingAction = document.getElementById("module-action-wrap");
       if (existingAction) existingAction.remove();
@@ -878,19 +900,20 @@
       wrap.innerHTML =
         '<div class="info-list">' +
           '<div class="info-row"><span class="info-key">Tier</span><span class="info-val">' + escapeHtml(t.name) + '</span></div>' +
-          '<div class="info-row"><span class="info-key">Activation Fee</span><span class="info-val">' + escapeHtml(t.price) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Listed Price (₦)</span><span class="info-val">' + escapeHtml(formatNgn(t.priceNgn)) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Daily Earning</span><span class="info-val">' + escapeHtml(formatUsd(t.dailyUsd)) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Referral Bonus (20% USD)</span><span class="info-val">' + escapeHtml(formatUsd(refUsd)) + '</span></div>' +
           '<div class="info-row"><span class="info-key">Reference</span><span class="info-val">' + escapeHtml(refCode) + '</span></div>' +
         '</div>' +
         '<div class="field"><label for="act-method">Payment method</label>' +
           '<select id="act-method">' +
-            '<option value="Dollar Balance">Dollar Balance (' + escapeHtml(realBalance) + ')</option>' +
-            '<option value="USDT (TRC20)">USDT (TRC20)</option>' +
-            '<option value="BTC">BTC</option>' +
-            '<option value="Naira Bank Transfer">Naira Bank Transfer</option>' +
+            '<option value="Naira">Naira Bank Transfer (' + escapeHtml(formatNgn(t.priceNgn)) + ')</option>' +
+            '<option value="USDT">USDT (≈ ' + escapeHtml(formatUsd(t.priceNgn / REFERRAL_FX_NGN_PER_USD)) + ')</option>' +
+            '<option value="BTC">BTC (≈ ' + escapeHtml(formatUsd(t.priceNgn / REFERRAL_FX_NGN_PER_USD)) + ')</option>' +
           '</select>' +
         '</div>' +
         '<div class="btn-row">' +
-          '<button class="btn-red" type="button" onclick="confirmTierPayment(' + t.level + ')">Pay ' + escapeHtml(t.price) + ' &amp; Activate</button>' +
+          '<button class="btn-red" type="button" onclick="confirmTierPayment(' + t.level + ')">Pay ' + escapeHtml(formatNgn(t.priceNgn)) + ' &amp; Activate</button>' +
           '<button class="btn-dark" type="button" onclick="renderUpgradeView()">Back to levels</button>' +
         '</div>';
       card.appendChild(wrap);
@@ -900,22 +923,20 @@
     function confirmTierPayment(level) {
       const target = UPGRADE_TIERS.find(function (t) { return t.level === level; });
       if (!target) return;
-      const numericPrice = Number(String(target.price).replace(/[^0-9.]/g, "")) || 0;
-      const currentBalance = Number(String(realBalance).replace(/[^0-9.]/g, "")) || 0;
-      const method = document.getElementById("act-method")?.value || "Dollar Balance";
-
-      if (method.indexOf("Dollar Balance") === 0 && numericPrice > currentBalance) {
-        alert("Insufficient Dollar Balance (" + realBalance + ") for " + target.name + " (" + target.price + ").");
-        return;
-      }
-
-      if (method.indexOf("Dollar Balance") === 0) {
-        realBalance = "$" + (currentBalance - numericPrice).toFixed(2);
-        document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
-        document.getElementById("sell-avail-bal").textContent = realBalance;
-      }
+      const method = document.getElementById("act-method")?.value || "Naira";
 
       localStorage.setItem("gn_tier_level", String(level));
+      const logItems = readJson("gn_tier_payments", []);
+      logItems.unshift({
+        level: target.level,
+        name: target.name,
+        priceNgn: target.priceNgn,
+        refUsd: getReferralUsd(target.priceNgn),
+        method: method,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem("gn_tier_payments", JSON.stringify(logItems));
+
       pendingTierTarget = null;
       applyDashboardTierTheme();
       renderUpgradeView();
@@ -941,15 +962,23 @@
         const isCurrent = t.level === current;
         const badgeClass = isPassed ? "tier-badge passed" : (isCurrent ? "tier-badge active" : "tier-badge");
         const badgeText = isPassed ? "Passed" : (isCurrent ? "Active Level" : "Remaining");
+        const refUsd = getReferralUsd(t.priceNgn);
         const actionBtn = t.level > current
-          ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Activate ' + escapeHtml(t.name) + ' (' + escapeHtml(t.price) + ')</button>'
+          ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Activate ' + escapeHtml(t.name) + ' (' + escapeHtml(formatNgn(t.priceNgn)) + ')</button>'
           : "";
 
         return (
           '<div class="tier-card ' + t.accent + '">' +
             '<div class="tier-top">' +
-              '<div><strong><span class="tier-swatch"></span>' + escapeHtml(t.name) + '</strong><div class="history-meta">' + escapeHtml(t.perks) + '</div></div>' +
-              '<div style="text-align:right;"><div class="tier-price">' + escapeHtml(t.price) + '</div><span class="' + badgeClass + '">' + badgeText + '</span></div>' +
+              '<div>' +
+                '<strong><span class="tier-swatch"></span>' + escapeHtml(t.name) + '</strong>' +
+                '<div class="history-meta">' + escapeHtml(t.perks) + '</div>' +
+                '<div class="tier-meta">' +
+                  '<span class="tier-chip">Daily: ' + escapeHtml(formatUsd(t.dailyUsd)) + '</span>' +
+                  '<span class="tier-chip">Ref (20%): ' + escapeHtml(formatUsd(refUsd)) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div style="text-align:right;"><div class="tier-price">' + escapeHtml(formatNgn(t.priceNgn)) + '</div><span class="' + badgeClass + '">' + badgeText + '</span></div>' +
             '</div>' +
             actionBtn +
           '</div>'
@@ -1168,6 +1197,13 @@
     function openSupportView() { setMsg("support-msg", "", false); renderTickets(); showOnlyView("view-support"); }
 
     function openHistoryView() {
+      const tierLogs = readJson("gn_tier_payments", []).map(function (p) {
+        return {
+          label: "Activation (" + p.name + " • " + p.method + ")",
+          detail: formatNgn(p.priceNgn) + " • Referral (20%): " + formatUsd(p.refUsd),
+          time: p.time
+        };
+      });
       const orders = readJson("gn_orders", []).map(function (o) {
         return { label: "Sell $ (" + o.method + " • " + o.status + ")", detail: "Order ID: " + o.id + " • $" + Number(o.amount).toFixed(2) + " • " + o.destination, time: o.createdAt };
       });
@@ -1178,7 +1214,7 @@
         return { label: "Issue (" + i.topic + ")", detail: (i.orderId ? "[" + i.orderId + "] " : "") + i.text, time: i.time };
       });
       const base = [{ label: "Referral Bonus", detail: document.getElementById("ref-balance-val").textContent + " • " + document.getElementById("ref-count-sub").textContent, time: "Account" }];
-      document.getElementById("history-list").innerHTML = orders.concat(assignments, issues, base).map(function (row) {
+      document.getElementById("history-list").innerHTML = tierLogs.concat(orders, assignments, issues, base).map(function (row) {
         const imgHtml = row.photo ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />' : "";
         return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
           imgHtml + '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
@@ -1290,7 +1326,7 @@
       document.getElementById("dollar-balance").textContent = realBalance;
       document.getElementById("sell-avail-bal").textContent = realBalance;
       document.getElementById("ref-balance-val").textContent = "$0.00";
-      document.getElementById("ref-count-sub").textContent = "0 people referred";
+      document.getElementById("ref-count-sub").textContent = "0 people referred · 20% USD";
       document.getElementById("welcome-name").textContent = "Signed out";
       document.getElementById("user-avatar").textContent = "G";
       applyDashboardTierTheme();
@@ -1320,7 +1356,7 @@
         document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
         document.getElementById("sell-avail-bal").textContent = realBalance;
         document.getElementById("ref-balance-val").textContent = "$" + Number(row.referral_balance_usd || 0).toFixed(2);
-        document.getElementById("ref-count-sub").textContent = refCount + (refCount === 1 ? " person referred" : " people referred");
+        document.getElementById("ref-count-sub").textContent = refCount + (refCount === 1 ? " person referred" : " people referred") + " · 20% USD";
       } catch (_) {}
     }
 
