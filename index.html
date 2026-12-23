@@ -94,6 +94,39 @@
       font-size: 16px;
     }
 
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+    .auth-tab {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #09090b;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      color: #fff;
+      border-color: var(--red);
+      background: rgba(224, 62, 62, 0.18);
+    }
+
+    .lock-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(224, 62, 62, 0.14);
+      border: 1px solid var(--red-border);
+      color: #fecaca;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
     .balance-card {
       position: relative;
       border-radius: 22px;
@@ -398,6 +431,7 @@
     .field input[type="number"],
     .field input[type="tel"],
     .field input[type="email"],
+    .field input[type="password"],
     .field select,
     .field textarea {
       width: 100%;
@@ -413,6 +447,7 @@
     .field input[type="number"],
     .field input[type="tel"],
     .field input[type="email"],
+    .field input[type="password"],
     .field select { height: 46px; padding: 0 12px; }
     .field textarea { min-height: 96px; resize: vertical; }
 
@@ -489,7 +524,90 @@
 </head>
 <body>
   <div class="app">
-    <section id="view-dashboard" class="view active">
+    <section id="view-auth" class="view">
+      <div class="screen-card">
+        <div class="eyebrow">GLOBAL NETWORK</div>
+        <h1 style="margin:6px 0 4px;font-size:24px;">Member Access</h1>
+        <p class="screen-body" id="auth-subtitle">Sign in to your account or register a new member profile.</p>
+
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" type="button" onclick="switchAuthTab('login')">Log in</button>
+          <button class="auth-tab" id="tab-register" type="button" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <form id="auth-login-form" onsubmit="submitLogin(event)">
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input id="login-email" type="email" placeholder="you@gmail.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" placeholder="Enter password" required />
+          </div>
+          <button class="btn-red" type="submit">Log in</button>
+        </form>
+
+        <form id="auth-register-form" onsubmit="submitRegister(event)" style="display:none;">
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" type="text" placeholder="Oladeji Hammed" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email address</label>
+            <input id="reg-email" type="email" placeholder="you@gmail.com" required />
+          </div>
+          <div class="field">
+            <label for="reg-phone">Phone number</label>
+            <input id="reg-phone" type="tel" placeholder="+234..." />
+          </div>
+          <div class="field">
+            <label for="reg-country">Country</label>
+            <input id="reg-country" type="text" value="Nigeria" />
+          </div>
+          <div class="field">
+            <label for="reg-ref">Referral code (optional)</label>
+            <input id="reg-ref" type="text" placeholder="e.g. member-gn" />
+          </div>
+          <div class="field">
+            <label for="reg-password">Create password</label>
+            <input id="reg-password" type="password" minlength="6" placeholder="At least 6 characters" required />
+          </div>
+          <button class="btn-red" type="submit">Register &amp; continue to activation</button>
+        </form>
+
+        <div class="sheet-msg" id="auth-msg"></div>
+      </div>
+    </section>
+
+    <section id="view-activation-lock" class="view">
+      <div class="screen-card">
+        <div class="eyebrow">DASHBOARD LOCKED</div>
+        <h1 style="margin:6px 0 4px;font-size:24px;">Account Activation Required</h1>
+        <div class="lock-banner">
+          Your dashboard is locked until your initial account activation is completed. Choose a tier below and pay with Naira, USDT, or BTC.
+        </div>
+        <div class="field">
+          <label for="lock-tier-select">Select initial activation tier</label>
+          <select id="lock-tier-select" onchange="updateLockPreview()"></select>
+        </div>
+        <div class="field">
+          <label for="lock-pay-method">Payment method</label>
+          <select id="lock-pay-method">
+            <option value="Naira">Naira Bank Transfer</option>
+            <option value="USDT">USDT</option>
+            <option value="BTC">BTC</option>
+          </select>
+        </div>
+        <div class="info-list" id="lock-summary"></div>
+        <div class="btn-row">
+          <button class="btn-red" type="button" id="lock-pay-btn" onclick="completeInitialActivation()">Pay &amp; Unlock Dashboard</button>
+          <button class="btn-outline-red" type="button" onclick="logoutFromProfile()">Log out</button>
+        </div>
+        <div class="sheet-msg" id="lock-msg"></div>
+      </div>
+    </section>
+
+    <section id="view-dashboard" class="view">
       <header class="top-bar">
         <div class="profile-left">
           <div class="avatar" id="user-avatar" onclick="openProfileView()">O</div>
@@ -498,7 +616,7 @@
             <h1 class="welcome-title" id="welcome-name">Welcome back, Oladeji</h1>
           </div>
         </div>
-        <button class="icon-btn" id="btn-logout" onclick="refreshDashboard()" aria-label="Refresh">↻</button>
+        <button class="icon-btn" id="btn-refresh" onclick="refreshDashboard()" aria-label="Refresh">↻</button>
       </header>
 
       <div class="balance-card tier-bg-1" id="dashboard-balance-card">
@@ -522,8 +640,8 @@
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-label">REFERRALS</div>
-          <div class="stat-val" id="ref-balance-val">$11.00</div>
-          <p class="stat-sub" id="ref-count-sub">2 people referred · 20% USD</p>
+          <div class="stat-val" id="ref-balance-val">$0.00</div>
+          <p class="stat-sub" id="ref-count-sub">New activations only · 20% USD</p>
         </div>
         <div class="stat-card">
           <div class="stat-label">DAILY EARNING</div>
@@ -545,7 +663,7 @@
 
         <div id="sell-step-form" style="display:none;">
           <div class="eyebrow">SELL DOLLAR</div>
-          <h2 style="margin:6px 0 4px;">How will you like to receive your payment?</h2>
+          <h2 style="margin:6px 0 4px;">How would you like to receive your payment?</h2>
           <p class="screen-body">Available balance: <strong id="sell-avail-bal">$116.00</strong></p>
 
           <div class="method-grid">
@@ -603,7 +721,7 @@
             </div>
 
             <div class="field">
-              <label for="sell-amount">How much to sell (USD)</label>
+              <label for="sell-amount">Amount to sell (USD)</label>
               <input id="sell-amount" type="number" min="1" step="0.01" placeholder="e.g. 50" required />
             </div>
 
@@ -625,7 +743,7 @@
             </div>
             <div class="btn-row">
               <button class="btn-red" type="button" onclick="cancelActiveOrder()">Cancel order</button>
-              <button class="btn-dark" type="button" onclick="traceOrderInSupport()">Trace / Report issue with Order ID</button>
+              <button class="btn-dark" type="button" onclick="traceOrderInSupport()">Trace or report issue with Order ID</button>
             </div>
           </div>
         </div>
@@ -668,7 +786,7 @@
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
         <div class="eyebrow">HELP DESK</div>
-        <h2 style="margin:6px 0 4px;">Type Your Issue</h2>
+        <h2 style="margin:6px 0 4px;">Report an Issue</h2>
         <p class="screen-body">Include your Order ID if you are tracing a withdrawal.</p>
         <form onsubmit="submitIssue(event)">
           <div class="field">
@@ -686,8 +804,8 @@
             <input id="issue-order-id" type="text" placeholder="e.g. GN-ORD-..." />
           </div>
           <div class="field">
-            <label for="issue-text">Your issue</label>
-            <textarea id="issue-text" placeholder="Type your issue here..." required></textarea>
+            <label for="issue-text">Description</label>
+            <textarea id="issue-text" placeholder="Describe your issue here..." required></textarea>
           </div>
           <button class="btn-red" type="submit">Send issue</button>
         </form>
@@ -719,7 +837,9 @@
       <div class="screen-card">
         <div class="eyebrow">REFERRAL PROGRAM</div>
         <h2 style="margin:6px 0 4px;">Invite Members</h2>
-        <p class="screen-body">Share your referral link. Referrers earn 20% of the activated tier paid out in USD (baseline ₦1,500/$1).</p>
+        <p class="screen-body">
+          Share your referral link. You earn 20% in USD (baseline ₦1,500/$1) only when a new member completes initial activation—not on later tier upgrades.
+        </p>
         <div class="info-list" style="margin:12px 0;">
           <div class="info-row">
             <span class="info-key">Your referral code</span>
@@ -743,10 +863,11 @@
         <p style="margin:0;color:var(--muted);font-size:14px;">Information submitted when registering your account.</p>
         <div class="info-list">
           <div class="info-row"><span class="info-key">Full name</span><span class="info-val" id="info-name">Oladeji Hammed</span></div>
-          <div class="info-row"><span class="info-key">Gmail address</span><span class="info-val" id="info-email">oladejihammed918@gmail.com</span></div>
+          <div class="info-row"><span class="info-key">Email address</span><span class="info-val" id="info-email">oladejihammed918@gmail.com</span></div>
           <div class="info-row"><span class="info-key">Phone number</span><span class="info-val" id="info-phone">Not provided</span></div>
           <div class="info-row"><span class="info-key">Country</span><span class="info-val" id="info-country">Nigeria</span></div>
           <div class="info-row"><span class="info-key">Referral code</span><span class="info-val" id="info-ref">None</span></div>
+          <div class="info-row"><span class="info-key">Activation status</span><span class="info-val" id="info-activated">Activated</span></div>
         </div>
         <form onsubmit="saveTwoFactor(event)">
           <div class="twofa-row">
@@ -783,7 +904,7 @@
 
     const MODULES = {
       telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
-      upgrade: ["ACCOUNT TIER", "Upgrade", "Prices are listed in Naira (₦). Pay with Naira, USDT, or BTC. Referrals earn 20% in USD."]
+      upgrade: ["ACCOUNT TIER", "Upgrade", "Prices are listed in Naira (₦). Pay with Naira, USDT, or BTC. Referral rewards apply only to initial activations, not upgrades."]
     };
 
     const UPGRADE_TIERS = [
@@ -825,19 +946,237 @@
       } catch (_) { return fallback; }
     }
 
+    function isAccountActivated() {
+      return localStorage.getItem("gn_account_activated") === "1";
+    }
+
     function showOnlyView(id) {
       document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
       document.getElementById(id).classList.add("active");
       window.scrollTo(0, 0);
     }
 
-    function openDashboardView() { showOnlyView("view-dashboard"); }
+    function openAuthView(tab, message) {
+      switchAuthTab(tab || "login");
+      const incomingRef = localStorage.getItem("gn_incoming_ref") || "";
+      if (incomingRef && !document.getElementById("reg-ref").value) {
+        document.getElementById("reg-ref").value = incomingRef;
+      }
+      setMsg("auth-msg", message || "", false);
+      showOnlyView("view-auth");
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab !== "register";
+      document.getElementById("tab-login").classList.toggle("active", isLogin);
+      document.getElementById("tab-register").classList.toggle("active", !isLogin);
+      document.getElementById("auth-login-form").style.display = isLogin ? "block" : "none";
+      document.getElementById("auth-register-form").style.display = isLogin ? "none" : "block";
+      document.getElementById("auth-subtitle").textContent = isLogin
+        ? "Sign in with your email and password."
+        : "Register a new account. Dashboard access unlocks after initial activation.";
+    }
+
+    function populateActivationLockView() {
+      const select = document.getElementById("lock-tier-select");
+      select.innerHTML = UPGRADE_TIERS.map(function (t) {
+        return '<option value="' + t.level + '">' + escapeHtml(t.name) + ' — ' + escapeHtml(formatNgn(t.priceNgn)) + '</option>';
+      }).join("");
+      updateLockPreview();
+    }
+
+    function updateLockPreview() {
+      const level = Number(document.getElementById("lock-tier-select")?.value || 1);
+      const tier = UPGRADE_TIERS.find(function (t) { return t.level === level; }) || UPGRADE_TIERS[0];
+      const refUsd = getReferralUsd(tier.priceNgn);
+      const alreadyCredited = localStorage.getItem("gn_referral_credited") === "1";
+      const refDisplay = alreadyCredited ? "$0.00 (already credited)" : formatUsd(refUsd);
+
+      document.getElementById("lock-summary").innerHTML =
+        '<div class="info-row"><span class="info-key">Tier</span><span class="info-val">' + escapeHtml(tier.name) + '</span></div>' +
+        '<div class="info-row"><span class="info-key">Activation Fee</span><span class="info-val">' + escapeHtml(formatNgn(tier.priceNgn)) + '</span></div>' +
+        '<div class="info-row"><span class="info-key">Daily Earning</span><span class="info-val">' + escapeHtml(formatUsd(tier.dailyUsd)) + '</span></div>' +
+        '<div class="info-row"><span class="info-key">Referral Bonus (20% USD)</span><span class="info-val">' + escapeHtml(refDisplay) + '</span></div>';
+      document.getElementById("lock-pay-btn").textContent = "Pay " + formatNgn(tier.priceNgn) + " & Unlock Dashboard";
+    }
+
+    function openActivationLockView(message) {
+      populateActivationLockView();
+      setMsg("lock-msg", message || "", false);
+      showOnlyView("view-activation-lock");
+    }
+
+    function completeInitialActivation() {
+      const level = Number(document.getElementById("lock-tier-select")?.value || 1);
+      const method = document.getElementById("lock-pay-method")?.value || "Naira";
+      const tier = UPGRADE_TIERS.find(function (t) { return t.level === level; }) || UPGRADE_TIERS[0];
+
+      localStorage.setItem("gn_account_activated", "1");
+      localStorage.setItem("gn_tier_level", String(tier.level));
+
+      const refCode = (readJson("gn_registration", {})?.referral_code || localStorage.getItem("gn_incoming_ref") || "").trim();
+      let earnedUsd = 0;
+      if (refCode && refCode.toLowerCase() !== "none" && localStorage.getItem("gn_referral_credited") !== "1") {
+        earnedUsd = getReferralUsd(tier.priceNgn);
+        localStorage.setItem("gn_referral_credited", "1");
+        localStorage.setItem("gn_referral_earned_usd", String(earnedUsd));
+      }
+
+      const logs = readJson("gn_tier_payments", []);
+      logs.unshift({
+        type: "Initial Activation",
+        name: tier.name,
+        priceNgn: tier.priceNgn,
+        refUsd: earnedUsd,
+        method: method,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem("gn_tier_payments", JSON.stringify(logs));
+
+      hydrateProfile();
+      applyDashboardTierTheme();
+      showOnlyView("view-dashboard");
+    }
+
+    function isSupabaseConfigured() {
+      return SB_URL.indexOf("YOUR-PROJECT") === -1 && SB_KEY.indexOf("YOUR-ANON-KEY") === -1;
+    }
+
+    async function submitLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      setMsg("auth-msg", "Signing in...", false);
+
+      if (isSupabaseConfigured()) {
+        try {
+          const res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SB_KEY },
+            body: JSON.stringify({ email: email, password: password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.access_token) {
+            setMsg("auth-msg", data.error_description || data.msg || "Invalid email or password.", true);
+            return;
+          }
+          localStorage.setItem("gn_session", JSON.stringify(data));
+          localStorage.setItem("gn_logged_out", "0");
+          hydrateProfile();
+          applyDashboardTierTheme();
+          await syncLiveBalancesFromSupabase();
+          if (!isAccountActivated()) {
+            openActivationLockView("Your account is not activated yet. Complete initial activation to access your dashboard.");
+            return;
+          }
+          showOnlyView("view-dashboard");
+          return;
+        } catch (_) {
+          setMsg("auth-msg", "Network error while signing in.", true);
+          return;
+        }
+      }
+
+      const savedReg = readJson("gn_registration", {});
+      const nameFromEmail = email.split("@")[0] || "Member";
+      localStorage.setItem("gn_registration", JSON.stringify({
+        full_name: savedReg.full_name || nameFromEmail,
+        email: email,
+        phone: savedReg.phone || "Not provided",
+        country: savedReg.country || "Nigeria",
+        referral_code: savedReg.referral_code || localStorage.getItem("gn_incoming_ref") || "None"
+      }));
+      localStorage.setItem("gn_session", JSON.stringify({ user: { email: email } }));
+      localStorage.setItem("gn_logged_out", "0");
+      hydrateProfile();
+      applyDashboardTierTheme();
+      if (!isAccountActivated()) {
+        openActivationLockView("Complete your initial activation payment to unlock the dashboard.");
+        return;
+      }
+      showOnlyView("view-dashboard");
+    }
+
+    async function submitRegister(event) {
+      event.preventDefault();
+      const fullName = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim() || "Not provided";
+      const country = document.getElementById("reg-country").value.trim() || "Nigeria";
+      const refCode = document.getElementById("reg-ref").value.trim() || localStorage.getItem("gn_incoming_ref") || "None";
+      const password = document.getElementById("reg-password").value;
+      setMsg("auth-msg", "Creating account...", false);
+
+      const regPayload = { full_name: fullName, email: email, phone: phone, country: country, referral_code: refCode };
+      localStorage.setItem("gn_registration", JSON.stringify(regPayload));
+      localStorage.setItem("gn_account_activated", "0");
+      localStorage.removeItem("gn_referral_credited");
+      localStorage.removeItem("gn_referral_earned_usd");
+
+      if (isSupabaseConfigured()) {
+        try {
+          const res = await fetch(SB_URL + "/auth/v1/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SB_KEY },
+            body: JSON.stringify({
+              email: email,
+              password: password,
+              data: { full_name: fullName, phone: phone, country: country, referral_code: refCode }
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setMsg("auth-msg", data.msg || data.error_description || "Registration failed.", true);
+            return;
+          }
+          if (data.access_token) {
+            localStorage.setItem("gn_session", JSON.stringify(data));
+            localStorage.setItem("gn_logged_out", "0");
+            hydrateProfile();
+            openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
+          } else {
+            switchAuthTab("login");
+            document.getElementById("login-email").value = email;
+            setMsg("auth-msg", "Account created. Verify your email, then log in to complete activation.", false);
+          }
+          return;
+        } catch (_) {
+          setMsg("auth-msg", "Network error while registering.", true);
+          return;
+        }
+      }
+
+      localStorage.setItem("gn_session", JSON.stringify({ user: { email: email, user_metadata: regPayload } }));
+      localStorage.setItem("gn_logged_out", "0");
+      hydrateProfile();
+      openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
+    }
+
+    function openDashboardView() {
+      if (localStorage.getItem("gn_logged_out") === "1") {
+        openAuthView("login", "Please log in or register to continue.");
+        return;
+      }
+      if (!isAccountActivated()) {
+        openActivationLockView("Your dashboard is locked until initial activation is completed.");
+        return;
+      }
+      showOnlyView("view-dashboard");
+    }
 
     function refreshDashboard() {
-      openDashboardView();
+      if (localStorage.getItem("gn_logged_out") === "1") {
+        openAuthView("login", "Please log in or register.");
+        return;
+      }
+      if (!isAccountActivated()) {
+        openActivationLockView("Your dashboard is locked until initial activation is completed.");
+        return;
+      }
       hydrateProfile();
       applyDashboardTierTheme();
       syncLiveBalancesFromSupabase();
+      showOnlyView("view-dashboard");
     }
 
     function escapeHtml(str) {
@@ -867,9 +1206,12 @@
       const card = document.getElementById("dashboard-balance-card");
       const badge = document.getElementById("dashboard-tier-badge");
       const dailyVal = document.getElementById("dash-daily-val");
+      const refEarned = Number(localStorage.getItem("gn_referral_earned_usd") || "0");
+
       if (card) card.className = "balance-card " + tier.bgClass;
       if (badge) badge.textContent = tier.name + " · " + formatNgn(tier.priceNgn);
       if (dailyVal) dailyVal.textContent = formatUsd(tier.dailyUsd);
+      document.getElementById("ref-balance-val").textContent = formatUsd(refEarned);
     }
 
     function activateTier(level) {
@@ -884,13 +1226,12 @@
       const t = pendingTierTarget;
       if (!t) return renderUpgradeView();
       const card = document.querySelector("#view-module .screen-card");
-      const refCode = "GN-ACT-" + t.level + "-" + Date.now().toString().slice(-5);
-      const refUsd = getReferralUsd(t.priceNgn);
+      const refCode = "GN-UPG-" + t.level + "-" + Date.now().toString().slice(-5);
 
-      document.getElementById("module-eyebrow").textContent = "ACTIVATION PAYMENT";
-      document.getElementById("module-title").textContent = "Activate " + t.name;
+      document.getElementById("module-eyebrow").textContent = "ACTIVATION & UPGRADE PAYMENT";
+      document.getElementById("module-title").textContent = t.name;
       document.getElementById("module-body").textContent =
-        "Listed price is in Naira (₦). Choose Naira, USDT, or BTC to complete activation.";
+        "Would you like to make your payment to both activate and upgrade to " + t.name + "? Referral commissions do not apply to upgrades.";
 
       const existingAction = document.getElementById("module-action-wrap");
       if (existingAction) existingAction.remove();
@@ -899,10 +1240,10 @@
       wrap.id = "module-action-wrap";
       wrap.innerHTML =
         '<div class="info-list">' +
-          '<div class="info-row"><span class="info-key">Tier</span><span class="info-val">' + escapeHtml(t.name) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Target Tier</span><span class="info-val">' + escapeHtml(t.name) + '</span></div>' +
           '<div class="info-row"><span class="info-key">Listed Price (₦)</span><span class="info-val">' + escapeHtml(formatNgn(t.priceNgn)) + '</span></div>' +
           '<div class="info-row"><span class="info-key">Daily Earning</span><span class="info-val">' + escapeHtml(formatUsd(t.dailyUsd)) + '</span></div>' +
-          '<div class="info-row"><span class="info-key">Referral Bonus (20% USD)</span><span class="info-val">' + escapeHtml(formatUsd(refUsd)) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Referral Bonus</span><span class="info-val">$0.00 (Upgrades excluded)</span></div>' +
           '<div class="info-row"><span class="info-key">Reference</span><span class="info-val">' + escapeHtml(refCode) + '</span></div>' +
         '</div>' +
         '<div class="field"><label for="act-method">Payment method</label>' +
@@ -913,7 +1254,7 @@
           '</select>' +
         '</div>' +
         '<div class="btn-row">' +
-          '<button class="btn-red" type="button" onclick="confirmTierPayment(' + t.level + ')">Pay ' + escapeHtml(formatNgn(t.priceNgn)) + ' &amp; Activate</button>' +
+          '<button class="btn-red" type="button" onclick="confirmTierPayment(' + t.level + ')">Yes, Pay ' + escapeHtml(formatNgn(t.priceNgn)) + ' to Activate &amp; Upgrade</button>' +
           '<button class="btn-dark" type="button" onclick="renderUpgradeView()">Back to levels</button>' +
         '</div>';
       card.appendChild(wrap);
@@ -925,13 +1266,15 @@
       if (!target) return;
       const method = document.getElementById("act-method")?.value || "Naira";
 
+      localStorage.setItem("gn_account_activated", "1");
       localStorage.setItem("gn_tier_level", String(level));
+
       const logItems = readJson("gn_tier_payments", []);
       logItems.unshift({
-        level: target.level,
+        type: "Upgrade",
         name: target.name,
         priceNgn: target.priceNgn,
-        refUsd: getReferralUsd(target.priceNgn),
+        refUsd: 0,
         method: method,
         time: new Date().toLocaleString()
       });
@@ -962,9 +1305,8 @@
         const isCurrent = t.level === current;
         const badgeClass = isPassed ? "tier-badge passed" : (isCurrent ? "tier-badge active" : "tier-badge");
         const badgeText = isPassed ? "Passed" : (isCurrent ? "Active Level" : "Remaining");
-        const refUsd = getReferralUsd(t.priceNgn);
         const actionBtn = t.level > current
-          ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Activate ' + escapeHtml(t.name) + ' (' + escapeHtml(formatNgn(t.priceNgn)) + ')</button>'
+          ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Activate &amp; Upgrade · ' + escapeHtml(formatNgn(t.priceNgn)) + '</button>'
           : "";
 
         return (
@@ -975,7 +1317,7 @@
                 '<div class="history-meta">' + escapeHtml(t.perks) + '</div>' +
                 '<div class="tier-meta">' +
                   '<span class="tier-chip">Daily: ' + escapeHtml(formatUsd(t.dailyUsd)) + '</span>' +
-                  '<span class="tier-chip">Ref (20%): ' + escapeHtml(formatUsd(refUsd)) + '</span>' +
+                  '<span class="tier-chip">Upgrade Ref: $0.00</span>' +
                 '</div>' +
               '</div>' +
               '<div style="text-align:right;"><div class="tier-price">' + escapeHtml(formatNgn(t.priceNgn)) + '</div><span class="' + badgeClass + '">' + badgeText + '</span></div>' +
@@ -1168,7 +1510,7 @@
       const formEl = document.getElementById("assignment-form");
       const statusEl = document.getElementById("assignment-status-body");
 
-      if (SB_URL.indexOf("YOUR-PROJECT") !== -1) {
+      if (!isSupabaseConfigured()) {
         formEl.style.display = "none";
         statusEl.textContent = "Assignment is locked until an admin publishes a new assignment and notifies members by email.";
         return;
@@ -1199,8 +1541,8 @@
     function openHistoryView() {
       const tierLogs = readJson("gn_tier_payments", []).map(function (p) {
         return {
-          label: "Activation (" + p.name + " • " + p.method + ")",
-          detail: formatNgn(p.priceNgn) + " • Referral (20%): " + formatUsd(p.refUsd),
+          label: (p.type || "Activation") + " (" + p.name + " • " + p.method + ")",
+          detail: formatNgn(p.priceNgn) + " • Referral (20%): " + formatUsd(p.refUsd || 0),
           time: p.time
         };
       });
@@ -1213,7 +1555,7 @@
       const issues = readJson("gn_issues", []).map(function (i) {
         return { label: "Issue (" + i.topic + ")", detail: (i.orderId ? "[" + i.orderId + "] " : "") + i.text, time: i.time };
       });
-      const base = [{ label: "Referral Bonus", detail: document.getElementById("ref-balance-val").textContent + " • " + document.getElementById("ref-count-sub").textContent, time: "Account" }];
+      const base = [{ label: "Referral Bonus", detail: document.getElementById("ref-balance-val").textContent + " • New activations only", time: "Account" }];
       document.getElementById("history-list").innerHTML = tierLogs.concat(orders, assignments, issues, base).map(function (row) {
         const imgHtml = row.photo ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />' : "";
         return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
@@ -1292,6 +1634,7 @@
       document.getElementById("info-phone").textContent = reg?.phone || meta.phone || "Not provided";
       document.getElementById("info-country").textContent = reg?.country || meta.country || "Nigeria";
       document.getElementById("info-ref").textContent = reg?.referral_code || meta.referral_code || localStorage.getItem("gn_incoming_ref") || "None";
+      document.getElementById("info-activated").textContent = isAccountActivated() ? "Activated" : "Locked (Pending activation)";
 
       const firstName = fullName.trim().split(/\s+/)[0] || "Oladeji";
       document.getElementById("welcome-name").textContent = "Welcome back, " + firstName;
@@ -1309,7 +1652,7 @@
     async function logoutFromProfile() {
       const session = readJson("gn_session", null);
       try {
-        if (session && session.access_token && SB_URL.indexOf("YOUR-PROJECT") === -1) {
+        if (session && session.access_token && isSupabaseConfigured()) {
           await fetch(SB_URL + "/auth/v1/logout", {
             method: "POST",
             headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
@@ -1319,19 +1662,10 @@
 
       localStorage.removeItem("gn_session");
       localStorage.removeItem("gn_profile_remote");
-      localStorage.removeItem("gn_tier_level");
+      localStorage.setItem("gn_logged_out", "1");
       pendingTierTarget = null;
       balanceHidden = false;
-      realBalance = "$0.00";
-      document.getElementById("dollar-balance").textContent = realBalance;
-      document.getElementById("sell-avail-bal").textContent = realBalance;
-      document.getElementById("ref-balance-val").textContent = "$0.00";
-      document.getElementById("ref-count-sub").textContent = "0 people referred · 20% USD";
-      document.getElementById("welcome-name").textContent = "Signed out";
-      document.getElementById("user-avatar").textContent = "G";
-      applyDashboardTierTheme();
-      setMsg("profile-msg", "Logged out.", false);
-      showOnlyView("view-dashboard");
+      openAuthView("login", "You have been logged out. Log in or register to continue.");
     }
 
     function toggleBalance() {
@@ -1341,22 +1675,25 @@
 
     async function syncLiveBalancesFromSupabase() {
       const session = readJson("gn_session", null);
-      if (!session?.access_token || !session?.user?.id || SB_URL.indexOf("YOUR-PROJECT") !== -1) return;
+      if (!session?.access_token || !session?.user?.id || !isSupabaseConfigured()) return;
       try {
         const res = await fetch(
-          SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count",
+          SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count,is_activated",
           { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }
         );
         const rows = await res.json();
         const row = Array.isArray(rows) ? rows[0] : null;
         if (!row) return;
         localStorage.setItem("gn_profile_remote", JSON.stringify(row));
+        if (typeof row.is_activated === "boolean") {
+          localStorage.setItem("gn_account_activated", row.is_activated ? "1" : "0");
+        }
         realBalance = "$" + Number(row.dollar_balance_usd || 0).toFixed(2);
         const refCount = Number(row.referred_count || 0);
         document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
         document.getElementById("sell-avail-bal").textContent = realBalance;
         document.getElementById("ref-balance-val").textContent = "$" + Number(row.referral_balance_usd || 0).toFixed(2);
-        document.getElementById("ref-count-sub").textContent = refCount + (refCount === 1 ? " person referred" : " people referred") + " · 20% USD";
+        document.getElementById("ref-count-sub").textContent = refCount + (refCount === 1 ? " new activation" : " new activations") + " · 20% USD";
       } catch (_) {}
     }
 
@@ -1403,7 +1740,7 @@
       localStorage.setItem("gn_2fa", String(enabled));
       try {
         const session = readJson("gn_session", null);
-        if (session && session.access_token && SB_URL.indexOf("YOUR-PROJECT") === -1) {
+        if (session && session.access_token && isSupabaseConfigured()) {
           await fetch(SB_URL + "/auth/v1/user", {
             method: "PUT",
             headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
@@ -1414,9 +1751,21 @@
       setMsg("profile-msg", "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".", false);
     }
 
-    hydrateProfile();
-    applyDashboardTierTheme();
-    syncLiveBalancesFromSupabase();
+    (function initApp() {
+      hydrateProfile();
+      applyDashboardTierTheme();
+      syncLiveBalancesFromSupabase();
+
+      if (localStorage.getItem("gn_logged_out") === "1") {
+        openAuthView("login", "You are signed out. Log in or register to continue.");
+        return;
+      }
+      if (!isAccountActivated()) {
+        openActivationLockView("Your dashboard is locked until initial activation is completed.");
+        return;
+      }
+      showOnlyView("view-dashboard");
+    })();
   </script>
 </body>
 </html>
