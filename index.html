@@ -196,11 +196,26 @@
     }
 
     .screen-body {
-      margin: 12px 0 0;
-      font-size: 15px;
+      margin: 10px 0 16px;
+      font-size: 14px;
       line-height: 1.55;
-      color: #e4e4e7;
+      color: #d4d4d8;
     }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #09090b;
+      color: #fff;
+      padding: 12px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .field input, .field select { height: 46px; padding: 0 12px; }
+    .field textarea { min-height: 108px; resize: vertical; }
 
     .link-box {
       margin: 14px 0;
@@ -213,7 +228,9 @@
       word-break: break-all;
     }
 
-    .btn-row { display: grid; gap: 10px; margin-top: 14px; }
+    .btn-row { display: grid; gap: 10px; margin-top: 12px; }
+    .btn-red { width: 100%; height: 48px; border-radius: 12px; border: 0; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-dark { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--border); background: #18181b; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
 
     .info-list { display: grid; gap: 10px; margin: 14px 0 18px; }
     .info-row {
@@ -229,9 +246,18 @@
     }
     .twofa-label { font-size: 14px; font-weight: 600; }
     .twofa-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .btn-red { width: 100%; height: 48px; border-radius: 12px; border: 0; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
-    .btn-dark { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--border); background: #18181b; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
-    .sheet-msg { margin-top: 12px; font-size: 13px; color: #fca5a5; min-height: 18px; }
+
+    .history-list { display: grid; gap: 10px; margin-top: 14px; }
+    .history-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .history-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .sheet-msg { margin-top: 12px; font-size: 13px; color: #86efac; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -256,10 +282,10 @@
       </div>
 
       <div class="action-grid">
-        <button class="action-tile" type="button" onclick="openModuleView('tasks')"><span class="tile-icon">▦</span><span>Tasks</span></button>
+        <button class="action-tile" type="button" onclick="openTasksView()"><span class="tile-icon">▦</span><span>Tasks</span></button>
         <button class="action-tile" type="button" onclick="openModuleView('sell')"><span class="tile-icon">$</span><span>Sell $</span></button>
-        <button class="action-tile" type="button" onclick="openModuleView('support')"><span class="tile-icon">✉</span><span>Support</span></button>
-        <button class="action-tile" type="button" onclick="openModuleView('history')"><span class="tile-icon">↺</span><span>History</span></button>
+        <button class="action-tile" type="button" onclick="openSupportView()"><span class="tile-icon">✉</span><span>Support</span></button>
+        <button class="action-tile" type="button" onclick="openHistoryView()"><span class="tile-icon">↺</span><span>History</span></button>
         <button class="action-tile" type="button" onclick="openModuleView('telegram')"><span class="tile-icon">✈</span><span>Telegram</span></button>
         <button class="action-tile" type="button" onclick="openModuleView('upgrade')"><span class="tile-icon">↑</span><span>Upgrade</span></button>
         <button class="action-tile" type="button" onclick="openInviteView()"><span class="tile-icon">+</span><span>Invite</span></button>
@@ -274,13 +300,78 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">DAILY EARNING</div>
-          <div class="stat-val">$0.00</div>
-          <p class="stat-sub">0 of 2 parts collected today</p>
+          <div class="stat-val" id="dash-daily-val">$0.00</div>
+          <p class="stat-sub" id="dash-daily-parts">0 of 2 parts collected today</p>
         </div>
       </div>
     </section>
 
-    <!-- Dedicated Module Screen -->
+    <!-- Tasks / Submit Assignment Screen -->
+    <section id="view-tasks" class="view">
+      <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
+      <div class="screen-card">
+        <div class="eyebrow">DAILY ASSIGNMENTS</div>
+        <h2 style="margin:6px 0 4px;">Submit Assignment</h2>
+        <p class="screen-body">Complete your daily assignment and submit your link or proof below.</p>
+        <form onsubmit="submitAssignment(event)">
+          <div class="field">
+            <label for="task-part">Assignment part</label>
+            <select id="task-part">
+              <option value="Part 1">Part 1</option>
+              <option value="Part 2">Part 2</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="task-proof">Submission link or notes</label>
+            <textarea id="task-proof" placeholder="Paste your submission link or describe completed work..." required></textarea>
+          </div>
+          <button class="btn-red" type="submit">Submit assignment</button>
+        </form>
+        <div class="sheet-msg" id="task-msg"></div>
+        <div class="history-list" id="task-submissions"></div>
+      </div>
+    </section>
+
+    <!-- Support / Report Issue Screen -->
+    <section id="view-support" class="view">
+      <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
+      <div class="screen-card">
+        <div class="eyebrow">HELP DESK</div>
+        <h2 style="margin:6px 0 4px;">Type Your Issue</h2>
+        <p class="screen-body">Describe any account, verification, referral, or payout issue.</p>
+        <form onsubmit="submitIssue(event)">
+          <div class="field">
+            <label for="issue-topic">Issue category</label>
+            <select id="issue-topic">
+              <option value="Account / Login">Account / Login</option>
+              <option value="Assignment Review">Assignment Review</option>
+              <option value="Payout / Sell $">Payout / Sell $</option>
+              <option value="Referral Link">Referral Link</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="issue-text">Your issue</label>
+            <textarea id="issue-text" placeholder="Type your issue here..." required></textarea>
+          </div>
+          <button class="btn-red" type="submit">Send issue</button>
+        </form>
+        <div class="sheet-msg" id="support-msg"></div>
+        <div class="history-list" id="support-tickets"></div>
+      </div>
+    </section>
+
+    <!-- History Screen -->
+    <section id="view-history" class="view">
+      <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
+      <div class="screen-card">
+        <div class="eyebrow">ACTIVITY LOG</div>
+        <h2 style="margin:6px 0 4px;">History</h2>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- Generic Module Screen -->
     <section id="view-module" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -290,7 +381,7 @@
       </div>
     </section>
 
-    <!-- Dedicated Invite / Referral Link Screen -->
+    <!-- Invite / Referral Link Screen -->
     <section id="view-invite" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -306,7 +397,7 @@
       </div>
     </section>
 
-    <!-- Dedicated Profile Screen -->
+    <!-- Profile Screen -->
     <section id="view-profile" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -345,13 +436,19 @@
     const realBalance = "$116.00";
 
     const MODULES = {
-      tasks: ["DAILY TASKS", "Tasks", "2 daily earning parts available. Complete assigned checks to claim your payout."],
       sell: ["PAYOUTS", "Sell $", "Available balance: $116.00. Submit a withdrawal or escrow transfer request from your account."],
-      support: ["HELP DESK", "Support", "Need help with verification or payouts? Reach out via the official support desk."],
-      history: ["ACTIVITY", "History", "Recent activity: Referral bonus ($11.00) • 2 people referred."],
       telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
       upgrade: ["ACCOUNT TIER", "Upgrade", "Account tier upgrades are managed through your member portal."]
     };
+
+    function readJson(key, fallback) {
+      try {
+        const val = JSON.parse(localStorage.getItem(key) || "null");
+        return val ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
 
     function showOnlyView(id) {
       document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
@@ -359,13 +456,82 @@
       window.scrollTo(0, 0);
     }
 
-    function openDashboardView() {
-      showOnlyView("view-dashboard");
+    function openDashboardView() { showOnlyView("view-dashboard"); }
+
+    function renderSubmissions() {
+      const items = readJson("gn_assignments", []);
+      const el = document.getElementById("task-submissions");
+      if (!items.length) {
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = items.map(function (it) {
+        return '<div class="history-item"><strong>' + escapeHtml(it.part) + '</strong>: ' + escapeHtml(it.proof) +
+          '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
+      }).join("");
+    }
+
+    function renderTickets() {
+      const items = readJson("gn_issues", []);
+      const el = document.getElementById("support-tickets");
+      if (!items.length) {
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = items.map(function (it) {
+        return '<div class="history-item"><strong>' + escapeHtml(it.topic) + '</strong>: ' + escapeHtml(it.text) +
+          '<div class="history-meta">' + escapeHtml(it.time) + ' • Open</div></div>';
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openTasksView() {
+      document.getElementById("task-msg").textContent = "";
+      renderSubmissions();
+      showOnlyView("view-tasks");
+    }
+
+    function openSupportView() {
+      document.getElementById("support-msg").textContent = "";
+      renderTickets();
+      showOnlyView("view-support");
+    }
+
+    function openHistoryView() {
+      const assignments = readJson("gn_assignments", []).map(function (a) {
+        return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time };
+      });
+      const issues = readJson("gn_issues", []).map(function (i) {
+        return { label: "Issue (" + i.topic + ")", detail: i.text, time: i.time };
+      });
+      const base = [{ label: "Referral Bonus", detail: "$11.00 • 2 people referred", time: "Account" }];
+      const combined = assignments.concat(issues, base);
+
+      document.getElementById("history-list").innerHTML = combined.map(function (row) {
+        return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
+          '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
+      }).join("");
+      showOnlyView("view-history");
+    }
+
+    function openModuleView(key) {
+      const item = MODULES[key] || ["MODULE", "Module", "Ready."];
+      document.getElementById("module-eyebrow").textContent = item[0];
+      document.getElementById("module-title").textContent = item[1];
+      document.getElementById("module-body").textContent = item[2];
+      showOnlyView("view-module");
     }
 
     function getReferralLink() {
-      const reg = JSON.parse(localStorage.getItem("gn_registration") || "null");
-      const session = JSON.parse(localStorage.getItem("gn_session") || "null");
+      const reg = readJson("gn_registration", null);
+      const session = readJson("gn_session", null);
       const rawCode =
         reg?.referral_code ||
         session?.user?.user_metadata?.referral_code ||
@@ -398,41 +564,35 @@
       }
     }
 
-    function openModuleView(key) {
-      const item = MODULES[key] || ["MODULE", "Module", "Ready."];
-      document.getElementById("module-eyebrow").textContent = item[0];
-      document.getElementById("module-title").textContent = item[1];
-      document.getElementById("module-body").textContent = item[2];
-      showOnlyView("view-module");
-    }
-
     function hydrateProfile() {
-      try {
-        const reg = JSON.parse(localStorage.getItem("gn_registration") || "null");
-        const session = JSON.parse(localStorage.getItem("gn_session") || "null");
-        const meta = session?.user?.user_metadata || {};
+      const reg = readJson("gn_registration", null);
+      const session = readJson("gn_session", null);
+      const meta = session?.user?.user_metadata || {};
 
-        const fullName = reg?.full_name || meta.full_name || "Oladeji Hammed";
-        const email = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
-        const phone = reg?.phone || meta.phone || "Not provided";
-        const country = reg?.country || meta.country || "Nigeria";
-        const refCode = reg?.referral_code || meta.referral_code || "None";
+      const fullName = reg?.full_name || meta.full_name || "Oladeji Hammed";
+      const email = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
+      const phone = reg?.phone || meta.phone || "Not provided";
+      const country = reg?.country || meta.country || "Nigeria";
+      const refCode = reg?.referral_code || meta.referral_code || "None";
 
-        document.getElementById("info-name").textContent = fullName;
-        document.getElementById("info-email").textContent = email;
-        document.getElementById("info-phone").textContent = phone;
-        document.getElementById("info-country").textContent = country;
-        document.getElementById("info-ref").textContent = refCode || "None";
+      document.getElementById("info-name").textContent = fullName;
+      document.getElementById("info-email").textContent = email;
+      document.getElementById("info-phone").textContent = phone;
+      document.getElementById("info-country").textContent = country;
+      document.getElementById("info-ref").textContent = refCode || "None";
 
-        const firstName = fullName.trim().split(/\s+/)[0] || "Oladeji";
-        document.getElementById("welcome-name").textContent = "Welcome back, " + firstName;
-        document.getElementById("user-avatar").textContent = firstName[0].toUpperCase();
+      const firstName = fullName.trim().split(/\s+/)[0] || "Oladeji";
+      document.getElementById("welcome-name").textContent = "Welcome back, " + firstName;
+      document.getElementById("user-avatar").textContent = firstName[0].toUpperCase();
 
-        const saved2fa = localStorage.getItem("gn_2fa");
-        if (saved2fa !== null) {
-          document.getElementById("prof-2fa").checked = saved2fa === "true";
-        }
-      } catch (_) {}
+      const saved2fa = localStorage.getItem("gn_2fa");
+      if (saved2fa !== null) {
+        document.getElementById("prof-2fa").checked = saved2fa === "true";
+      }
+
+      const count = readJson("gn_assignments", []).length;
+      const parts = Math.min(count, 2);
+      document.getElementById("dash-daily-parts").textContent = parts + " of 2 parts collected today";
     }
 
     function openProfileView() {
@@ -446,13 +606,46 @@
       document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
     }
 
+    async function submitAssignment(event) {
+      event.preventDefault();
+      const part = document.getElementById("task-part").value;
+      const proof = document.getElementById("task-proof").value.trim();
+      if (!proof) return;
+
+      const entry = { part: part, proof: proof, time: new Date().toLocaleString() };
+      const items = readJson("gn_assignments", []);
+      items.unshift(entry);
+      localStorage.setItem("gn_assignments", JSON.stringify(items));
+
+      document.getElementById("task-proof").value = "";
+      document.getElementById("task-msg").textContent = "Assignment submitted.";
+      renderSubmissions();
+      hydrateProfile();
+    }
+
+    async function submitIssue(event) {
+      event.preventDefault();
+      const topic = document.getElementById("issue-topic").value;
+      const text = document.getElementById("issue-text").value.trim();
+      if (!text) return;
+
+      const entry = { topic: topic, text: text, time: new Date().toLocaleString() };
+      const items = readJson("gn_issues", []);
+      items.unshift(entry);
+      localStorage.setItem("gn_issues", JSON.stringify(items));
+
+      document.getElementById("issue-text").value = "";
+      document.getElementById("support-msg").textContent = "Issue submitted.";
+      renderTickets();
+    }
+
     async function saveTwoFactor(event) {
       event.preventDefault();
       const enabled = document.getElementById("prof-2fa").checked;
       localStorage.setItem("gn_2fa", String(enabled));
 
       try {
-        const session = JSON.parse(localStorage.getItem("gn_session") || "null");
+        const session = readJson("gn_session", null);
         if (session && session.access_token && SB_URL.indexOf("YOUR-PROJECT") === -1) {
           await fetch(SB_URL + "/auth/v1/user", {
             method: "PUT",
