@@ -400,7 +400,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- Dashboard Only -->
     <section id="view-dashboard" class="view active">
       <header class="top-bar">
         <div class="profile-left">
@@ -444,7 +443,6 @@
       </div>
     </section>
 
-    <!-- Sell Dollar Screen -->
     <section id="view-sell" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -462,16 +460,13 @@
 
           <div class="method-grid">
             <button class="method-card" type="button" data-method="BTC" onclick="selectPaymentMethod('BTC')">
-              <span class="method-logo logo-btc">₿</span>
-              <span>BTC</span>
+              <span class="method-logo logo-btc">₿</span><span>BTC</span>
             </button>
             <button class="method-card" type="button" data-method="USDT" onclick="selectPaymentMethod('USDT')">
-              <span class="method-logo logo-usdt">₮</span>
-              <span>USDT</span>
+              <span class="method-logo logo-usdt">₮</span><span>USDT</span>
             </button>
             <button class="method-card selected" type="button" data-method="Naira" onclick="selectPaymentMethod('Naira')">
-              <span class="method-logo logo-ngn">₦</span>
-              <span>Naira</span>
+              <span class="method-logo logo-ngn">₦</span><span>Naira</span>
             </button>
           </div>
 
@@ -491,12 +486,10 @@
                   <option value="Moniepoint">Moniepoint</option>
                 </select>
               </div>
-
               <div class="field">
                 <label for="sell-account">Account number</label>
                 <input id="sell-account" type="text" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit account number" oninput="resolveAccountName()" required />
               </div>
-
               <div class="name-popup" id="account-name-popup">
                 <div class="name-popup-label">Account Name Found</div>
                 <div class="name-popup-val" id="resolved-account-name">Oladeji Hammed</div>
@@ -534,14 +527,12 @@
             <div class="eyebrow">ORDER STATUS</div>
             <h2 style="margin:6px 0 4px;">Your payment is pending</h2>
             <div class="timer-pill" id="sell-timer">10:00 remaining</div>
-
             <div class="info-list" style="margin:10px 0 14px;">
               <div class="info-row"><span class="info-key">Order ID</span><span class="info-val" id="pending-order-id">-</span></div>
               <div class="info-row"><span class="info-key">Method</span><span class="info-val" id="pending-method">-</span></div>
               <div class="info-row"><span class="info-key">Amount</span><span class="info-val" id="pending-amount">-</span></div>
               <div class="info-row"><span class="info-key">Destination</span><span class="info-val" id="pending-dest">-</span></div>
             </div>
-
             <div class="btn-row">
               <button class="btn-red" type="button" onclick="cancelActiveOrder()">Cancel order</button>
               <button class="btn-dark" type="button" onclick="traceOrderInSupport()">Trace / Report issue with Order ID</button>
@@ -551,14 +542,13 @@
       </div>
     </section>
 
-    <!-- Assignment + Proof Picture Screen -->
     <section id="view-assignment" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
         <div class="eyebrow">DAILY ASSIGNMENT</div>
         <h2 style="margin:6px 0 4px;">Submit Assignment</h2>
-        <p class="screen-body">Submit your assignment details and upload a proof picture.</p>
-        <form onsubmit="submitAssignment(event)">
+        <p class="screen-body" id="assignment-status-body">Checking published assignment...</p>
+        <form id="assignment-form" onsubmit="submitAssignment(event)" style="display:none;">
           <div class="field">
             <label for="assignment-part">Assignment part</label>
             <select id="assignment-part">
@@ -584,7 +574,6 @@
       </div>
     </section>
 
-    <!-- Support / Type Your Issue Screen -->
     <section id="view-support" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -617,7 +606,6 @@
       </div>
     </section>
 
-    <!-- History Screen -->
     <section id="view-history" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -627,7 +615,6 @@
       </div>
     </section>
 
-    <!-- Generic Module Screen -->
     <section id="view-module" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -637,7 +624,6 @@
       </div>
     </section>
 
-    <!-- Invite / Referral Link Screen -->
     <section id="view-invite" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
@@ -659,14 +645,12 @@
       </div>
     </section>
 
-    <!-- Profile Screen -->
     <section id="view-profile" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
         <div class="eyebrow">REGISTRATION DETAILS</div>
         <h2 style="margin:6px 0 4px;">Member Profile</h2>
         <p style="margin:0;color:var(--muted);font-size:14px;">Information submitted when registering your account.</p>
-
         <div class="info-list">
           <div class="info-row"><span class="info-key">Full name</span><span class="info-val" id="info-name">Oladeji Hammed</span></div>
           <div class="info-row"><span class="info-key">Gmail address</span><span class="info-val" id="info-email">oladejihammed918@gmail.com</span></div>
@@ -674,7 +658,6 @@
           <div class="info-row"><span class="info-key">Country</span><span class="info-val" id="info-country">Nigeria</span></div>
           <div class="info-row"><span class="info-key">Referral code</span><span class="info-val" id="info-ref">None</span></div>
         </div>
-
         <form onsubmit="saveTwoFactor(event)">
           <div class="twofa-row">
             <div>
@@ -708,8 +691,7 @@
 
     (function captureIncomingReferral() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const ref = (params.get("ref") || "").trim();
+        const ref = (new URLSearchParams(window.location.search).get("ref") || "").trim();
         if (ref) localStorage.setItem("gn_incoming_ref", ref);
       } catch (_) {}
     })();
@@ -718,9 +700,7 @@
       try {
         const val = JSON.parse(localStorage.getItem(key) || "null");
         return val ?? fallback;
-      } catch (_) {
-        return fallback;
-      }
+      } catch (_) { return fallback; }
     }
 
     function showOnlyView(id) {
@@ -738,11 +718,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function setMsg(id, text, isError) {
@@ -757,7 +733,6 @@
       return reg?.full_name || session?.user?.user_metadata?.full_name || "Oladeji Hammed";
     }
 
-    /* Sell Dollar Flow */
     function openSellView() {
       clearTimeout(sellLoaderTimer);
       setMsg("sell-msg", "", false);
@@ -788,7 +763,6 @@
       document.querySelectorAll(".method-card").forEach(function (card) {
         card.classList.toggle("selected", card.dataset.method === method);
       });
-
       const isNaira = method === "Naira";
       document.getElementById("naira-fields").style.display = isNaira ? "block" : "none";
       document.getElementById("crypto-fields").style.display = isNaira ? "none" : "block";
@@ -804,9 +778,7 @@
       if (acct.length >= 10) {
         document.getElementById("resolved-account-name").textContent = getMemberName().toUpperCase();
         popup.classList.add("visible");
-      } else {
-        popup.classList.remove("visible");
-      }
+      } else { popup.classList.remove("visible"); }
     }
 
     function getActiveOrder() {
@@ -817,9 +789,7 @@
 
     function formatCountdown(ms) {
       const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
-      const secs = String(totalSec % 60).padStart(2, "0");
-      return mins + ":" + secs + " remaining";
+      return String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0") + " remaining";
     }
 
     function startOrderTimer(order) {
@@ -863,10 +833,7 @@
       } else {
         const net = document.getElementById("sell-network").value;
         const wallet = document.getElementById("sell-wallet").value.trim();
-        if (!wallet) {
-          setMsg("sell-msg", "Enter your wallet address.", true);
-          return;
-        }
+        if (!wallet) { setMsg("sell-msg", "Enter your wallet address.", true); return; }
         destination = net + " • " + wallet;
       }
 
@@ -879,11 +846,9 @@
         createdAt: new Date().toLocaleString(),
         expiresAt: Date.now() + 10 * 60 * 1000
       };
-
       const orders = readJson("gn_orders", []);
       orders.unshift(order);
       localStorage.setItem("gn_orders", JSON.stringify(orders));
-
       document.getElementById("sell-step-form").style.display = "none";
       renderActiveOrder(order);
     }
@@ -896,7 +861,6 @@
       });
       localStorage.setItem("gn_orders", JSON.stringify(orders));
       clearInterval(orderCountdownInterval);
-
       document.getElementById("sell-step-pending").style.display = "none";
       document.getElementById("sell-step-form").style.display = "block";
       setMsg("sell-msg", "Order " + active.id + " was cancelled.", false);
@@ -904,22 +868,15 @@
 
     function traceOrderInSupport() {
       const active = getActiveOrder();
-      if (active) {
-        document.getElementById("issue-order-id").value = active.id;
-      }
+      if (active) document.getElementById("issue-order-id").value = active.id;
       openSupportView();
     }
 
-    /* Assignment / Proof Upload */
     function previewProofPhoto(event) {
       const file = event.target.files && event.target.files[0];
       const preview = document.getElementById("assignment-photo-preview");
       currentProofDataUrl = "";
-      if (!file) {
-        preview.classList.remove("visible");
-        preview.removeAttribute("src");
-        return;
-      }
+      if (!file) { preview.classList.remove("visible"); preview.removeAttribute("src"); return; }
       const reader = new FileReader();
       reader.onload = function () {
         currentProofDataUrl = String(reader.result || "");
@@ -931,8 +888,7 @@
 
     function renderSubmissions() {
       const items = readJson("gn_assignments", []);
-      const el = document.getElementById("assignment-submissions");
-      el.innerHTML = items.map(function (it) {
+      document.getElementById("assignment-submissions").innerHTML = items.map(function (it) {
         const imgHtml = it.photo ? '<img class="history-thumb" src="' + it.photo + '" alt="Submitted proof" />' : "";
         return '<div class="history-item"><strong>' + escapeHtml(it.part) + '</strong>: ' + escapeHtml(it.proof) +
           imgHtml + '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
@@ -941,33 +897,52 @@
 
     function renderTickets() {
       const items = readJson("gn_issues", []);
-      const el = document.getElementById("support-tickets");
-      el.innerHTML = items.map(function (it) {
+      document.getElementById("support-tickets").innerHTML = items.map(function (it) {
         const ord = it.orderId ? ' • Order ID: ' + escapeHtml(it.orderId) : "";
         return '<div class="history-item"><strong>' + escapeHtml(it.topic) + '</strong>: ' + escapeHtml(it.text) +
           '<div class="history-meta">' + escapeHtml(it.time) + ord + '</div></div>';
       }).join("");
     }
 
-    function openAssignmentView() {
+    async function openAssignmentView() {
+      showOnlyView("view-assignment");
       setMsg("assignment-msg", "", false);
       renderSubmissions();
-      showOnlyView("view-assignment");
+
+      const formEl = document.getElementById("assignment-form");
+      const statusEl = document.getElementById("assignment-status-body");
+
+      if (SB_URL.indexOf("YOUR-PROJECT") !== -1) {
+        formEl.style.display = "none";
+        statusEl.textContent = "Assignment is locked until an admin publishes a new assignment and notifies members by email.";
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          SB_URL + "/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1",
+          { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } }
+        );
+        const rows = await res.json();
+        const active = Array.isArray(rows) ? rows[0] : null;
+        if (!active) {
+          formEl.style.display = "none";
+          statusEl.textContent = "No assignment is open yet. You will be notified by email once posted.";
+          return;
+        }
+        formEl.style.display = "block";
+        statusEl.textContent = active.title + " — " + active.instructions;
+      } catch (_) {
+        formEl.style.display = "none";
+        statusEl.textContent = "Unable to check assignment status right now.";
+      }
     }
 
-    function openSupportView() {
-      setMsg("support-msg", "", false);
-      renderTickets();
-      showOnlyView("view-support");
-    }
+    function openSupportView() { setMsg("support-msg", "", false); renderTickets(); showOnlyView("view-support"); }
 
     function openHistoryView() {
       const orders = readJson("gn_orders", []).map(function (o) {
-        return {
-          label: "Sell $ (" + o.method + " • " + o.status + ")",
-          detail: "Order ID: " + o.id + " • $" + Number(o.amount).toFixed(2) + " • " + o.destination,
-          time: o.createdAt
-        };
+        return { label: "Sell $ (" + o.method + " • " + o.status + ")", detail: "Order ID: " + o.id + " • $" + Number(o.amount).toFixed(2) + " • " + o.destination, time: o.createdAt };
       });
       const assignments = readJson("gn_assignments", []).map(function (a) {
         return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time, photo: a.photo };
@@ -976,9 +951,7 @@
         return { label: "Issue (" + i.topic + ")", detail: (i.orderId ? "[" + i.orderId + "] " : "") + i.text, time: i.time };
       });
       const base = [{ label: "Referral Bonus", detail: document.getElementById("ref-balance-val").textContent + " • " + document.getElementById("ref-count-sub").textContent, time: "Account" }];
-      const combined = orders.concat(assignments, issues, base);
-
-      document.getElementById("history-list").innerHTML = combined.map(function (row) {
+      document.getElementById("history-list").innerHTML = orders.concat(assignments, issues, base).map(function (row) {
         const imgHtml = row.photo ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />' : "";
         return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
           imgHtml + '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
@@ -998,17 +971,12 @@
       const reg = readJson("gn_registration", null);
       const session = readJson("gn_session", null);
       const profile = readJson("gn_profile_remote", null);
-      const raw =
-        profile?.referral_code ||
-        reg?.referral_code ||
-        session?.user?.user_metadata?.referral_code ||
-        ((reg?.email || session?.user?.email || "member").split("@")[0] + "-GN");
+      const raw = profile?.referral_code || reg?.referral_code || session?.user?.user_metadata?.referral_code || ((reg?.email || session?.user?.email || "member").split("@")[0] + "-GN");
       return String(raw).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "MEMBER-GN";
     }
 
     function getReferralLink() {
-      const code = getReferralCode();
-      return window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(code.toLowerCase());
+      return window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(getReferralCode().toLowerCase());
     }
 
     function openInviteView() {
@@ -1019,58 +987,39 @@
     }
 
     function copyReferralLink() {
-      const link = getReferralLink();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).catch(function () {});
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(getReferralLink()).catch(function () {});
       setMsg("invite-msg", "Referral link copied.", false);
     }
 
     function shareReferralLink() {
       const link = getReferralLink();
-      if (navigator.share) {
-        navigator.share({ title: "GLOBAL NETWORK", text: "Join Global Network using my referral link:", url: link }).catch(function () {});
-      } else {
-        copyReferralLink();
-      }
+      if (navigator.share) navigator.share({ title: "GLOBAL NETWORK", text: "Join Global Network using my referral link:", url: link }).catch(function () {});
+      else copyReferralLink();
     }
 
     function hydrateProfile() {
       const reg = readJson("gn_registration", null);
       const session = readJson("gn_session", null);
       const meta = session?.user?.user_metadata || {};
-
       const fullName = reg?.full_name || meta.full_name || "Oladeji Hammed";
-      const email = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
-      const phone = reg?.phone || meta.phone || "Not provided";
-      const country = reg?.country || meta.country || "Nigeria";
-      const refCode = reg?.referral_code || meta.referral_code || localStorage.getItem("gn_incoming_ref") || "None";
-
       document.getElementById("info-name").textContent = fullName;
-      document.getElementById("info-email").textContent = email;
-      document.getElementById("info-phone").textContent = phone;
-      document.getElementById("info-country").textContent = country;
-      document.getElementById("info-ref").textContent = refCode || "None";
+      document.getElementById("info-email").textContent = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
+      document.getElementById("info-phone").textContent = reg?.phone || meta.phone || "Not provided";
+      document.getElementById("info-country").textContent = reg?.country || meta.country || "Nigeria";
+      document.getElementById("info-ref").textContent = reg?.referral_code || meta.referral_code || localStorage.getItem("gn_incoming_ref") || "None";
 
       const firstName = fullName.trim().split(/\s+/)[0] || "Oladeji";
       document.getElementById("welcome-name").textContent = "Welcome back, " + firstName;
       document.getElementById("user-avatar").textContent = firstName[0].toUpperCase();
 
       const saved2fa = localStorage.getItem("gn_2fa");
-      if (saved2fa !== null) {
-        document.getElementById("prof-2fa").checked = saved2fa === "true";
-      }
+      if (saved2fa !== null) document.getElementById("prof-2fa").checked = saved2fa === "true";
 
-      const count = readJson("gn_assignments", []).length;
-      const parts = Math.min(count, 2);
+      const parts = Math.min(readJson("gn_assignments", []).length, 2);
       document.getElementById("dash-daily-parts").textContent = parts + " of 2 parts collected today";
     }
 
-    function openProfileView() {
-      hydrateProfile();
-      setMsg("profile-msg", "", false);
-      showOnlyView("view-profile");
-    }
+    function openProfileView() { hydrateProfile(); setMsg("profile-msg", "", false); showOnlyView("view-profile"); }
 
     function toggleBalance() {
       balanceHidden = !balanceHidden;
@@ -1080,32 +1029,21 @@
     async function syncLiveBalancesFromSupabase() {
       const session = readJson("gn_session", null);
       if (!session?.access_token || !session?.user?.id || SB_URL.indexOf("YOUR-PROJECT") !== -1) return;
-
       try {
         const res = await fetch(
-          SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) +
-          "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count",
-          {
-            headers: {
-              apikey: SB_KEY,
-              Authorization: "Bearer " + session.access_token
-            }
-          }
+          SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count",
+          { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }
         );
         const rows = await res.json();
         const row = Array.isArray(rows) ? rows[0] : null;
         if (!row) return;
-
         localStorage.setItem("gn_profile_remote", JSON.stringify(row));
         realBalance = "$" + Number(row.dollar_balance_usd || 0).toFixed(2);
-        const refBal = "$" + Number(row.referral_balance_usd || 0).toFixed(2);
         const refCount = Number(row.referred_count || 0);
-
         document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
         document.getElementById("sell-avail-bal").textContent = realBalance;
-        document.getElementById("ref-balance-val").textContent = refBal;
-        document.getElementById("ref-count-sub").textContent =
-          refCount + (refCount === 1 ? " person referred" : " people referred");
+        document.getElementById("ref-balance-val").textContent = "$" + Number(row.referral_balance_usd || 0).toFixed(2);
+        document.getElementById("ref-count-sub").textContent = refCount + (refCount === 1 ? " person referred" : " people referred");
       } catch (_) {}
     }
 
@@ -1114,21 +1052,12 @@
       const part = document.getElementById("assignment-part").value;
       const proof = document.getElementById("assignment-proof").value.trim();
       if (!proof) return;
+      if (!currentProofDataUrl) { setMsg("assignment-msg", "Please choose a proof picture before submitting.", true); return; }
 
-      if (!currentProofDataUrl) {
-        setMsg("assignment-msg", "Please choose a proof picture before submitting.", true);
-        return;
-      }
-
-      const entry = { part: part, proof: proof, photo: currentProofDataUrl, time: new Date().toLocaleString() };
       const items = readJson("gn_assignments", []);
-      items.unshift(entry);
-      try {
-        localStorage.setItem("gn_assignments", JSON.stringify(items));
-      } catch (_) {
-        setMsg("assignment-msg", "Photo is too large for browser storage; pick a smaller image.", true);
-        return;
-      }
+      items.unshift({ part: part, proof: proof, photo: currentProofDataUrl, time: new Date().toLocaleString() });
+      try { localStorage.setItem("gn_assignments", JSON.stringify(items)); }
+      catch (_) { setMsg("assignment-msg", "Photo is too large for browser storage; pick a smaller image.", true); return; }
 
       document.getElementById("assignment-proof").value = "";
       document.getElementById("assignment-photo").value = "";
@@ -1136,7 +1065,6 @@
       const preview = document.getElementById("assignment-photo-preview");
       preview.classList.remove("visible");
       preview.removeAttribute("src");
-
       setMsg("assignment-msg", "Assignment and proof picture submitted.", false);
       renderSubmissions();
       hydrateProfile();
@@ -1148,12 +1076,9 @@
       const orderId = document.getElementById("issue-order-id").value.trim();
       const text = document.getElementById("issue-text").value.trim();
       if (!text) return;
-
-      const entry = { topic: topic, orderId: orderId, text: text, time: new Date().toLocaleString() };
       const items = readJson("gn_issues", []);
-      items.unshift(entry);
+      items.unshift({ topic: topic, orderId: orderId, text: text, time: new Date().toLocaleString() });
       localStorage.setItem("gn_issues", JSON.stringify(items));
-
       document.getElementById("issue-text").value = "";
       setMsg("support-msg", "Issue submitted.", false);
       renderTickets();
@@ -1163,22 +1088,16 @@
       event.preventDefault();
       const enabled = document.getElementById("prof-2fa").checked;
       localStorage.setItem("gn_2fa", String(enabled));
-
       try {
         const session = readJson("gn_session", null);
         if (session && session.access_token && SB_URL.indexOf("YOUR-PROJECT") === -1) {
           await fetch(SB_URL + "/auth/v1/user", {
             method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SB_KEY,
-              Authorization: "Bearer " + session.access_token
-            },
+            headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
             body: JSON.stringify({ data: { two_factor_enabled: enabled } })
           });
         }
       } catch (_) {}
-
       setMsg("profile-msg", "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".", false);
     }
 
