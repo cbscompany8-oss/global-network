@@ -202,9 +202,112 @@
       color: #d4d4d8;
     }
 
+    .loader-box {
+      padding: 42px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .loader-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      border: 3px solid rgba(224, 62, 62, 0.25);
+      border-top-color: var(--red);
+      display: grid;
+      place-items: center;
+      animation: spin 0.9s linear infinite;
+    }
+    .loader-badge {
+      position: relative;
+      margin-top: -64px;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: #1b0a0b;
+      border: 1px solid var(--red-border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ff6b6b;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .method-card {
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .method-card.selected {
+      border-color: var(--red);
+      background: rgba(224, 62, 62, 0.14);
+    }
+    .method-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+    }
+    .logo-btc { background: #f7931a; color: #000; }
+    .logo-usdt { background: #26a17b; color: #fff; }
+    .logo-ngn { background: #008751; color: #fff; }
+
+    .name-popup {
+      margin: 8px 0 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(224, 62, 62, 0.12);
+      border: 1px solid var(--red-border);
+      display: none;
+    }
+    .name-popup.visible { display: block; }
+    .name-popup-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #fca5a5; }
+    .name-popup-val { font-size: 16px; font-weight: 700; margin-top: 2px; color: #fff; }
+
+    .pending-box {
+      padding: 18px;
+      border-radius: 16px;
+      background: #09090b;
+      border: 1px solid var(--red-border);
+    }
+    .timer-pill {
+      display: inline-block;
+      margin: 8px 0 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(224, 62, 62, 0.18);
+      border: 1px solid var(--red-border);
+      color: #ff8585;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .field input[type="text"],
+    .field input[type="number"],
     .field input[type="tel"],
     .field input[type="email"],
     .field select,
@@ -219,6 +322,7 @@
       font-family: inherit;
     }
     .field input[type="text"],
+    .field input[type="number"],
     .field input[type="tel"],
     .field input[type="email"],
     .field select { height: 46px; padding: 0 12px; }
@@ -306,7 +410,7 @@
             <h1 class="welcome-title" id="welcome-name">Welcome back, Oladeji</h1>
           </div>
         </div>
-        <button class="icon-btn" id="btn-logout" onclick="openDashboardView()" aria-label="Refresh">↻</button>
+        <button class="icon-btn" id="btn-logout" onclick="refreshDashboard()" aria-label="Refresh">↻</button>
       </header>
 
       <div class="balance-card">
@@ -316,8 +420,8 @@
       </div>
 
       <div class="action-grid">
-        <button class="action-tile" type="button" onclick="openTasksView()"><span class="tile-icon">▦</span><span>Tasks</span></button>
-        <button class="action-tile" type="button" onclick="openModuleView('sell')"><span class="tile-icon">$</span><span>Sell $</span></button>
+        <button class="action-tile" type="button" onclick="openAssignmentView()"><span class="tile-icon">▦</span><span>Assignment</span></button>
+        <button class="action-tile" type="button" onclick="openSellView()"><span class="tile-icon">$</span><span>Sell $</span></button>
         <button class="action-tile" type="button" onclick="openSupportView()"><span class="tile-icon">✉</span><span>Support</span></button>
         <button class="action-tile" type="button" onclick="openHistoryView()"><span class="tile-icon">↺</span><span>History</span></button>
         <button class="action-tile" type="button" onclick="openModuleView('telegram')"><span class="tile-icon">✈</span><span>Telegram</span></button>
@@ -329,8 +433,8 @@
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-label">REFERRALS</div>
-          <div class="stat-val">$11.00</div>
-          <p class="stat-sub">2 people referred</p>
+          <div class="stat-val" id="ref-balance-val">$11.00</div>
+          <p class="stat-sub" id="ref-count-sub">2 people referred</p>
         </div>
         <div class="stat-card">
           <div class="stat-label">DAILY EARNING</div>
@@ -340,36 +444,143 @@
       </div>
     </section>
 
-    <!-- Tasks / Submit Assignment + Proof Picture Screen -->
-    <section id="view-tasks" class="view">
+    <!-- Sell Dollar Screen -->
+    <section id="view-sell" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
       <div class="screen-card">
-        <div class="eyebrow">DAILY ASSIGNMENTS</div>
+        <div id="sell-step-loading" class="loader-box">
+          <div class="loader-ring"></div>
+          <div class="loader-badge">GN</div>
+          <div class="eyebrow">GLOBAL NETWORK</div>
+          <div style="font-size:16px;font-weight:700;">Processing...</div>
+        </div>
+
+        <div id="sell-step-form" style="display:none;">
+          <div class="eyebrow">SELL DOLLAR</div>
+          <h2 style="margin:6px 0 4px;">How will you like to receive your payment?</h2>
+          <p class="screen-body">Available balance: <strong id="sell-avail-bal">$116.00</strong></p>
+
+          <div class="method-grid">
+            <button class="method-card" type="button" data-method="BTC" onclick="selectPaymentMethod('BTC')">
+              <span class="method-logo logo-btc">₿</span>
+              <span>BTC</span>
+            </button>
+            <button class="method-card" type="button" data-method="USDT" onclick="selectPaymentMethod('USDT')">
+              <span class="method-logo logo-usdt">₮</span>
+              <span>USDT</span>
+            </button>
+            <button class="method-card selected" type="button" data-method="Naira" onclick="selectPaymentMethod('Naira')">
+              <span class="method-logo logo-ngn">₦</span>
+              <span>Naira</span>
+            </button>
+          </div>
+
+          <form onsubmit="submitSellOrder(event)">
+            <div id="naira-fields">
+              <div class="field">
+                <label for="sell-bank">Select bank</label>
+                <select id="sell-bank" required>
+                  <option value="" selected disabled>Choose bank</option>
+                  <option value="Access Bank">Access Bank</option>
+                  <option value="GTBank">GTBank</option>
+                  <option value="Zenith Bank">Zenith Bank</option>
+                  <option value="First Bank">First Bank</option>
+                  <option value="UBA">UBA</option>
+                  <option value="OPay">OPay</option>
+                  <option value="Kuda Bank">Kuda Bank</option>
+                  <option value="Moniepoint">Moniepoint</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="sell-account">Account number</label>
+                <input id="sell-account" type="text" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit account number" oninput="resolveAccountName()" required />
+              </div>
+
+              <div class="name-popup" id="account-name-popup">
+                <div class="name-popup-label">Account Name Found</div>
+                <div class="name-popup-val" id="resolved-account-name">Oladeji Hammed</div>
+              </div>
+            </div>
+
+            <div id="crypto-fields" style="display:none;">
+              <div class="field">
+                <label for="sell-network">Network</label>
+                <select id="sell-network">
+                  <option value="TRC20">TRC20</option>
+                  <option value="ERC20">ERC20</option>
+                  <option value="BEP20">BEP20</option>
+                  <option value="Bitcoin">Bitcoin</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sell-wallet">Wallet address</label>
+                <input id="sell-wallet" type="text" placeholder="Enter destination wallet address" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="sell-amount">How much to sell (USD)</label>
+              <input id="sell-amount" type="number" min="1" step="0.01" placeholder="e.g. 50" required />
+            </div>
+
+            <button class="btn-red" type="submit">Submit withdrawal</button>
+          </form>
+          <div class="sheet-msg" id="sell-msg"></div>
+        </div>
+
+        <div id="sell-step-pending" style="display:none;">
+          <div class="pending-box">
+            <div class="eyebrow">ORDER STATUS</div>
+            <h2 style="margin:6px 0 4px;">Your payment is pending</h2>
+            <div class="timer-pill" id="sell-timer">10:00 remaining</div>
+
+            <div class="info-list" style="margin:10px 0 14px;">
+              <div class="info-row"><span class="info-key">Order ID</span><span class="info-val" id="pending-order-id">-</span></div>
+              <div class="info-row"><span class="info-key">Method</span><span class="info-val" id="pending-method">-</span></div>
+              <div class="info-row"><span class="info-key">Amount</span><span class="info-val" id="pending-amount">-</span></div>
+              <div class="info-row"><span class="info-key">Destination</span><span class="info-val" id="pending-dest">-</span></div>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-red" type="button" onclick="cancelActiveOrder()">Cancel order</button>
+              <button class="btn-dark" type="button" onclick="traceOrderInSupport()">Trace / Report issue with Order ID</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Assignment + Proof Picture Screen -->
+    <section id="view-assignment" class="view">
+      <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
+      <div class="screen-card">
+        <div class="eyebrow">DAILY ASSIGNMENT</div>
         <h2 style="margin:6px 0 4px;">Submit Assignment</h2>
         <p class="screen-body">Submit your assignment details and upload a proof picture.</p>
         <form onsubmit="submitAssignment(event)">
           <div class="field">
-            <label for="task-part">Assignment part</label>
-            <select id="task-part">
+            <label for="assignment-part">Assignment part</label>
+            <select id="assignment-part">
               <option value="Part 1">Part 1</option>
               <option value="Part 2">Part 2</option>
             </select>
           </div>
           <div class="field">
-            <label for="task-proof">Submission link or notes</label>
-            <textarea id="task-proof" placeholder="Paste link or describe completed assignment..." required></textarea>
+            <label for="assignment-proof">Submission link or notes</label>
+            <textarea id="assignment-proof" placeholder="Paste link or describe completed assignment..." required></textarea>
           </div>
           <div class="field">
-            <label for="task-photo">Proof picture</label>
+            <label for="assignment-photo">Proof picture</label>
             <div class="file-box">
-              <input id="task-photo" type="file" accept="image/*" onchange="previewProofPhoto(event)" />
-              <img id="task-photo-preview" class="proof-preview" alt="Proof preview" />
+              <input id="assignment-photo" type="file" accept="image/*" onchange="previewProofPhoto(event)" />
+              <img id="assignment-photo-preview" class="proof-preview" alt="Proof preview" />
             </div>
           </div>
           <button class="btn-red" type="submit">Submit assignment &amp; proof</button>
         </form>
-        <div class="sheet-msg" id="task-msg"></div>
-        <div class="history-list" id="task-submissions"></div>
+        <div class="sheet-msg" id="assignment-msg"></div>
+        <div class="history-list" id="assignment-submissions"></div>
       </div>
     </section>
 
@@ -379,17 +590,21 @@
       <div class="screen-card">
         <div class="eyebrow">HELP DESK</div>
         <h2 style="margin:6px 0 4px;">Type Your Issue</h2>
-        <p class="screen-body">Describe any account, verification, referral, or payout issue.</p>
+        <p class="screen-body">Include your Order ID if you are tracing a withdrawal.</p>
         <form onsubmit="submitIssue(event)">
           <div class="field">
             <label for="issue-topic">Issue category</label>
             <select id="issue-topic">
+              <option value="Order Trace / Withdrawal">Order Trace / Withdrawal</option>
               <option value="Account / Login">Account / Login</option>
               <option value="Assignment Review">Assignment Review</option>
-              <option value="Payout / Sell $">Payout / Sell $</option>
               <option value="Referral Link">Referral Link</option>
               <option value="Other">Other</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="issue-order-id">Order ID (optional)</label>
+            <input id="issue-order-id" type="text" placeholder="e.g. GN-ORD-..." />
           </div>
           <div class="field">
             <label for="issue-text">Your issue</label>
@@ -429,6 +644,12 @@
         <div class="eyebrow">REFERRAL PROGRAM</div>
         <h2 style="margin:6px 0 4px;">Invite Members</h2>
         <p class="screen-body">Share your referral link so new members register under your account.</p>
+        <div class="info-list" style="margin:12px 0;">
+          <div class="info-row">
+            <span class="info-key">Your referral code</span>
+            <span class="info-val" id="referral-code-box">-</span>
+          </div>
+        </div>
         <div class="link-box" id="referral-link-box"></div>
         <div class="btn-row">
           <button class="btn-red" type="button" onclick="copyReferralLink()">Copy referral link</button>
@@ -475,13 +696,23 @@
 
     let balanceHidden = false;
     let currentProofDataUrl = "";
-    const realBalance = "$116.00";
+    let selectedMethod = "Naira";
+    let sellLoaderTimer = null;
+    let orderCountdownInterval = null;
+    let realBalance = "$116.00";
 
     const MODULES = {
-      sell: ["PAYOUTS", "Sell $", "Available balance: $116.00. Submit a withdrawal or escrow transfer request from your account."],
       telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
       upgrade: ["ACCOUNT TIER", "Upgrade", "Account tier upgrades are managed through your member portal."]
     };
+
+    (function captureIncomingReferral() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = (params.get("ref") || "").trim();
+        if (ref) localStorage.setItem("gn_incoming_ref", ref);
+      } catch (_) {}
+    })();
 
     function readJson(key, fallback) {
       try {
@@ -500,6 +731,12 @@
 
     function openDashboardView() { showOnlyView("view-dashboard"); }
 
+    function refreshDashboard() {
+      openDashboardView();
+      hydrateProfile();
+      syncLiveBalancesFromSupabase();
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -514,9 +751,169 @@
       el.classList.toggle("error", Boolean(isError));
     }
 
+    function getMemberName() {
+      const reg = readJson("gn_registration", null);
+      const session = readJson("gn_session", null);
+      return reg?.full_name || session?.user?.user_metadata?.full_name || "Oladeji Hammed";
+    }
+
+    /* Sell Dollar Flow */
+    function openSellView() {
+      clearTimeout(sellLoaderTimer);
+      setMsg("sell-msg", "", false);
+      document.getElementById("sell-avail-bal").textContent = realBalance;
+      showOnlyView("view-sell");
+
+      const activeOrder = getActiveOrder();
+      if (activeOrder) {
+        document.getElementById("sell-step-loading").style.display = "none";
+        document.getElementById("sell-step-form").style.display = "none";
+        renderActiveOrder(activeOrder);
+        return;
+      }
+
+      document.getElementById("sell-step-loading").style.display = "flex";
+      document.getElementById("sell-step-form").style.display = "none";
+      document.getElementById("sell-step-pending").style.display = "none";
+
+      sellLoaderTimer = setTimeout(function () {
+        document.getElementById("sell-step-loading").style.display = "none";
+        document.getElementById("sell-step-form").style.display = "block";
+        selectPaymentMethod(selectedMethod);
+      }, 2000);
+    }
+
+    function selectPaymentMethod(method) {
+      selectedMethod = method;
+      document.querySelectorAll(".method-card").forEach(function (card) {
+        card.classList.toggle("selected", card.dataset.method === method);
+      });
+
+      const isNaira = method === "Naira";
+      document.getElementById("naira-fields").style.display = isNaira ? "block" : "none";
+      document.getElementById("crypto-fields").style.display = isNaira ? "none" : "block";
+      document.getElementById("sell-bank").required = isNaira;
+      document.getElementById("sell-account").required = isNaira;
+      document.getElementById("sell-wallet").required = !isNaira;
+    }
+
+    function resolveAccountName() {
+      const acct = document.getElementById("sell-account").value.replace(/\D/g, "");
+      document.getElementById("sell-account").value = acct;
+      const popup = document.getElementById("account-name-popup");
+      if (acct.length >= 10) {
+        document.getElementById("resolved-account-name").textContent = getMemberName().toUpperCase();
+        popup.classList.add("visible");
+      } else {
+        popup.classList.remove("visible");
+      }
+    }
+
+    function getActiveOrder() {
+      const orders = readJson("gn_orders", []);
+      const now = Date.now();
+      return orders.find(function (o) { return o.status === "Pending" && o.expiresAt > now; }) || null;
+    }
+
+    function formatCountdown(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return mins + ":" + secs + " remaining";
+    }
+
+    function startOrderTimer(order) {
+      clearInterval(orderCountdownInterval);
+      const update = function () {
+        const left = order.expiresAt - Date.now();
+        if (left <= 0) {
+          clearInterval(orderCountdownInterval);
+          document.getElementById("sell-timer").textContent = "00:00 • Under review";
+          return;
+        }
+        document.getElementById("sell-timer").textContent = formatCountdown(left);
+      };
+      update();
+      orderCountdownInterval = setInterval(update, 1000);
+    }
+
+    function renderActiveOrder(order) {
+      document.getElementById("sell-step-pending").style.display = "block";
+      document.getElementById("pending-order-id").textContent = order.id;
+      document.getElementById("pending-method").textContent = order.method;
+      document.getElementById("pending-amount").textContent = "$" + Number(order.amount).toFixed(2);
+      document.getElementById("pending-dest").textContent = order.destination;
+      startOrderTimer(order);
+    }
+
+    function submitSellOrder(event) {
+      event.preventDefault();
+      const amount = Number(document.getElementById("sell-amount").value);
+      if (!amount || amount <= 0) return;
+
+      let destination = "";
+      if (selectedMethod === "Naira") {
+        const bank = document.getElementById("sell-bank").value;
+        const acct = document.getElementById("sell-account").value.trim();
+        if (!bank || acct.length < 10) {
+          setMsg("sell-msg", "Select a bank and enter a 10-digit account number.", true);
+          return;
+        }
+        destination = bank + " • " + acct + " (" + getMemberName() + ")";
+      } else {
+        const net = document.getElementById("sell-network").value;
+        const wallet = document.getElementById("sell-wallet").value.trim();
+        if (!wallet) {
+          setMsg("sell-msg", "Enter your wallet address.", true);
+          return;
+        }
+        destination = net + " • " + wallet;
+      }
+
+      const order = {
+        id: "GN-ORD-" + Date.now().toString().slice(-6) + "-" + Math.floor(100 + Math.random() * 900),
+        method: selectedMethod,
+        amount: amount,
+        destination: destination,
+        status: "Pending",
+        createdAt: new Date().toLocaleString(),
+        expiresAt: Date.now() + 10 * 60 * 1000
+      };
+
+      const orders = readJson("gn_orders", []);
+      orders.unshift(order);
+      localStorage.setItem("gn_orders", JSON.stringify(orders));
+
+      document.getElementById("sell-step-form").style.display = "none";
+      renderActiveOrder(order);
+    }
+
+    function cancelActiveOrder() {
+      const active = getActiveOrder();
+      if (!active) return;
+      const orders = readJson("gn_orders", []).map(function (o) {
+        return o.id === active.id ? Object.assign({}, o, { status: "Cancelled" }) : o;
+      });
+      localStorage.setItem("gn_orders", JSON.stringify(orders));
+      clearInterval(orderCountdownInterval);
+
+      document.getElementById("sell-step-pending").style.display = "none";
+      document.getElementById("sell-step-form").style.display = "block";
+      setMsg("sell-msg", "Order " + active.id + " was cancelled.", false);
+    }
+
+    function traceOrderInSupport() {
+      const active = getActiveOrder();
+      if (active) {
+        document.getElementById("issue-order-id").value = active.id;
+      }
+      openSupportView();
+    }
+
+    /* Assignment / Proof Upload */
     function previewProofPhoto(event) {
       const file = event.target.files && event.target.files[0];
-      const preview = document.getElementById("task-photo-preview");
+      const preview = document.getElementById("assignment-photo-preview");
       currentProofDataUrl = "";
       if (!file) {
         preview.classList.remove("visible");
@@ -534,15 +931,9 @@
 
     function renderSubmissions() {
       const items = readJson("gn_assignments", []);
-      const el = document.getElementById("task-submissions");
-      if (!items.length) {
-        el.innerHTML = "";
-        return;
-      }
+      const el = document.getElementById("assignment-submissions");
       el.innerHTML = items.map(function (it) {
-        const imgHtml = it.photo
-          ? '<img class="history-thumb" src="' + it.photo + '" alt="Submitted proof" />'
-          : "";
+        const imgHtml = it.photo ? '<img class="history-thumb" src="' + it.photo + '" alt="Submitted proof" />' : "";
         return '<div class="history-item"><strong>' + escapeHtml(it.part) + '</strong>: ' + escapeHtml(it.proof) +
           imgHtml + '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
       }).join("");
@@ -551,20 +942,17 @@
     function renderTickets() {
       const items = readJson("gn_issues", []);
       const el = document.getElementById("support-tickets");
-      if (!items.length) {
-        el.innerHTML = "";
-        return;
-      }
       el.innerHTML = items.map(function (it) {
+        const ord = it.orderId ? ' • Order ID: ' + escapeHtml(it.orderId) : "";
         return '<div class="history-item"><strong>' + escapeHtml(it.topic) + '</strong>: ' + escapeHtml(it.text) +
-          '<div class="history-meta">' + escapeHtml(it.time) + ' • Open</div></div>';
+          '<div class="history-meta">' + escapeHtml(it.time) + ord + '</div></div>';
       }).join("");
     }
 
-    function openTasksView() {
-      setMsg("task-msg", "", false);
+    function openAssignmentView() {
+      setMsg("assignment-msg", "", false);
       renderSubmissions();
-      showOnlyView("view-tasks");
+      showOnlyView("view-assignment");
     }
 
     function openSupportView() {
@@ -574,19 +962,24 @@
     }
 
     function openHistoryView() {
+      const orders = readJson("gn_orders", []).map(function (o) {
+        return {
+          label: "Sell $ (" + o.method + " • " + o.status + ")",
+          detail: "Order ID: " + o.id + " • $" + Number(o.amount).toFixed(2) + " • " + o.destination,
+          time: o.createdAt
+        };
+      });
       const assignments = readJson("gn_assignments", []).map(function (a) {
         return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time, photo: a.photo };
       });
       const issues = readJson("gn_issues", []).map(function (i) {
-        return { label: "Issue (" + i.topic + ")", detail: i.text, time: i.time };
+        return { label: "Issue (" + i.topic + ")", detail: (i.orderId ? "[" + i.orderId + "] " : "") + i.text, time: i.time };
       });
-      const base = [{ label: "Referral Bonus", detail: "$11.00 • 2 people referred", time: "Account" }];
-      const combined = assignments.concat(issues, base);
+      const base = [{ label: "Referral Bonus", detail: document.getElementById("ref-balance-val").textContent + " • " + document.getElementById("ref-count-sub").textContent, time: "Account" }];
+      const combined = orders.concat(assignments, issues, base);
 
       document.getElementById("history-list").innerHTML = combined.map(function (row) {
-        const imgHtml = row.photo
-          ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />'
-          : "";
+        const imgHtml = row.photo ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />' : "";
         return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
           imgHtml + '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
       }).join("");
@@ -601,20 +994,26 @@
       showOnlyView("view-module");
     }
 
-    function getReferralLink() {
+    function getReferralCode() {
       const reg = readJson("gn_registration", null);
       const session = readJson("gn_session", null);
-      const rawCode =
+      const profile = readJson("gn_profile_remote", null);
+      const raw =
+        profile?.referral_code ||
         reg?.referral_code ||
         session?.user?.user_metadata?.referral_code ||
-        (reg?.email || session?.user?.email || "oladeji").split("@")[0];
-      const safeCode = encodeURIComponent(String(rawCode).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "") || "member");
-      const base = window.location.origin + window.location.pathname;
-      return base + "?ref=" + safeCode;
+        ((reg?.email || session?.user?.email || "member").split("@")[0] + "-GN");
+      return String(raw).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "MEMBER-GN";
+    }
+
+    function getReferralLink() {
+      const code = getReferralCode();
+      return window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(code.toLowerCase());
     }
 
     function openInviteView() {
       setMsg("invite-msg", "", false);
+      document.getElementById("referral-code-box").textContent = getReferralCode();
       document.getElementById("referral-link-box").textContent = getReferralLink();
       showOnlyView("view-invite");
     }
@@ -645,7 +1044,7 @@
       const email = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
       const phone = reg?.phone || meta.phone || "Not provided";
       const country = reg?.country || meta.country || "Nigeria";
-      const refCode = reg?.referral_code || meta.referral_code || "None";
+      const refCode = reg?.referral_code || meta.referral_code || localStorage.getItem("gn_incoming_ref") || "None";
 
       document.getElementById("info-name").textContent = fullName;
       document.getElementById("info-email").textContent = email;
@@ -678,40 +1077,67 @@
       document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
     }
 
+    async function syncLiveBalancesFromSupabase() {
+      const session = readJson("gn_session", null);
+      if (!session?.access_token || !session?.user?.id || SB_URL.indexOf("YOUR-PROJECT") !== -1) return;
+
+      try {
+        const res = await fetch(
+          SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) +
+          "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count",
+          {
+            headers: {
+              apikey: SB_KEY,
+              Authorization: "Bearer " + session.access_token
+            }
+          }
+        );
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        if (!row) return;
+
+        localStorage.setItem("gn_profile_remote", JSON.stringify(row));
+        realBalance = "$" + Number(row.dollar_balance_usd || 0).toFixed(2);
+        const refBal = "$" + Number(row.referral_balance_usd || 0).toFixed(2);
+        const refCount = Number(row.referred_count || 0);
+
+        document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
+        document.getElementById("sell-avail-bal").textContent = realBalance;
+        document.getElementById("ref-balance-val").textContent = refBal;
+        document.getElementById("ref-count-sub").textContent =
+          refCount + (refCount === 1 ? " person referred" : " people referred");
+      } catch (_) {}
+    }
+
     async function submitAssignment(event) {
       event.preventDefault();
-      const part = document.getElementById("task-part").value;
-      const proof = document.getElementById("task-proof").value.trim();
+      const part = document.getElementById("assignment-part").value;
+      const proof = document.getElementById("assignment-proof").value.trim();
       if (!proof) return;
 
       if (!currentProofDataUrl) {
-        setMsg("task-msg", "Please choose a proof picture before submitting.", true);
+        setMsg("assignment-msg", "Please choose a proof picture before submitting.", true);
         return;
       }
 
-      const entry = {
-        part: part,
-        proof: proof,
-        photo: currentProofDataUrl,
-        time: new Date().toLocaleString()
-      };
+      const entry = { part: part, proof: proof, photo: currentProofDataUrl, time: new Date().toLocaleString() };
       const items = readJson("gn_assignments", []);
       items.unshift(entry);
       try {
         localStorage.setItem("gn_assignments", JSON.stringify(items));
       } catch (_) {
-        setMsg("task-msg", "Photo is too large for browser storage; pick a smaller image.", true);
+        setMsg("assignment-msg", "Photo is too large for browser storage; pick a smaller image.", true);
         return;
       }
 
-      document.getElementById("task-proof").value = "";
-      document.getElementById("task-photo").value = "";
+      document.getElementById("assignment-proof").value = "";
+      document.getElementById("assignment-photo").value = "";
       currentProofDataUrl = "";
-      const preview = document.getElementById("task-photo-preview");
+      const preview = document.getElementById("assignment-photo-preview");
       preview.classList.remove("visible");
       preview.removeAttribute("src");
 
-      setMsg("task-msg", "Assignment and proof picture submitted.", false);
+      setMsg("assignment-msg", "Assignment and proof picture submitted.", false);
       renderSubmissions();
       hydrateProfile();
     }
@@ -719,10 +1145,11 @@
     async function submitIssue(event) {
       event.preventDefault();
       const topic = document.getElementById("issue-topic").value;
+      const orderId = document.getElementById("issue-order-id").value.trim();
       const text = document.getElementById("issue-text").value.trim();
       if (!text) return;
 
-      const entry = { topic: topic, text: text, time: new Date().toLocaleString() };
+      const entry = { topic: topic, orderId: orderId, text: text, time: new Date().toLocaleString() };
       const items = readJson("gn_issues", []);
       items.unshift(entry);
       localStorage.setItem("gn_issues", JSON.stringify(items));
@@ -756,6 +1183,7 @@
     }
 
     hydrateProfile();
+    syncLiveBalancesFromSupabase();
   </script>
 </body>
 </html>
