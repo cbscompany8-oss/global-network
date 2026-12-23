@@ -105,10 +105,16 @@
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    .balance-card.tier-bg-1 { background: linear-gradient(135deg, #475569 0%, #1e293b 60%, #090d16 100%); border-color: rgba(148, 163, 184, 0.55); }
-    .balance-card.tier-bg-2 { background: linear-gradient(135deg, #0284c7 0%, #0369a1 60%, #061826 100%); border-color: rgba(56, 189, 248, 0.65); }
-    .balance-card.tier-bg-3 { background: linear-gradient(135deg, #ca8a04 0%, #854d0e 60%, #1c1304 100%); border-color: rgba(250, 204, 21, 0.7); }
-    .balance-card.tier-bg-4 { background: var(--red-grad); border-color: rgba(255, 120, 120, 0.55); }
+    .balance-card.tier-bg-1  { background: linear-gradient(135deg, #475569 0%, #1e293b 60%, #090d16 100%); border-color: rgba(148, 163, 184, 0.55); }
+    .balance-card.tier-bg-2  { background: linear-gradient(135deg, #0284c7 0%, #0369a1 60%, #061826 100%); border-color: rgba(56, 189, 248, 0.65); }
+    .balance-card.tier-bg-3  { background: linear-gradient(135deg, #ca8a04 0%, #854d0e 60%, #1c1304 100%); border-color: rgba(250, 204, 21, 0.7); }
+    .balance-card.tier-bg-4  { background: linear-gradient(135deg, #dc2626 0%, #991b1b 60%, #26090a 100%); border-color: rgba(248, 113, 113, 0.65); }
+    .balance-card.tier-bg-5  { background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 60%, #140926 100%); border-color: rgba(167, 139, 250, 0.65); }
+    .balance-card.tier-bg-6  { background: linear-gradient(135deg, #059669 0%, #065f46 60%, #052119 100%); border-color: rgba(52, 211, 153, 0.65); }
+    .balance-card.tier-bg-7  { background: linear-gradient(135deg, #ea580c 0%, #9a3412 60%, #240d04 100%); border-color: rgba(251, 146, 60, 0.65); }
+    .balance-card.tier-bg-8  { background: linear-gradient(135deg, #db2777 0%, #831843 60%, #240715 100%); border-color: rgba(244, 114, 182, 0.65); }
+    .balance-card.tier-bg-9  { background: linear-gradient(135deg, #0d9488 0%, #115e59 60%, #04211f 100%); border-color: rgba(45, 212, 191, 0.65); }
+    .balance-card.tier-bg-10 { background: linear-gradient(135deg, #eab308 0%, #7f1d1d 62%, #1c0708 100%); border-color: rgba(253, 224, 71, 0.8); }
 
     .balance-label {
       font-size: 12px;
@@ -331,22 +337,17 @@
       background: #09090b;
       border: 1.5px solid var(--border);
     }
-    .tier-card.tier-1 {
-      border-color: #94a3b8;
-      background: linear-gradient(145deg, rgba(148, 163, 184, 0.22), #09090b);
-    }
-    .tier-card.tier-2 {
-      border-color: #38bdf8;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), #09090b);
-    }
-    .tier-card.tier-3 {
-      border-color: #facc15;
-      background: linear-gradient(145deg, rgba(250, 204, 21, 0.22), #09090b);
-    }
-    .tier-card.tier-4 {
-      border-color: #f87171;
-      background: linear-gradient(145deg, rgba(224, 62, 62, 0.28), #09090b);
-    }
+    .tier-card.tier-1  { border-color: #94a3b8; background: linear-gradient(145deg, rgba(148, 163, 184, 0.22), #09090b); }
+    .tier-card.tier-2  { border-color: #38bdf8; background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), #09090b); }
+    .tier-card.tier-3  { border-color: #facc15; background: linear-gradient(145deg, rgba(250, 204, 21, 0.22), #09090b); }
+    .tier-card.tier-4  { border-color: #f87171; background: linear-gradient(145deg, rgba(248, 113, 113, 0.24), #09090b); }
+    .tier-card.tier-5  { border-color: #a78bfa; background: linear-gradient(145deg, rgba(167, 139, 250, 0.22), #09090b); }
+    .tier-card.tier-6  { border-color: #34d399; background: linear-gradient(145deg, rgba(52, 211, 153, 0.22), #09090b); }
+    .tier-card.tier-7  { border-color: #fb923c; background: linear-gradient(145deg, rgba(251, 146, 60, 0.22), #09090b); }
+    .tier-card.tier-8  { border-color: #f472b6; background: linear-gradient(145deg, rgba(244, 114, 182, 0.22), #09090b); }
+    .tier-card.tier-9  { border-color: #2dd4bf; background: linear-gradient(145deg, rgba(45, 212, 191, 0.22), #09090b); }
+    .tier-card.tier-10 { border-color: #fde047; background: linear-gradient(145deg, rgba(253, 224, 71, 0.26), #26090a); }
+
     .tier-swatch {
       display: inline-block;
       width: 10px;
@@ -355,10 +356,17 @@
       margin-right: 6px;
       vertical-align: middle;
     }
-    .tier-1 .tier-swatch { background: #94a3b8; }
-    .tier-2 .tier-swatch { background: #38bdf8; }
-    .tier-3 .tier-swatch { background: #facc15; }
-    .tier-4 .tier-swatch { background: #f87171; }
+    .tier-1 .tier-swatch  { background: #94a3b8; }
+    .tier-2 .tier-swatch  { background: #38bdf8; }
+    .tier-3 .tier-swatch  { background: #facc15; }
+    .tier-4 .tier-swatch  { background: #f87171; }
+    .tier-5 .tier-swatch  { background: #a78bfa; }
+    .tier-6 .tier-swatch  { background: #34d399; }
+    .tier-7 .tier-swatch  { background: #fb923c; }
+    .tier-8 .tier-swatch  { background: #f472b6; }
+    .tier-9 .tier-swatch  { background: #2dd4bf; }
+    .tier-10 .tier-swatch { background: #fde047; }
+
     .tier-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .tier-price { font-size: 20px; font-weight: 800; }
     .tier-badge {
@@ -431,6 +439,7 @@
     .btn-row { display: grid; gap: 10px; margin-top: 12px; }
     .btn-red { width: 100%; height: 48px; border-radius: 12px; border: 0; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
     .btn-dark { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--border); background: #18181b; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-outline-red { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--red-border); background: rgba(224, 62, 62, 0.12); color: #fca5a5; font-size: 14px; font-weight: 600; cursor: pointer; }
 
     .info-list { display: grid; gap: 10px; margin: 14px 0 18px; }
     .info-row {
@@ -738,7 +747,10 @@
             </div>
             <input id="prof-2fa" type="checkbox" checked />
           </div>
-          <button class="btn-red" type="submit">Save 2FA setting</button>
+          <div class="btn-row">
+            <button class="btn-red" type="submit">Save 2FA setting</button>
+            <button class="btn-outline-red" type="button" onclick="logoutFromProfile()">Log out</button>
+          </div>
         </form>
         <div class="sheet-msg" id="profile-msg"></div>
       </div>
@@ -756,17 +768,24 @@
     let sellLoaderTimer = null;
     let orderCountdownInterval = null;
     let realBalance = "$116.00";
+    let pendingTierTarget = null;
 
     const MODULES = {
       telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
-      upgrade: ["ACCOUNT TIER", "Upgrade", "Passed and active levels stay listed without Activate. Only remaining levels can be activated."]
+      upgrade: ["ACCOUNT TIER", "Upgrade", "Passed and active levels stay listed without Activate. Pay to activate remaining levels."]
     };
 
     const UPGRADE_TIERS = [
-      { level: 1, name: "Level 1 — Starter", price: "$0.00", accent: "tier-1", bgClass: "tier-bg-1", perks: "Basic daily assignments & referral link" },
-      { level: 2, name: "Level 2 — Builder", price: "$25.00", accent: "tier-2", bgClass: "tier-bg-2", perks: "Higher referral rate & faster review queue" },
-      { level: 3, name: "Level 3 — Pro", price: "$60.00", accent: "tier-3", bgClass: "tier-bg-3", perks: "Priority payouts & bonus assignment slots" },
-      { level: 4, name: "Level 4 — Executive", price: "$120.00", accent: "tier-4", bgClass: "tier-bg-4", perks: "Maximum tier limits & VIP support" }
+      { level: 1,  name: "Level 1 — Starter",   price: "$0.00",    accent: "tier-1",  bgClass: "tier-bg-1",  perks: "Basic daily assignments & referral link" },
+      { level: 2,  name: "Level 2 — Builder",   price: "$25.00",   accent: "tier-2",  bgClass: "tier-bg-2",  perks: "Higher referral rate & faster review queue" },
+      { level: 3,  name: "Level 3 — Pro",       price: "$60.00",   accent: "tier-3",  bgClass: "tier-bg-3",  perks: "Priority payouts & bonus assignment slots" },
+      { level: 4,  name: "Level 4 — Executive", price: "$120.00",  accent: "tier-4",  bgClass: "tier-bg-4",  perks: "VIP support & higher daily limits" },
+      { level: 5,  name: "Level 5 — Vanguard",  price: "$200.00",  accent: "tier-5",  bgClass: "tier-bg-5",  perks: "Expanded assignment slots" },
+      { level: 6,  name: "Level 6 — Sovereign", price: "$320.00",  accent: "tier-6",  bgClass: "tier-bg-6",  perks: "Fast-track escrow routing" },
+      { level: 7,  name: "Level 7 — Titan",     price: "$500.00",  accent: "tier-7",  bgClass: "tier-bg-7",  perks: "Boosted referral commission" },
+      { level: 8,  name: "Level 8 — Apex",      price: "$750.00",  accent: "tier-8",  bgClass: "tier-bg-8",  perks: "Dedicated helpdesk queue" },
+      { level: 9,  name: "Level 9 — Zenith",    price: "$1000.00", accent: "tier-9",  bgClass: "tier-bg-9",  perks: "High-volume payout limits" },
+      { level: 10, name: "Level 10 — Imperial", price: "$1500.00", accent: "tier-10", bgClass: "tier-bg-10", perks: "Maximum network tier & VIP perks" }
     ];
 
     (function captureIncomingReferral() {
@@ -825,8 +844,7 @@
       const card = document.getElementById("dashboard-balance-card");
       const badge = document.getElementById("dashboard-tier-badge");
       if (card) {
-        card.classList.remove("tier-bg-1", "tier-bg-2", "tier-bg-3", "tier-bg-4");
-        card.classList.add(tier.bgClass);
+        card.className = "balance-card " + tier.bgClass;
       }
       if (badge) {
         badge.textContent = tier.name + " · " + tier.price;
@@ -835,8 +853,70 @@
 
     function activateTier(level) {
       const current = getCurrentTierLevel();
-      if (level <= current) return;
+      const target = UPGRADE_TIERS.find(function (t) { return t.level === level; });
+      if (!target || level <= current) return;
+      pendingTierTarget = target;
+      renderUpgradePaymentView();
+    }
+
+    function renderUpgradePaymentView() {
+      const t = pendingTierTarget;
+      if (!t) return renderUpgradeView();
+      const card = document.querySelector("#view-module .screen-card");
+      const refCode = "GN-ACT-" + t.level + "-" + Date.now().toString().slice(-5);
+
+      document.getElementById("module-eyebrow").textContent = "ACTIVATION PAYMENT";
+      document.getElementById("module-title").textContent = "Pay to Activate " + t.name;
+      document.getElementById("module-body").textContent =
+        "Complete activation payment below. Once verified, your tier advances.";
+
+      const existingAction = document.getElementById("module-action-wrap");
+      if (existingAction) existingAction.remove();
+
+      const wrap = document.createElement("div");
+      wrap.id = "module-action-wrap";
+      wrap.innerHTML =
+        '<div class="info-list">' +
+          '<div class="info-row"><span class="info-key">Tier</span><span class="info-val">' + escapeHtml(t.name) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Activation Fee</span><span class="info-val">' + escapeHtml(t.price) + '</span></div>' +
+          '<div class="info-row"><span class="info-key">Reference</span><span class="info-val">' + escapeHtml(refCode) + '</span></div>' +
+        '</div>' +
+        '<div class="field"><label for="act-method">Payment method</label>' +
+          '<select id="act-method">' +
+            '<option value="Dollar Balance">Dollar Balance (' + escapeHtml(realBalance) + ')</option>' +
+            '<option value="USDT (TRC20)">USDT (TRC20)</option>' +
+            '<option value="BTC">BTC</option>' +
+            '<option value="Naira Bank Transfer">Naira Bank Transfer</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-red" type="button" onclick="confirmTierPayment(' + t.level + ')">Pay ' + escapeHtml(t.price) + ' &amp; Activate</button>' +
+          '<button class="btn-dark" type="button" onclick="renderUpgradeView()">Back to levels</button>' +
+        '</div>';
+      card.appendChild(wrap);
+      showOnlyView("view-module");
+    }
+
+    function confirmTierPayment(level) {
+      const target = UPGRADE_TIERS.find(function (t) { return t.level === level; });
+      if (!target) return;
+      const numericPrice = Number(String(target.price).replace(/[^0-9.]/g, "")) || 0;
+      const currentBalance = Number(String(realBalance).replace(/[^0-9.]/g, "")) || 0;
+      const method = document.getElementById("act-method")?.value || "Dollar Balance";
+
+      if (method.indexOf("Dollar Balance") === 0 && numericPrice > currentBalance) {
+        alert("Insufficient Dollar Balance (" + realBalance + ") for " + target.name + " (" + target.price + ").");
+        return;
+      }
+
+      if (method.indexOf("Dollar Balance") === 0) {
+        realBalance = "$" + (currentBalance - numericPrice).toFixed(2);
+        document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
+        document.getElementById("sell-avail-bal").textContent = realBalance;
+      }
+
       localStorage.setItem("gn_tier_level", String(level));
+      pendingTierTarget = null;
       applyDashboardTierTheme();
       renderUpgradeView();
     }
@@ -1189,6 +1269,34 @@
     }
 
     function openProfileView() { hydrateProfile(); setMsg("profile-msg", "", false); showOnlyView("view-profile"); }
+
+    async function logoutFromProfile() {
+      const session = readJson("gn_session", null);
+      try {
+        if (session && session.access_token && SB_URL.indexOf("YOUR-PROJECT") === -1) {
+          await fetch(SB_URL + "/auth/v1/logout", {
+            method: "POST",
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
+          });
+        }
+      } catch (_) {}
+
+      localStorage.removeItem("gn_session");
+      localStorage.removeItem("gn_profile_remote");
+      localStorage.removeItem("gn_tier_level");
+      pendingTierTarget = null;
+      balanceHidden = false;
+      realBalance = "$0.00";
+      document.getElementById("dollar-balance").textContent = realBalance;
+      document.getElementById("sell-avail-bal").textContent = realBalance;
+      document.getElementById("ref-balance-val").textContent = "$0.00";
+      document.getElementById("ref-count-sub").textContent = "0 people referred";
+      document.getElementById("welcome-name").textContent = "Signed out";
+      document.getElementById("user-avatar").textContent = "G";
+      applyDashboardTierTheme();
+      setMsg("profile-msg", "Logged out.", false);
+      showOnlyView("view-dashboard");
+    }
 
     function toggleBalance() {
       balanceHidden = !balanceHidden;
