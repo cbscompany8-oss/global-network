@@ -135,6 +135,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .btn-code:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .lock-banner {
       padding: 12px 14px;
@@ -965,6 +966,8 @@
   </div>
 
   <script>
+    // ====== REPLACE THESE 3 VALUES WITH YOUR REAL KEYS ======
+    // Supabase -> Project Settings -> API (Project URL & anon/public key ONLY)
     const SB_URL = "https://YOUR-PROJECT.supabase.co";
     const SB_KEY = "YOUR-ANON-KEY";
     const PAYSTACK_PUBLIC_KEY = "pk_test_YOUR_PAYSTACK_PUBLIC_KEY";
@@ -1081,6 +1084,10 @@
         : "To create an account, request a verification code and enter it below.";
     }
 
+    function isSupabaseConfigured() {
+      return SB_URL.indexOf("YOUR-PROJECT") === -1 && SB_KEY.indexOf("YOUR-ANON-KEY") === -1 && SB_URL.startsWith("https://");
+    }
+
     async function sendVerificationCode() {
       const email = normalizeEmail(document.getElementById("reg-email").value);
       if (!email || email.indexOf("@") === -1) {
@@ -1088,42 +1095,63 @@
         setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
         return;
       }
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      localStorage.setItem("gn_reg_otp", JSON.stringify({ email: email, code: code, expiresAt: Date.now() + 10 * 60 * 1000 }));
 
-      if (isSupabaseConfigured()) {
-        try {
-          const res = await fetch(SB_URL + "/auth/v1/otp", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", apikey: SB_KEY },
-            body: JSON.stringify({ email: email, create_user: true })
-          });
-          if (!res.ok) {
-            const msg = "Could not send verification code. Try again.";
-            setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
-            return;
-          }
-          const msg = "Verification code sent to " + email + ". Check your inbox (and Spam).";
-          setMsg("auth-msg", msg, false); setMsg("auth-msg-inline", msg, false);
-        } catch (_) {
-          const msg = "Network error while sending code.";
-          setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
-          return;
-        }
-      } else {
-        const msg = "Demo mode (no backend mailer): code is " + code + " for " + email + ".";
-        setMsg("auth-msg", msg, false); setMsg("auth-msg-inline", msg, false);
+      if (!isSupabaseConfigured()) {
+        const msg = "Supabase is NOT configured. Replace SB_URL and SB_KEY inside index.html first.";
+        setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+        return;
       }
 
       const btn = document.getElementById("btn-send-code");
-      let left = 30;
       btn.disabled = true;
-      clearInterval(otpCooldownTimer);
-      otpCooldownTimer = setInterval(function () {
-        left -= 1;
-        if (left <= 0) { clearInterval(otpCooldownTimer); btn.disabled = false; btn.textContent = "Send code"; }
-        else { btn.textContent = left + "s"; }
-      }, 1000);
+      setMsg("auth-msg", "Sending verification code...", false);
+      setMsg("auth-msg-inline", "Sending verification code...", false);
+
+      try {
+        const res = await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/otp", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_KEY,
+            Authorization: "Bearer " + SB_KEY
+          },
+          body: JSON.stringify({
+            email: email,
+            create_user: true
+          })
+        });
+
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+
+        if (!res.ok) {
+          const errDetail = data.msg || data.error_description || data.message || ("HTTP " + res.status);
+          const msg = "Failed to send code: " + errDetail;
+          setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+          btn.disabled = false;
+          return;
+        }
+
+        const msg = "Verification code sent to " + email + ". Check your inbox (and Spam).";
+        setMsg("auth-msg", msg, false); setMsg("auth-msg-inline", msg, false);
+
+        let left = 30;
+        clearInterval(otpCooldownTimer);
+        otpCooldownTimer = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(otpCooldownTimer);
+            btn.disabled = false;
+            btn.textContent = "Send code";
+          } else {
+            btn.textContent = left + "s";
+          }
+        }, 1000);
+      } catch (err) {
+        const msg = "Network error while sending code: " + (err && err.message ? err.message : "check internet/URL");
+        setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+        btn.disabled = false;
+      }
     }
 
     function populateActivationLockView() {
@@ -1231,41 +1259,41 @@
       });
     }
 
-    function isSupabaseConfigured() { return SB_URL.indexOf("YOUR-PROJECT") === -1 && SB_KEY.indexOf("YOUR-ANON-KEY") === -1; }
-
     async function submitLogin(event) {
       event.preventDefault();
       const email = normalizeEmail(document.getElementById("login-email").value);
       const password = document.getElementById("login-password").value;
-      setMsg("auth-msg", "Checking account...", false);
+      setMsg("auth-msg", "Signing in...", false);
 
-      if (isSupabaseConfigured()) {
-        try {
-          const checkRes = await fetch(SB_URL + "/rest/v1/profiles?email=eq." + encodeURIComponent(email) + "&select=id,is_activated,active_tier,referral_code", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
-          const profileRows = await checkRes.json();
-          if (!Array.isArray(profileRows) || profileRows.length === 0) { setMsg("auth-msg", "Email not valid. Please register and verify your code to create an account.", true); return; }
-          const res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ email: email, password: password }) });
-          const data = await res.json();
-          if (!res.ok || !data.access_token) { setMsg("auth-msg", data.error_description || data.msg || "Invalid email or password.", true); return; }
-          localStorage.setItem("gn_session", JSON.stringify(data)); localStorage.setItem("gn_logged_out", "0");
-          hydrateProfile(); applyDashboardTierTheme(); await syncLiveBalancesFromSupabase();
-          if (!isAccountActivated()) { openActivationLockView("Your account is not activated yet. Complete initial activation to access your dashboard."); return; }
-          showOnlyView("view-dashboard"); return;
-        } catch (_) { setMsg("auth-msg", "Network error while signing in.", true); return; }
+      if (!isSupabaseConfigured()) {
+        setMsg("auth-msg", "Supabase is NOT configured. Replace SB_URL and SB_KEY inside index.html first.", true);
+        return;
       }
 
-      const accounts = getRegisteredAccounts();
-      const acct = accounts[email];
-      if (!acct) { setMsg("auth-msg", "Email not valid. Please register and verify your code to create an account.", true); return; }
-      if (acct.password !== password) { setMsg("auth-msg", "Incorrect password for this registered email.", true); return; }
-      localStorage.setItem("gn_registration", JSON.stringify({ full_name: acct.full_name, email: acct.email, phone: acct.phone || "Not provided", country: acct.country || "Nigeria", referral_code: acct.referral_code || "None" }));
-      localStorage.setItem("gn_account_activated", acct.activated ? "1" : "0");
-      localStorage.setItem("gn_tier_level", String(acct.tierLevel || 1));
-      localStorage.setItem("gn_session", JSON.stringify({ user: { email: acct.email } }));
-      localStorage.setItem("gn_logged_out", "0");
-      hydrateProfile(); applyDashboardTierTheme();
-      if (!isAccountActivated()) { openActivationLockView("Complete your initial activation payment to unlock the dashboard."); return; }
-      showOnlyView("view-dashboard");
+      try {
+        const res = await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SB_KEY },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          setMsg("auth-msg", data.error_description || data.msg || "Invalid email or password.", true);
+          return;
+        }
+        localStorage.setItem("gn_session", JSON.stringify(data));
+        localStorage.setItem("gn_logged_out", "0");
+        hydrateProfile();
+        applyDashboardTierTheme();
+        await syncLiveBalancesFromSupabase();
+        if (!isAccountActivated()) {
+          openActivationLockView("Your account is not activated yet. Complete initial activation to access your dashboard.");
+          return;
+        }
+        showOnlyView("view-dashboard");
+      } catch (err) {
+        setMsg("auth-msg", "Network error while signing in: " + (err?.message || "check connection"), true);
+      }
     }
 
     async function submitRegister(event) {
@@ -1278,31 +1306,82 @@
       const refCode = document.getElementById("reg-ref").value.trim() || localStorage.getItem("gn_incoming_ref") || "None";
       const password = document.getElementById("reg-password").value;
 
-      const otp = readJson("gn_reg_otp", null);
-      if (!otp || otp.email !== email || Date.now() > otp.expiresAt) { const msg = "Request a verification code first using the Send code button."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
-      if (otp.code !== code) { const msg = "Invalid verification code. Enter the 6-digit code sent to your email."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
-
-      setMsg("auth-msg", "Creating account...", false); setMsg("auth-msg-inline", "Creating account...", false);
-      const regPayload = { full_name: fullName, email: email, phone: phone, country: country, referral_code: refCode };
-      localStorage.setItem("gn_registration", JSON.stringify(regPayload)); localStorage.setItem("gn_account_activated", "0"); localStorage.removeItem("gn_reg_otp");
-
-      if (isSupabaseConfigured()) {
-        try {
-          const res = await fetch(SB_URL + "/auth/v1/signup", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ email: email, password: password, data: { full_name: fullName, phone: phone, country: country, referral_code: refCode, email_verified_otp: true } }) });
-          const data = await res.json();
-          if (!res.ok) { const msg = data.msg || data.error_description || "Registration failed."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
-          if (data.access_token) { localStorage.setItem("gn_session", JSON.stringify(data)); localStorage.setItem("gn_logged_out", "0"); hydrateProfile(); openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard."); }
-          else { switchAuthTab("login"); document.getElementById("login-email").value = email; setMsg("auth-msg", "Account created. Log in to complete activation.", false); }
-          return;
-        } catch (_) { const msg = "Network error while registering."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
+      if (!isSupabaseConfigured()) {
+        const msg = "Supabase is NOT configured. Replace SB_URL and SB_KEY inside index.html first.";
+        setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+        return;
       }
 
-      const accounts = getRegisteredAccounts();
-      accounts[email] = { full_name: fullName, email: email, phone: phone, country: country, referral_code: refCode, password: password, activated: false, tierLevel: 1 };
-      localStorage.setItem("gn_registered_accounts", JSON.stringify(accounts));
-      localStorage.setItem("gn_session", JSON.stringify({ user: { email: email, user_metadata: regPayload } }));
-      localStorage.setItem("gn_logged_out", "0");
-      hydrateProfile(); openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
+      if (!code || code.length < 6) {
+        const msg = "Enter the 6-digit verification code sent to your email.";
+        setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+        return;
+      }
+
+      setMsg("auth-msg", "Verifying code...", false);
+      setMsg("auth-msg-inline", "Verifying code...", false);
+
+      try {
+        // 1. Verify the email OTP directly with Supabase
+        const verifyRes = await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SB_KEY },
+          body: JSON.stringify({
+            type: "email",
+            email: email,
+            token: code
+          })
+        });
+        const verifyData = await verifyRes.json();
+
+        if (!verifyRes.ok || !verifyData.access_token) {
+          const msg = verifyData.msg || verifyData.error_description || "Invalid or expired verification code.";
+          setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+          return;
+        }
+
+        // 2. Save password & member profile metadata on the verified Supabase user
+        const regPayload = {
+          full_name: fullName,
+          phone: phone,
+          country: country,
+          referral_code: refCode,
+          email_verified_otp: true
+        };
+
+        const updateRes = await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/user", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SB_KEY,
+            Authorization: "Bearer " + verifyData.access_token
+          },
+          body: JSON.stringify({
+            password: password,
+            data: regPayload
+          })
+        });
+
+        if (!updateRes.ok) {
+          const updateErr = await updateRes.json().catch(function () { return {}; });
+          const msg = updateErr.msg || updateErr.error_description || "Code verified, but could not save password.";
+          setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+          return;
+        }
+
+        localStorage.setItem("gn_registration", JSON.stringify({
+          full_name: fullName, email: email, phone: phone, country: country, referral_code: refCode
+        }));
+        localStorage.setItem("gn_account_activated", "0");
+        localStorage.setItem("gn_session", JSON.stringify(verifyData));
+        localStorage.setItem("gn_logged_out", "0");
+
+        hydrateProfile();
+        openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
+      } catch (err) {
+        const msg = "Network error while verifying code: " + (err?.message || "check connection");
+        setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
+      }
     }
 
     function openDashboardView() {
@@ -1520,7 +1599,7 @@
       const formEl = document.getElementById("assignment-form"); const statusEl = document.getElementById("assignment-status-body");
       if (!isSupabaseConfigured()) { formEl.style.display = "none"; statusEl.textContent = "Assignment is locked until an admin publishes a new assignment and notifies members by email."; return; }
       try {
-        const res = await fetch(SB_URL + "/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+        const res = await fetch(SB_URL.replace(/\/$/, "") + "/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
         const rows = await res.json(); const active = Array.isArray(rows) ? rows[0] : null;
         if (!active) { formEl.style.display = "none"; statusEl.textContent = "No assignment is open yet. You will be notified by email once posted."; return; }
         if (active.published_at) localStorage.setItem("gn_seen_assignment_at", active.published_at);
@@ -1588,7 +1667,7 @@
 
     async function logoutFromProfile() {
       const session = readJson("gn_session", null);
-      try { if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }); } catch (_) {}
+      try { if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }); } catch (_) {}
       localStorage.removeItem("gn_session"); localStorage.removeItem("gn_profile_remote"); localStorage.setItem("gn_logged_out", "1");
       pendingTierTarget = null; balanceHidden = false; openAuthView("login", "You have been logged out. Log in or register to continue.", false);
     }
@@ -1598,7 +1677,7 @@
     async function checkAssignmentEmailNotice() {
       if (!isSupabaseConfigured()) return;
       try {
-        const res = await fetch(SB_URL + "/rest/v1/assignments?is_published=eq.true&select=id,title,published_at&order=published_at.desc&limit=1", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+        const res = await fetch(SB_URL.replace(/\/$/, "") + "/rest/v1/assignments?is_published=eq.true&select=id,title,published_at&order=published_at.desc&limit=1", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
         const rows = await res.json(); const latest = Array.isArray(rows) ? rows[0] : null; if (!latest?.published_at) return;
         const seen = localStorage.getItem("gn_seen_assignment_at") || ""; const sub = document.getElementById("dash-daily-parts");
         if (sub && latest.published_at !== seen) sub.textContent = "New assignment emailed — open Assignment";
@@ -1609,7 +1688,7 @@
       await checkAssignmentEmailNotice();
       const session = readJson("gn_session", null); if (!session?.access_token || !session?.user?.id || !isSupabaseConfigured()) return;
       try {
-        const res = await fetch(SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count,is_activated,active_tier", { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } });
+        const res = await fetch(SB_URL.replace(/\/$/, "") + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count,is_activated,active_tier", { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } });
         const rows = await res.json(); const row = Array.isArray(rows) ? rows[0] : null; if (!row) return;
         localStorage.setItem("gn_profile_remote", JSON.stringify(row));
         if (typeof row.is_activated === "boolean") localStorage.setItem("gn_account_activated", row.is_activated ? "1" : "0");
@@ -1642,7 +1721,7 @@
 
     async function saveTwoFactor(event) {
       event.preventDefault(); const enabled = document.getElementById("prof-2fa").checked; localStorage.setItem("gn_2fa", String(enabled));
-      try { const session = readJson("gn_session", null); if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL + "/auth/v1/user", { method: "PUT", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ data: { two_factor_enabled: enabled } }) }); } catch (_) {}
+      try { const session = readJson("gn_session", null); if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/user", { method: "PUT", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ data: { two_factor_enabled: enabled } }) }); } catch (_) {}
       setMsg("profile-msg", "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".", false);
     }
 
