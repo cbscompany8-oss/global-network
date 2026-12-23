@@ -102,7 +102,13 @@
       border: 1px solid rgba(255, 120, 120, 0.35);
       margin-bottom: 18px;
       overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
+
+    .balance-card.tier-bg-1 { background: linear-gradient(135deg, #475569 0%, #1e293b 60%, #090d16 100%); border-color: rgba(148, 163, 184, 0.55); }
+    .balance-card.tier-bg-2 { background: linear-gradient(135deg, #0284c7 0%, #0369a1 60%, #061826 100%); border-color: rgba(56, 189, 248, 0.65); }
+    .balance-card.tier-bg-3 { background: linear-gradient(135deg, #ca8a04 0%, #854d0e 60%, #1c1304 100%); border-color: rgba(250, 204, 21, 0.7); }
+    .balance-card.tier-bg-4 { background: var(--red-grad); border-color: rgba(255, 120, 120, 0.55); }
 
     .balance-label {
       font-size: 12px;
@@ -118,6 +124,20 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.05;
+    }
+
+    .tier-pill-dash {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
     }
 
     .eye-btn {
@@ -304,6 +324,57 @@
       font-size: 14px;
     }
 
+    .tier-list { display: grid; gap: 12px; margin-top: 14px; }
+    .tier-card {
+      border-radius: 16px;
+      padding: 16px;
+      background: #09090b;
+      border: 1.5px solid var(--border);
+    }
+    .tier-card.tier-1 {
+      border-color: #94a3b8;
+      background: linear-gradient(145deg, rgba(148, 163, 184, 0.22), #09090b);
+    }
+    .tier-card.tier-2 {
+      border-color: #38bdf8;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), #09090b);
+    }
+    .tier-card.tier-3 {
+      border-color: #facc15;
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.22), #09090b);
+    }
+    .tier-card.tier-4 {
+      border-color: #f87171;
+      background: linear-gradient(145deg, rgba(224, 62, 62, 0.28), #09090b);
+    }
+    .tier-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .tier-1 .tier-swatch { background: #94a3b8; }
+    .tier-2 .tier-swatch { background: #38bdf8; }
+    .tier-3 .tier-swatch { background: #facc15; }
+    .tier-4 .tier-swatch { background: #f87171; }
+    .tier-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tier-price { font-size: 20px; font-weight: 800; }
+    .tier-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #18181b;
+      color: #e4e4e7;
+    }
+    .tier-badge.passed { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .tier-badge.active { background: rgba(224, 62, 62, 0.28); color: #fca5a5; }
+
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .field input[type="text"],
@@ -412,10 +483,11 @@
         <button class="icon-btn" id="btn-logout" onclick="refreshDashboard()" aria-label="Refresh">↻</button>
       </header>
 
-      <div class="balance-card">
+      <div class="balance-card tier-bg-1" id="dashboard-balance-card">
         <button class="eye-btn" id="btn-toggle-bal" type="button" onclick="toggleBalance()" aria-label="Toggle balance">👁</button>
         <div class="balance-label">DOLLAR BALANCE</div>
         <div class="balance-amount" id="dollar-balance">$116.00</div>
+        <div class="tier-pill-dash" id="dashboard-tier-badge">Level 1 — Starter · $0.00</div>
       </div>
 
       <div class="action-grid">
@@ -676,6 +748,7 @@
   <script>
     const SB_URL = "https://YOUR-PROJECT.supabase.co";
     const SB_KEY = "YOUR-ANON-KEY";
+    const TELEGRAM_URL = "https://t.me/+7RC1HPeJ8nkwMmU0";
 
     let balanceHidden = false;
     let currentProofDataUrl = "";
@@ -686,8 +759,15 @@
 
     const MODULES = {
       telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
-      upgrade: ["ACCOUNT TIER", "Upgrade", "Account tier upgrades are managed through your member portal."]
+      upgrade: ["ACCOUNT TIER", "Upgrade", "Passed levels stay listed without Activate. Only remaining levels can be activated."]
     };
+
+    const UPGRADE_TIERS = [
+      { level: 1, name: "Level 1 — Starter", price: "$0.00", accent: "tier-1", bgClass: "tier-bg-1", perks: "Basic daily assignments & referral link" },
+      { level: 2, name: "Level 2 — Builder", price: "$25.00", accent: "tier-2", bgClass: "tier-bg-2", perks: "Higher referral rate & faster review queue" },
+      { level: 3, name: "Level 3 — Pro", price: "$60.00", accent: "tier-3", bgClass: "tier-bg-3", perks: "Priority payouts & bonus assignment slots" },
+      { level: 4, name: "Level 4 — Executive", price: "$120.00", accent: "tier-4", bgClass: "tier-bg-4", perks: "Maximum tier limits & VIP support" }
+    ];
 
     (function captureIncomingReferral() {
       try {
@@ -714,6 +794,7 @@
     function refreshDashboard() {
       openDashboardView();
       hydrateProfile();
+      applyDashboardTierTheme();
       syncLiveBalancesFromSupabase();
     }
 
@@ -731,6 +812,72 @@
       const reg = readJson("gn_registration", null);
       const session = readJson("gn_session", null);
       return reg?.full_name || session?.user?.user_metadata?.full_name || "Oladeji Hammed";
+    }
+
+    function getCurrentTierLevel() {
+      const saved = Number(localStorage.getItem("gn_tier_level") || "1");
+      return Number.isFinite(saved) && saved >= 1 ? Math.min(saved, UPGRADE_TIERS.length) : 1;
+    }
+
+    function applyDashboardTierTheme() {
+      const current = getCurrentTierLevel();
+      const tier = UPGRADE_TIERS.find(function (t) { return t.level === current; }) || UPGRADE_TIERS[0];
+      const card = document.getElementById("dashboard-balance-card");
+      const badge = document.getElementById("dashboard-tier-badge");
+      if (card) {
+        card.classList.remove("tier-bg-1", "tier-bg-2", "tier-bg-3", "tier-bg-4");
+        card.classList.add(tier.bgClass);
+      }
+      if (badge) {
+        badge.textContent = tier.name + " · " + tier.price;
+      }
+    }
+
+    function activateTier(level) {
+      const current = getCurrentTierLevel();
+      if (level <= current) return;
+      localStorage.setItem("gn_tier_level", String(level));
+      applyDashboardTierTheme();
+      renderUpgradeView();
+    }
+
+    function renderUpgradeView() {
+      const current = getCurrentTierLevel();
+      const item = MODULES.upgrade;
+      const card = document.querySelector("#view-module .screen-card");
+      document.getElementById("module-eyebrow").textContent = item[0];
+      document.getElementById("module-title").textContent = item[1];
+      document.getElementById("module-body").textContent = item[2];
+
+      const existingAction = document.getElementById("module-action-wrap");
+      if (existingAction) existingAction.remove();
+
+      const wrap = document.createElement("div");
+      wrap.id = "module-action-wrap";
+      wrap.className = "tier-list";
+
+      wrap.innerHTML = UPGRADE_TIERS.map(function (t) {
+        const isPassed = t.level < current;
+        const isCurrent = t.level === current;
+        const badgeClass = isPassed ? "tier-badge passed" : (isCurrent ? "tier-badge active" : "tier-badge");
+        const badgeText = isPassed ? "Passed" : (isCurrent ? "Active Level" : "Remaining");
+        const actionBtn = t.level > current
+          ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Activate ' + escapeHtml(t.name) + ' (' + escapeHtml(t.price) + ')</button>'
+          : "";
+
+        return (
+          '<div class="tier-card ' + t.accent + '">' +
+            '<div class="tier-top">' +
+              '<div><strong><span class="tier-swatch"></span>' + escapeHtml(t.name) + '</strong><div class="history-meta">' + escapeHtml(t.perks) + '</div></div>' +
+              '<div style="text-align:right;"><div class="tier-price">' + escapeHtml(t.price) + '</div><span class="' + badgeClass + '">' + badgeText + '</span></div>' +
+            '</div>' +
+            actionBtn +
+          '</div>'
+        );
+      }).join("");
+
+      card.appendChild(wrap);
+      showOnlyView("view-module");
     }
 
     function openSellView() {
@@ -960,10 +1107,32 @@
     }
 
     function openModuleView(key) {
+      if (key === "upgrade") {
+        renderUpgradeView();
+        return;
+      }
+
       const item = MODULES[key] || ["MODULE", "Module", "Ready."];
+      const card = document.querySelector("#view-module .screen-card");
       document.getElementById("module-eyebrow").textContent = item[0];
       document.getElementById("module-title").textContent = item[1];
       document.getElementById("module-body").textContent = item[2];
+
+      const existingAction = document.getElementById("module-action-wrap");
+      if (existingAction) existingAction.remove();
+
+      if (key === "telegram") {
+        const wrap = document.createElement("div");
+        wrap.id = "module-action-wrap";
+        wrap.className = "btn-row";
+        wrap.innerHTML =
+          '<a class="btn-red" style="display:grid;place-items:center;text-decoration:none;" href="' +
+          TELEGRAM_URL +
+          '" target="_blank" rel="noopener noreferrer">Join Telegram Channel</a>';
+        card.appendChild(wrap);
+        window.open(TELEGRAM_URL, "_blank", "noopener,noreferrer");
+      }
+
       showOnlyView("view-module");
     }
 
@@ -1102,6 +1271,7 @@
     }
 
     hydrateProfile();
+    applyDashboardTierTheme();
     syncLiveBalancesFromSupabase();
   </script>
 </body>
