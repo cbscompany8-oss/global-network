@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GLOBAL NETWORK</title>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
   <style>
     :root {
       --bg: #000000;
@@ -627,7 +628,16 @@
           </div>
           <div class="field">
             <label for="reg-country">Country</label>
-            <input id="reg-country" type="text" value="Nigeria" />
+            <select id="reg-country">
+              <option value="Nigeria" selected>Nigeria</option>
+              <option value="Ghana">Ghana</option>
+              <option value="Kenya">Kenya</option>
+              <option value="South Africa">South Africa</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="United States">United States</option>
+              <option value="Canada">Canada</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
           <div class="field">
             <label for="reg-ref">Referral code (optional)</label>
@@ -637,6 +647,7 @@
             <label for="reg-password">Create password</label>
             <input id="reg-password" type="password" minlength="6" placeholder="At least 6 characters" required />
           </div>
+          <div class="sheet-msg" id="auth-msg-inline" style="margin:0 0 10px;"></div>
           <button class="btn-red" type="submit">Verify code &amp; create account</button>
         </form>
 
@@ -658,9 +669,9 @@
         <div class="field">
           <label for="lock-pay-method">Payment method</label>
           <select id="lock-pay-method" onchange="updateLockPreview()">
-            <option value="Naira">Naira Bank Transfer</option>
-            <option value="USDT">USDT (Wallet Address)</option>
-            <option value="BTC">BTC (Wallet Address)</option>
+            <option value="Naira">Naira (Paystack Checkout)</option>
+            <option value="USDT">USDT (Manual Wallet Transfer)</option>
+            <option value="BTC">BTC (Manual Wallet Transfer)</option>
           </select>
         </div>
         <div id="lock-method-panel"></div>
@@ -956,24 +967,14 @@
   <script>
     const SB_URL = "https://YOUR-PROJECT.supabase.co";
     const SB_KEY = "YOUR-ANON-KEY";
+    const PAYSTACK_PUBLIC_KEY = "pk_test_YOUR_PAYSTACK_PUBLIC_KEY";
+    const VERIFY_PAYMENT_URL = ""; // Optional: e.g. "https://YOUR-PROJECT.supabase.co/functions/v1/verify-paystack"
     const TELEGRAM_URL = "https://t.me/+7RC1HPeJ8nkwMmU0";
-    const REFERRAL_RATE = 0.20;
     const REFERRAL_FX_NGN_PER_USD = 1500;
 
     const PAYMENT_DESTINATIONS = {
-      Naira: {
-        bank: "OPay / Access Bank",
-        accountName: "GLOBAL NETWORK ESCROW",
-        accountNumber: "0123456789"
-      },
-      USDT: {
-        network: "TRC20",
-        walletAddress: "TYourUSDTWalletAddressHere123456789"
-      },
-      BTC: {
-        network: "Bitcoin Mainnet",
-        walletAddress: "bc1qyourbtcwalletaddresshere123456789"
-      }
+      USDT: { network: "TRC20", walletAddress: "TYourUSDTWalletAddressHere123456789" },
+      BTC: { network: "Bitcoin Mainnet", walletAddress: "bc1qyourbtcwalletaddresshere123456789" }
     };
 
     let balanceHidden = false;
@@ -1003,67 +1004,41 @@
       { level: 10, name: "Level 10 — Imperial", priceNgn: 6000000, dailyUsd: 360, accent: "tier-10", bgClass: "tier-bg-10", perks: "Maximum network tier & VIP perks" }
     ];
 
-    function formatNgn(amount) {
-      return "₦" + Number(amount || 0).toLocaleString("en-US");
-    }
-
-    function formatUsd(amount) {
-      return "$" + Number(amount || 0).toFixed(2);
-    }
-
-    function normalizeEmail(email) {
-      return String(email || "").trim().toLowerCase();
+    function formatNgn(amount) { return "₦" + Number(amount || 0).toLocaleString("en-US"); }
+    function formatUsd(amount) { return "$" + Number(amount || 0).toFixed(2); }
+    function normalizeEmail(email) { return String(email || "").trim().toLowerCase(); }
+    function getCurrentEmail() {
+      return normalizeEmail(readJson("gn_registration", {})?.email || readJson("gn_session", {})?.user?.email || "");
     }
 
     function buildPaymentPanelHtml(method, priceNgn, prefix) {
       const approxUsd = formatUsd(Number(priceNgn || 0) / REFERRAL_FX_NGN_PER_USD);
       if (method === "USDT") {
         const d = PAYMENT_DESTINATIONS.USDT;
-        return (
-          '<div class="pay-box">' +
-            '<div class="pay-box-title">USDT Payment Destination (Naira Bank Hidden)</div>' +
-            '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Network</span><span class="info-val">' + escapeHtml(d.network) + '</span></div>' +
-            '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Est. Amount</span><span class="info-val">≈ ' + escapeHtml(approxUsd) + ' USDT</span></div>' +
-            '<div class="pay-addr" id="' + prefix + '-addr">' + escapeHtml(d.walletAddress) + '</div>' +
-            '<button class="pay-copy-btn" type="button" onclick="copyTextValue(\'' + prefix + '-addr\', \'' + prefix + '-copy-msg\')">Copy USDT wallet address</button>' +
-            '<div class="sheet-msg" id="' + prefix + '-copy-msg"></div>' +
-          '</div>'
-        );
+        return '<div class="pay-box"><div class="pay-box-title">USDT Manual Transfer (Pending Admin Verification)</div>' +
+          '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Network</span><span class="info-val">' + escapeHtml(d.network) + '</span></div>' +
+          '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Est. Amount</span><span class="info-val">≈ ' + escapeHtml(approxUsd) + ' USDT</span></div>' +
+          '<div class="pay-addr" id="' + prefix + '-addr">' + escapeHtml(d.walletAddress) + '</div>' +
+          '<button class="pay-copy-btn" type="button" onclick="copyTextValue(\'' + prefix + '-addr\', \'' + prefix + '-copy-msg\')">Copy USDT wallet address</button>' +
+          '<div class="sheet-msg" id="' + prefix + '-copy-msg"></div></div>';
       }
       if (method === "BTC") {
         const d = PAYMENT_DESTINATIONS.BTC;
-        return (
-          '<div class="pay-box">' +
-            '<div class="pay-box-title">BTC Payment Destination (Naira Bank Hidden)</div>' +
-            '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Network</span><span class="info-val">' + escapeHtml(d.network) + '</span></div>' +
-            '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Est. Amount</span><span class="info-val">≈ ' + escapeHtml(approxUsd) + ' BTC</span></div>' +
-            '<div class="pay-addr" id="' + prefix + '-addr">' + escapeHtml(d.walletAddress) + '</div>' +
-            '<button class="pay-copy-btn" type="button" onclick="copyTextValue(\'' + prefix + '-addr\', \'' + prefix + '-copy-msg\')">Copy BTC wallet address</button>' +
-            '<div class="sheet-msg" id="' + prefix + '-copy-msg"></div>' +
-          '</div>'
-        );
+        return '<div class="pay-box"><div class="pay-box-title">BTC Manual Transfer (Pending Admin Verification)</div>' +
+          '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Network</span><span class="info-val">' + escapeHtml(d.network) + '</span></div>' +
+          '<div class="info-row" style="margin-bottom:8px;"><span class="info-key">Est. Amount</span><span class="info-val">≈ ' + escapeHtml(approxUsd) + ' BTC</span></div>' +
+          '<div class="pay-addr" id="' + prefix + '-addr">' + escapeHtml(d.walletAddress) + '</div>' +
+          '<button class="pay-copy-btn" type="button" onclick="copyTextValue(\'' + prefix + '-addr\', \'' + prefix + '-copy-msg\')">Copy BTC wallet address</button>' +
+          '<div class="sheet-msg" id="' + prefix + '-copy-msg"></div></div>';
       }
-      const d = PAYMENT_DESTINATIONS.Naira;
-      return (
-        '<div class="pay-box">' +
-          '<div class="pay-box-title">Naira Bank Transfer Destination</div>' +
-          '<div class="info-list" style="margin:0;">' +
-            '<div class="info-row"><span class="info-key">Bank</span><span class="info-val">' + escapeHtml(d.bank) + '</span></div>' +
-            '<div class="info-row"><span class="info-key">Account Name</span><span class="info-val">' + escapeHtml(d.accountName) + '</span></div>' +
-            '<div class="info-row"><span class="info-key">Account Number</span><span class="info-val" id="' + prefix + '-acct">' + escapeHtml(d.accountNumber) + '</span></div>' +
-            '<div class="info-row"><span class="info-key">Transfer Amount</span><span class="info-val">' + escapeHtml(formatNgn(priceNgn)) + '</span></div>' +
-          '</div>' +
-          '<button class="pay-copy-btn" type="button" onclick="copyTextValue(\'' + prefix + '-acct\', \'' + prefix + '-copy-msg\')">Copy account number</button>' +
-          '<div class="sheet-msg" id="' + prefix + '-copy-msg"></div>' +
-        '</div>'
-      );
+      return '<div class="pay-box"><div class="pay-box-title">Paystack Checkout (Naira)</div><div class="info-list" style="margin:0;">' +
+        '<div class="info-row"><span class="info-key">Gateway</span><span class="info-val">Paystack Inline</span></div>' +
+        '<div class="info-row"><span class="info-key">Charge Amount</span><span class="info-val">' + escapeHtml(formatNgn(priceNgn)) + '</span></div></div></div>';
     }
 
     function copyTextValue(elId, msgId) {
       const txt = document.getElementById(elId)?.textContent || "";
-      if (txt && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(function () {});
-      }
+      if (txt && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
       setMsg(msgId, "Copied to clipboard.", false);
     }
 
@@ -1075,19 +1050,10 @@
     })();
 
     function readJson(key, fallback) {
-      try {
-        const val = JSON.parse(localStorage.getItem(key) || "null");
-        return val ?? fallback;
-      } catch (_) { return fallback; }
+      try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch (_) { return fallback; }
     }
-
-    function getRegisteredAccounts() {
-      return readJson("gn_registered_accounts", {});
-    }
-
-    function isAccountActivated() {
-      return localStorage.getItem("gn_account_activated") === "1";
-    }
+    function getRegisteredAccounts() { return readJson("gn_registered_accounts", {}); }
+    function isAccountActivated() { return localStorage.getItem("gn_account_activated") === "1"; }
 
     function showOnlyView(id) {
       document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
@@ -1098,10 +1064,9 @@
     function openAuthView(tab, message, isError) {
       switchAuthTab(tab || "login");
       const incomingRef = localStorage.getItem("gn_incoming_ref") || "";
-      if (incomingRef && !document.getElementById("reg-ref").value) {
-        document.getElementById("reg-ref").value = incomingRef;
-      }
+      if (incomingRef && !document.getElementById("reg-ref").value) document.getElementById("reg-ref").value = incomingRef;
       setMsg("auth-msg", message || "", Boolean(isError));
+      setMsg("auth-msg-inline", message || "", Boolean(isError));
       showOnlyView("view-auth");
     }
 
@@ -1119,17 +1084,12 @@
     async function sendVerificationCode() {
       const email = normalizeEmail(document.getElementById("reg-email").value);
       if (!email || email.indexOf("@") === -1) {
-        setMsg("auth-msg", "Enter a valid email address first to receive a code.", true);
+        const msg = "Enter a valid email address first to receive a code.";
+        setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
         return;
       }
-
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      const payload = {
-        email: email,
-        code: code,
-        expiresAt: Date.now() + 10 * 60 * 1000
-      };
-      localStorage.setItem("gn_reg_otp", JSON.stringify(payload));
+      localStorage.setItem("gn_reg_otp", JSON.stringify({ email: email, code: code, expiresAt: Date.now() + 10 * 60 * 1000 }));
 
       if (isSupabaseConfigured()) {
         try {
@@ -1139,16 +1099,20 @@
             body: JSON.stringify({ email: email, create_user: true })
           });
           if (!res.ok) {
-            setMsg("auth-msg", "Could not send verification code. Try again.", true);
+            const msg = "Could not send verification code. Try again.";
+            setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
             return;
           }
-          setMsg("auth-msg", "Verification code sent to " + email + ". Check your inbox.", false);
+          const msg = "Verification code sent to " + email + ". Check your inbox (and Spam).";
+          setMsg("auth-msg", msg, false); setMsg("auth-msg-inline", msg, false);
         } catch (_) {
-          setMsg("auth-msg", "Network error while sending code.", true);
+          const msg = "Network error while sending code.";
+          setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true);
           return;
         }
       } else {
-        setMsg("auth-msg", "Verification code sent to " + email + " (Demo code: " + code + ").", false);
+        const msg = "Demo mode (no backend mailer): code is " + code + " for " + email + ".";
+        setMsg("auth-msg", msg, false); setMsg("auth-msg-inline", msg, false);
       }
 
       const btn = document.getElementById("btn-send-code");
@@ -1157,13 +1121,8 @@
       clearInterval(otpCooldownTimer);
       otpCooldownTimer = setInterval(function () {
         left -= 1;
-        if (left <= 0) {
-          clearInterval(otpCooldownTimer);
-          btn.disabled = false;
-          btn.textContent = "Send code";
-        } else {
-          btn.textContent = left + "s";
-        }
+        if (left <= 0) { clearInterval(otpCooldownTimer); btn.disabled = false; btn.textContent = "Send code"; }
+        else { btn.textContent = left + "s"; }
       }, 1000);
     }
 
@@ -1179,16 +1138,16 @@
       const level = Number(document.getElementById("lock-tier-select")?.value || 1);
       const method = document.getElementById("lock-pay-method")?.value || "Naira";
       const tier = UPGRADE_TIERS.find(function (t) { return t.level === level; }) || UPGRADE_TIERS[0];
-
       document.getElementById("lock-method-panel").innerHTML = buildPaymentPanelHtml(method, tier.priceNgn, "lock");
-
       document.getElementById("lock-summary").innerHTML =
         '<div class="info-row"><span class="info-key">Tier</span><span class="info-val">' + escapeHtml(tier.name) + '</span></div>' +
         '<div class="info-row"><span class="info-key">Payment Method</span><span class="info-val">' + escapeHtml(method) + '</span></div>' +
         '<div class="info-row"><span class="info-key">Activation Fee</span><span class="info-val">' + escapeHtml(formatNgn(tier.priceNgn)) + '</span></div>' +
         '<div class="info-row"><span class="info-key">Daily Earning</span><span class="info-val">' + escapeHtml(formatUsd(tier.dailyUsd)) + '</span></div>' +
         '<div class="info-row"><span class="info-key">Referral Bonus</span><span class="info-val">$0.00 (New invites only)</span></div>';
-      document.getElementById("lock-pay-btn").textContent = "Pay via " + method + " (" + formatNgn(tier.priceNgn) + ") & Unlock";
+      document.getElementById("lock-pay-btn").textContent = method === "Naira"
+        ? "Pay with Paystack (" + formatNgn(tier.priceNgn) + ") & Unlock"
+        : "Record " + method + " Transfer (Pending Review)";
     }
 
     function openActivationLockView(message) {
@@ -1197,43 +1156,82 @@
       showOnlyView("view-activation-lock");
     }
 
+    function startPaystackPayment(opts) {
+      const email = getCurrentEmail() || "member@example.com";
+      if (!window.PaystackPop || PAYSTACK_PUBLIC_KEY.indexOf("YOUR_PAYSTACK_PUBLIC_KEY") !== -1) {
+        opts.onError("Paystack public key is not configured yet. Add your pk_live_ or pk_test_ key in PAYSTACK_PUBLIC_KEY.");
+        return;
+      }
+      const ref = "GN-" + opts.paymentType.toUpperCase() + "-" + Date.now() + "-" + Math.floor(100 + Math.random() * 900);
+      const handler = window.PaystackPop.setup({
+        key: PAYSTACK_PUBLIC_KEY,
+        email: email,
+        amount: Math.round(Number(opts.amountNgn) * 100),
+        currency: "NGN",
+        ref: ref,
+        metadata: { payment_type: opts.paymentType, tier_level: opts.tierLevel },
+        callback: function (response) {
+          const reference = response?.reference || ref;
+          if (VERIFY_PAYMENT_URL) {
+            fetch(VERIFY_PAYMENT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ reference: reference, payment_type: opts.paymentType, tier_level: opts.tierLevel })
+            })
+              .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+              .then(function (res) {
+                if (!res.ok || !res.data?.verified) { opts.onError(res.data?.error || "Payment could not be verified on the server."); return; }
+                opts.onVerified(reference);
+              })
+              .catch(function () { opts.onError("Network error while verifying Paystack payment."); });
+          } else {
+            opts.onError("Payment reference " + reference + " received. Configure VERIFY_PAYMENT_URL to verify and unlock automatically.");
+          }
+        },
+        onClose: function () { opts.onError("Paystack checkout was closed before payment completed."); }
+      });
+      handler.openIframe();
+    }
+
+    function recordManualCryptoLog(paymentType, tier, method, msgTargetId) {
+      const logs = readJson("gn_tier_payments", []);
+      logs.unshift({
+        type: paymentType === "initial_activation" ? "Initial Activation (Pending)" : "Upgrade (Pending)",
+        name: tier.name, priceNgn: tier.priceNgn, refUsd: 0, method: method, time: new Date().toLocaleString()
+      });
+      localStorage.setItem("gn_tier_payments", JSON.stringify(logs));
+      setMsg(msgTargetId, method + " transfer logged as Pending Verification. Tier will not unlock until confirmed.", true);
+    }
+
     function completeInitialActivation() {
       const level = Number(document.getElementById("lock-tier-select")?.value || 1);
       const method = document.getElementById("lock-pay-method")?.value || "Naira";
       const tier = UPGRADE_TIERS.find(function (t) { return t.level === level; }) || UPGRADE_TIERS[0];
+      if (method !== "Naira") { recordManualCryptoLog("initial_activation", tier, method, "lock-msg"); return; }
 
-      localStorage.setItem("gn_account_activated", "1");
-      localStorage.setItem("gn_tier_level", String(tier.level));
-
-      const activeEmail = normalizeEmail(readJson("gn_registration", {})?.email || readJson("gn_session", {})?.user?.email || "");
-      if (activeEmail) {
-        const accounts = getRegisteredAccounts();
-        if (accounts[activeEmail]) {
-          accounts[activeEmail].activated = true;
-          accounts[activeEmail].tierLevel = tier.level;
-          localStorage.setItem("gn_registered_accounts", JSON.stringify(accounts));
+      setMsg("lock-msg", "Opening Paystack checkout...", false);
+      startPaystackPayment({
+        paymentType: "initial_activation",
+        tierLevel: tier.level,
+        amountNgn: tier.priceNgn,
+        onError: function (err) { setMsg("lock-msg", err, true); },
+        onVerified: function (reference) {
+          localStorage.setItem("gn_account_activated", "1");
+          localStorage.setItem("gn_tier_level", String(tier.level));
+          const activeEmail = getCurrentEmail();
+          if (activeEmail) {
+            const accounts = getRegisteredAccounts();
+            if (accounts[activeEmail]) { accounts[activeEmail].activated = true; accounts[activeEmail].tierLevel = tier.level; localStorage.setItem("gn_registered_accounts", JSON.stringify(accounts)); }
+          }
+          const logs = readJson("gn_tier_payments", []);
+          logs.unshift({ type: "Initial Activation", name: tier.name, priceNgn: tier.priceNgn, refUsd: 0, method: "Paystack", reference: reference, time: new Date().toLocaleString() });
+          localStorage.setItem("gn_tier_payments", JSON.stringify(logs));
+          hydrateProfile(); applyDashboardTierTheme(); syncLiveBalancesFromSupabase(); showOnlyView("view-dashboard");
         }
-      }
-
-      const logs = readJson("gn_tier_payments", []);
-      logs.unshift({
-        type: "Initial Activation",
-        name: tier.name,
-        priceNgn: tier.priceNgn,
-        refUsd: 0,
-        method: method,
-        time: new Date().toLocaleString()
       });
-      localStorage.setItem("gn_tier_payments", JSON.stringify(logs));
-
-      hydrateProfile();
-      applyDashboardTierTheme();
-      showOnlyView("view-dashboard");
     }
 
-    function isSupabaseConfigured() {
-      return SB_URL.indexOf("YOUR-PROJECT") === -1 && SB_KEY.indexOf("YOUR-ANON-KEY") === -1;
-    }
+    function isSupabaseConfigured() { return SB_URL.indexOf("YOUR-PROJECT") === -1 && SB_KEY.indexOf("YOUR-ANON-KEY") === -1; }
 
     async function submitLogin(event) {
       event.preventDefault();
@@ -1243,71 +1241,30 @@
 
       if (isSupabaseConfigured()) {
         try {
-          const checkRes = await fetch(
-            SB_URL + "/rest/v1/profiles?email=eq." + encodeURIComponent(email) + "&select=id,is_activated,active_tier,referral_code",
-            { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } }
-          );
+          const checkRes = await fetch(SB_URL + "/rest/v1/profiles?email=eq." + encodeURIComponent(email) + "&select=id,is_activated,active_tier,referral_code", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
           const profileRows = await checkRes.json();
-          if (!Array.isArray(profileRows) || profileRows.length === 0) {
-            setMsg("auth-msg", "Email not valid. Please register and verify your code to create an account.", true);
-            return;
-          }
-
-          const res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", apikey: SB_KEY },
-            body: JSON.stringify({ email: email, password: password })
-          });
+          if (!Array.isArray(profileRows) || profileRows.length === 0) { setMsg("auth-msg", "Email not valid. Please register and verify your code to create an account.", true); return; }
+          const res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ email: email, password: password }) });
           const data = await res.json();
-          if (!res.ok || !data.access_token) {
-            setMsg("auth-msg", data.error_description || data.msg || "Invalid email or password.", true);
-            return;
-          }
-          localStorage.setItem("gn_session", JSON.stringify(data));
-          localStorage.setItem("gn_logged_out", "0");
-          hydrateProfile();
-          applyDashboardTierTheme();
-          await syncLiveBalancesFromSupabase();
-          if (!isAccountActivated()) {
-            openActivationLockView("Your account is not activated yet. Complete initial activation to access your dashboard.");
-            return;
-          }
-          showOnlyView("view-dashboard");
-          return;
-        } catch (_) {
-          setMsg("auth-msg", "Network error while signing in.", true);
-          return;
-        }
+          if (!res.ok || !data.access_token) { setMsg("auth-msg", data.error_description || data.msg || "Invalid email or password.", true); return; }
+          localStorage.setItem("gn_session", JSON.stringify(data)); localStorage.setItem("gn_logged_out", "0");
+          hydrateProfile(); applyDashboardTierTheme(); await syncLiveBalancesFromSupabase();
+          if (!isAccountActivated()) { openActivationLockView("Your account is not activated yet. Complete initial activation to access your dashboard."); return; }
+          showOnlyView("view-dashboard"); return;
+        } catch (_) { setMsg("auth-msg", "Network error while signing in.", true); return; }
       }
 
       const accounts = getRegisteredAccounts();
       const acct = accounts[email];
-      if (!acct) {
-        setMsg("auth-msg", "Email not valid. Please register and verify your code to create an account.", true);
-        return;
-      }
-      if (acct.password !== password) {
-        setMsg("auth-msg", "Incorrect password for this registered email.", true);
-        return;
-      }
-
-      localStorage.setItem("gn_registration", JSON.stringify({
-        full_name: acct.full_name,
-        email: acct.email,
-        phone: acct.phone || "Not provided",
-        country: acct.country || "Nigeria",
-        referral_code: acct.referral_code || "None"
-      }));
+      if (!acct) { setMsg("auth-msg", "Email not valid. Please register and verify your code to create an account.", true); return; }
+      if (acct.password !== password) { setMsg("auth-msg", "Incorrect password for this registered email.", true); return; }
+      localStorage.setItem("gn_registration", JSON.stringify({ full_name: acct.full_name, email: acct.email, phone: acct.phone || "Not provided", country: acct.country || "Nigeria", referral_code: acct.referral_code || "None" }));
       localStorage.setItem("gn_account_activated", acct.activated ? "1" : "0");
       localStorage.setItem("gn_tier_level", String(acct.tierLevel || 1));
       localStorage.setItem("gn_session", JSON.stringify({ user: { email: acct.email } }));
       localStorage.setItem("gn_logged_out", "0");
-      hydrateProfile();
-      applyDashboardTierTheme();
-      if (!isAccountActivated()) {
-        openActivationLockView("Complete your initial activation payment to unlock the dashboard.");
-        return;
-      }
+      hydrateProfile(); applyDashboardTierTheme();
+      if (!isAccountActivated()) { openActivationLockView("Complete your initial activation payment to unlock the dashboard."); return; }
       showOnlyView("view-dashboard");
     }
 
@@ -1317,127 +1274,53 @@
       const email = normalizeEmail(document.getElementById("reg-email").value);
       const code = document.getElementById("reg-code").value.trim();
       const phone = document.getElementById("reg-phone").value.trim() || "Not provided";
-      const country = document.getElementById("reg-country").value.trim() || "Nigeria";
+      const country = document.getElementById("reg-country").value || "Nigeria";
       const refCode = document.getElementById("reg-ref").value.trim() || localStorage.getItem("gn_incoming_ref") || "None";
       const password = document.getElementById("reg-password").value;
 
       const otp = readJson("gn_reg_otp", null);
-      if (!otp || otp.email !== email || Date.now() > otp.expiresAt) {
-        setMsg("auth-msg", "Request a verification code first using the Send code button.", true);
-        return;
-      }
-      if (otp.code !== code) {
-        setMsg("auth-msg", "Invalid verification code. Enter the 6-digit code sent to your email.", true);
-        return;
-      }
+      if (!otp || otp.email !== email || Date.now() > otp.expiresAt) { const msg = "Request a verification code first using the Send code button."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
+      if (otp.code !== code) { const msg = "Invalid verification code. Enter the 6-digit code sent to your email."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
 
-      setMsg("auth-msg", "Creating account...", false);
-
+      setMsg("auth-msg", "Creating account...", false); setMsg("auth-msg-inline", "Creating account...", false);
       const regPayload = { full_name: fullName, email: email, phone: phone, country: country, referral_code: refCode };
-      localStorage.setItem("gn_registration", JSON.stringify(regPayload));
-      localStorage.setItem("gn_account_activated", "0");
-      localStorage.removeItem("gn_reg_otp");
+      localStorage.setItem("gn_registration", JSON.stringify(regPayload)); localStorage.setItem("gn_account_activated", "0"); localStorage.removeItem("gn_reg_otp");
 
       if (isSupabaseConfigured()) {
         try {
-          const res = await fetch(SB_URL + "/auth/v1/signup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", apikey: SB_KEY },
-            body: JSON.stringify({
-              email: email,
-              password: password,
-              data: { full_name: fullName, phone: phone, country: country, referral_code: refCode, email_verified_otp: true }
-            })
-          });
+          const res = await fetch(SB_URL + "/auth/v1/signup", { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify({ email: email, password: password, data: { full_name: fullName, phone: phone, country: country, referral_code: refCode, email_verified_otp: true } }) });
           const data = await res.json();
-          if (!res.ok) {
-            setMsg("auth-msg", data.msg || data.error_description || "Registration failed.", true);
-            return;
-          }
-          if (data.access_token) {
-            localStorage.setItem("gn_session", JSON.stringify(data));
-            localStorage.setItem("gn_logged_out", "0");
-            hydrateProfile();
-            openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
-          } else {
-            switchAuthTab("login");
-            document.getElementById("login-email").value = email;
-            setMsg("auth-msg", "Account created. Log in to complete activation.", false);
-          }
+          if (!res.ok) { const msg = data.msg || data.error_description || "Registration failed."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
+          if (data.access_token) { localStorage.setItem("gn_session", JSON.stringify(data)); localStorage.setItem("gn_logged_out", "0"); hydrateProfile(); openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard."); }
+          else { switchAuthTab("login"); document.getElementById("login-email").value = email; setMsg("auth-msg", "Account created. Log in to complete activation.", false); }
           return;
-        } catch (_) {
-          setMsg("auth-msg", "Network error while registering.", true);
-          return;
-        }
+        } catch (_) { const msg = "Network error while registering."; setMsg("auth-msg", msg, true); setMsg("auth-msg-inline", msg, true); return; }
       }
 
       const accounts = getRegisteredAccounts();
-      accounts[email] = {
-        full_name: fullName,
-        email: email,
-        phone: phone,
-        country: country,
-        referral_code: refCode,
-        password: password,
-        activated: false,
-        tierLevel: 1
-      };
+      accounts[email] = { full_name: fullName, email: email, phone: phone, country: country, referral_code: refCode, password: password, activated: false, tierLevel: 1 };
       localStorage.setItem("gn_registered_accounts", JSON.stringify(accounts));
-
       localStorage.setItem("gn_session", JSON.stringify({ user: { email: email, user_metadata: regPayload } }));
       localStorage.setItem("gn_logged_out", "0");
-      hydrateProfile();
-      openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
+      hydrateProfile(); openActivationLockView("Registration complete. Pay for your initial activation to unlock the dashboard.");
     }
 
     function openDashboardView() {
-      if (localStorage.getItem("gn_logged_out") === "1") {
-        openAuthView("login", "Please log in or register to continue.", false);
-        return;
-      }
-      if (!isAccountActivated()) {
-        openActivationLockView("Your dashboard is locked until initial activation is completed.");
-        return;
-      }
+      if (localStorage.getItem("gn_logged_out") === "1") { openAuthView("login", "Please log in or register to continue.", false); return; }
+      if (!isAccountActivated()) { openActivationLockView("Your dashboard is locked until initial activation is completed."); return; }
       showOnlyView("view-dashboard");
     }
 
     function refreshDashboard() {
-      if (localStorage.getItem("gn_logged_out") === "1") {
-        openAuthView("login", "Please log in or register.", false);
-        return;
-      }
-      if (!isAccountActivated()) {
-        openActivationLockView("Your dashboard is locked until initial activation is completed.");
-        return;
-      }
-      hydrateProfile();
-      applyDashboardTierTheme();
-      syncLiveBalancesFromSupabase();
-      showOnlyView("view-dashboard");
+      if (localStorage.getItem("gn_logged_out") === "1") { openAuthView("login", "Please log in or register.", false); return; }
+      if (!isAccountActivated()) { openActivationLockView("Your dashboard is locked until initial activation is completed."); return; }
+      hydrateProfile(); applyDashboardTierTheme(); syncLiveBalancesFromSupabase(); showOnlyView("view-dashboard");
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function setMsg(id, text, isError) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.classList.toggle("error", Boolean(isError));
-    }
-
-    function getMemberName() {
-      const reg = readJson("gn_registration", null);
-      const session = readJson("gn_session", null);
-      return reg?.full_name || session?.user?.user_metadata?.full_name || "Oladeji Hammed";
-    }
-
-    function getCurrentTierLevel() {
-      const saved = Number(localStorage.getItem("gn_tier_level") || "1");
-      return Number.isFinite(saved) && saved >= 1 ? Math.min(saved, UPGRADE_TIERS.length) : 1;
-    }
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function setMsg(id, text, isError) { const el = document.getElementById(id); if (!el) return; el.textContent = text; el.classList.toggle("error", Boolean(isError)); }
+    function getMemberName() { const reg = readJson("gn_registration", null); const session = readJson("gn_session", null); return reg?.full_name || session?.user?.user_metadata?.full_name || "Oladeji Hammed"; }
+    function getCurrentTierLevel() { const saved = Number(localStorage.getItem("gn_tier_level") || "1"); return Number.isFinite(saved) && saved >= 1 ? Math.min(saved, UPGRADE_TIERS.length) : 1; }
 
     function applyDashboardTierTheme() {
       const current = getCurrentTierLevel();
@@ -1446,7 +1329,6 @@
       const badge = document.getElementById("dashboard-tier-badge");
       const dailyVal = document.getElementById("dash-daily-val");
       const refEarned = Number(localStorage.getItem("gn_invited_referral_usd") || "0");
-
       if (card) card.className = "balance-card " + tier.bgClass;
       if (badge) badge.textContent = tier.name + " · " + formatNgn(tier.priceNgn);
       if (dailyVal) dailyVal.textContent = formatUsd(tier.dailyUsd);
@@ -1457,8 +1339,7 @@
       const current = getCurrentTierLevel();
       const target = UPGRADE_TIERS.find(function (t) { return t.level === level; });
       if (!target || level <= current) return;
-      pendingTierTarget = target;
-      renderUpgradePaymentView("Naira");
+      pendingTierTarget = target; renderUpgradePaymentView("Naira");
     }
 
     function refreshUpgradePaymentPanel() {
@@ -1467,7 +1348,7 @@
       const panel = document.getElementById("upg-method-panel");
       if (panel) panel.innerHTML = buildPaymentPanelHtml(method, pendingTierTarget.priceNgn, "upg");
       const btn = document.getElementById("upg-confirm-btn");
-      if (btn) btn.textContent = "Yes, Pay via " + method + " (" + formatNgn(pendingTierTarget.priceNgn) + ") to Activate & Upgrade";
+      if (btn) btn.textContent = method === "Naira" ? "Pay with Paystack (" + formatNgn(pendingTierTarget.priceNgn) + ") to Upgrade" : "Record " + method + " Transfer (Pending Review)";
     }
 
     function renderUpgradePaymentView(initialMethod) {
@@ -1475,272 +1356,146 @@
       if (!t) return renderUpgradeView();
       const method = initialMethod || "Naira";
       const card = document.querySelector("#view-module .screen-card");
-      const refCode = "GN-UPG-" + t.level + "-" + Date.now().toString().slice(-5);
-
-      document.getElementById("module-eyebrow").textContent = "ACTIVATION & UPGRADE PAYMENT";
+      document.getElementById("module-eyebrow").textContent = "UPGRADE PAYMENT";
       document.getElementById("module-title").textContent = t.name;
-      document.getElementById("module-body").textContent =
-        "Would you like to make your payment to both activate and upgrade to " + t.name + "? Upgrades never pay referral money.";
-
+      document.getElementById("module-body").textContent = "Complete Paystack payment to upgrade to " + t.name + ". Upgrades never pay referral money.";
       const existingAction = document.getElementById("module-action-wrap");
       if (existingAction) existingAction.remove();
-
       const wrap = document.createElement("div");
       wrap.id = "module-action-wrap";
       wrap.innerHTML =
-        '<div class="field"><label for="act-method">Payment method</label>' +
-          '<select id="act-method" onchange="refreshUpgradePaymentPanel()">' +
-            '<option value="Naira"' + (method === "Naira" ? " selected" : "") + '>Naira Bank Transfer</option>' +
-            '<option value="USDT"' + (method === "USDT" ? " selected" : "") + '>USDT (Wallet Address)</option>' +
-            '<option value="BTC"' + (method === "BTC" ? " selected" : "") + '>BTC (Wallet Address)</option>' +
-          '</select>' +
-        '</div>' +
+        '<div class="field"><label for="act-method">Payment method</label><select id="act-method" onchange="refreshUpgradePaymentPanel()">' +
+          '<option value="Naira"' + (method === "Naira" ? " selected" : "") + '>Naira (Paystack Checkout)</option>' +
+          '<option value="USDT"' + (method === "USDT" ? " selected" : "") + '>USDT (Manual Wallet Transfer)</option>' +
+          '<option value="BTC"' + (method === "BTC" ? " selected" : "") + '>BTC (Manual Wallet Transfer)</option>' +
+        '</select></div>' +
         '<div id="upg-method-panel">' + buildPaymentPanelHtml(method, t.priceNgn, "upg") + '</div>' +
         '<div class="info-list">' +
           '<div class="info-row"><span class="info-key">Target Tier</span><span class="info-val">' + escapeHtml(t.name) + '</span></div>' +
           '<div class="info-row"><span class="info-key">Listed Price (₦)</span><span class="info-val">' + escapeHtml(formatNgn(t.priceNgn)) + '</span></div>' +
           '<div class="info-row"><span class="info-key">Daily Earning</span><span class="info-val">' + escapeHtml(formatUsd(t.dailyUsd)) + '</span></div>' +
           '<div class="info-row"><span class="info-key">Referral Bonus</span><span class="info-val">$0.00 (No referral on upgrades)</span></div>' +
-          '<div class="info-row"><span class="info-key">Reference</span><span class="info-val">' + escapeHtml(refCode) + '</span></div>' +
         '</div>' +
+        '<div class="sheet-msg" id="upg-msg"></div>' +
         '<div class="btn-row">' +
-          '<button class="btn-red" id="upg-confirm-btn" type="button" onclick="confirmTierPayment(' + t.level + ')">Yes, Pay via ' + escapeHtml(method) + ' (' + escapeHtml(formatNgn(t.priceNgn)) + ') to Activate &amp; Upgrade</button>' +
+          '<button class="btn-red" id="upg-confirm-btn" type="button" onclick="confirmTierPayment(' + t.level + ')">Pay with Paystack (' + escapeHtml(formatNgn(t.priceNgn)) + ') to Upgrade</button>' +
           '<button class="btn-dark" type="button" onclick="renderUpgradeView()">Back to levels</button>' +
         '</div>';
-      card.appendChild(wrap);
-      showOnlyView("view-module");
+      card.appendChild(wrap); showOnlyView("view-module");
     }
 
     function confirmTierPayment(level) {
       const target = UPGRADE_TIERS.find(function (t) { return t.level === level; });
       if (!target) return;
       const method = document.getElementById("act-method")?.value || "Naira";
+      if (method !== "Naira") { recordManualCryptoLog("upgrade", target, method, "upg-msg"); return; }
 
-      localStorage.setItem("gn_account_activated", "1");
-      localStorage.setItem("gn_tier_level", String(level));
-
-      const activeEmail = normalizeEmail(readJson("gn_registration", {})?.email || readJson("gn_session", {})?.user?.email || "");
-      if (activeEmail) {
-        const accounts = getRegisteredAccounts();
-        if (accounts[activeEmail]) {
-          accounts[activeEmail].activated = true;
-          accounts[activeEmail].tierLevel = level;
-          localStorage.setItem("gn_registered_accounts", JSON.stringify(accounts));
+      setMsg("upg-msg", "Opening Paystack checkout...", false);
+      startPaystackPayment({
+        paymentType: "upgrade", tierLevel: target.level, amountNgn: target.priceNgn,
+        onError: function (err) { setMsg("upg-msg", err, true); },
+        onVerified: function (reference) {
+          localStorage.setItem("gn_account_activated", "1"); localStorage.setItem("gn_tier_level", String(level));
+          const activeEmail = getCurrentEmail();
+          if (activeEmail) { const accounts = getRegisteredAccounts(); if (accounts[activeEmail]) { accounts[activeEmail].activated = true; accounts[activeEmail].tierLevel = level; localStorage.setItem("gn_registered_accounts", JSON.stringify(accounts)); } }
+          const logItems = readJson("gn_tier_payments", []);
+          logItems.unshift({ type: "Upgrade", name: target.name, priceNgn: target.priceNgn, refUsd: 0, method: "Paystack", reference: reference, time: new Date().toLocaleString() });
+          localStorage.setItem("gn_tier_payments", JSON.stringify(logItems));
+          pendingTierTarget = null; applyDashboardTierTheme(); syncLiveBalancesFromSupabase(); renderUpgradeView();
         }
-      }
-
-      const logItems = readJson("gn_tier_payments", []);
-      logItems.unshift({
-        type: "Upgrade",
-        name: target.name,
-        priceNgn: target.priceNgn,
-        refUsd: 0,
-        method: method,
-        time: new Date().toLocaleString()
       });
-      localStorage.setItem("gn_tier_payments", JSON.stringify(logItems));
-
-      pendingTierTarget = null;
-      applyDashboardTierTheme();
-      renderUpgradeView();
     }
 
     function renderUpgradeView() {
-      const current = getCurrentTierLevel();
-      const item = MODULES.upgrade;
-      const card = document.querySelector("#view-module .screen-card");
-      document.getElementById("module-eyebrow").textContent = item[0];
-      document.getElementById("module-title").textContent = item[1];
-      document.getElementById("module-body").textContent = item[2];
-
-      const existingAction = document.getElementById("module-action-wrap");
-      if (existingAction) existingAction.remove();
-
-      const wrap = document.createElement("div");
-      wrap.id = "module-action-wrap";
-      wrap.className = "tier-list";
-
+      const current = getCurrentTierLevel(); const item = MODULES.upgrade; const card = document.querySelector("#view-module .screen-card");
+      document.getElementById("module-eyebrow").textContent = item[0]; document.getElementById("module-title").textContent = item[1]; document.getElementById("module-body").textContent = item[2];
+      const existingAction = document.getElementById("module-action-wrap"); if (existingAction) existingAction.remove();
+      const wrap = document.createElement("div"); wrap.id = "module-action-wrap"; wrap.className = "tier-list";
       wrap.innerHTML = UPGRADE_TIERS.map(function (t) {
-        const isPassed = t.level < current;
-        const isCurrent = t.level === current;
+        const isPassed = t.level < current; const isCurrent = t.level === current;
         const badgeClass = isPassed ? "tier-badge passed" : (isCurrent ? "tier-badge active" : "tier-badge");
         const badgeText = isPassed ? "Passed" : (isCurrent ? "Active Level" : "Remaining");
-        const actionBtn = t.level > current
-          ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Activate &amp; Upgrade · ' + escapeHtml(formatNgn(t.priceNgn)) + '</button>'
-          : "";
-
-        return (
-          '<div class="tier-card ' + t.accent + '">' +
-            '<div class="tier-top">' +
-              '<div>' +
-                '<strong><span class="tier-swatch"></span>' + escapeHtml(t.name) + '</strong>' +
-                '<div class="history-meta">' + escapeHtml(t.perks) + '</div>' +
-                '<div class="tier-meta">' +
-                  '<span class="tier-chip">Daily: ' + escapeHtml(formatUsd(t.dailyUsd)) + '</span>' +
-                  '<span class="tier-chip">Referral: $0.00 (No referral on upgrades)</span>' +
-                '</div>' +
-              '</div>' +
-              '<div style="text-align:right;"><div class="tier-price">' + escapeHtml(formatNgn(t.priceNgn)) + '</div><span class="' + badgeClass + '">' + badgeText + '</span></div>' +
-            '</div>' +
-            actionBtn +
-          '</div>'
-        );
+        const actionBtn = t.level > current ? '<button class="btn-red" style="margin-top:12px;" type="button" onclick="activateTier(' + t.level + ')">Upgrade · ' + escapeHtml(formatNgn(t.priceNgn)) + '</button>' : "";
+        return '<div class="tier-card ' + t.accent + '"><div class="tier-top"><div><strong><span class="tier-swatch"></span>' + escapeHtml(t.name) + '</strong><div class="history-meta">' + escapeHtml(t.perks) + '</div><div class="tier-meta"><span class="tier-chip">Daily: ' + escapeHtml(formatUsd(t.dailyUsd)) + '</span><span class="tier-chip">Referral: $0.00 (No referral on upgrades)</span></div></div><div style="text-align:right;"><div class="tier-price">' + escapeHtml(formatNgn(t.priceNgn)) + '</div><span class="' + badgeClass + '">' + badgeText + '</span></div></div>' + actionBtn + '</div>';
       }).join("");
-
-      card.appendChild(wrap);
-      showOnlyView("view-module");
+      card.appendChild(wrap); showOnlyView("view-module");
     }
 
     function openSellView() {
-      clearTimeout(sellLoaderTimer);
-      setMsg("sell-msg", "", false);
-      document.getElementById("sell-avail-bal").textContent = realBalance;
-      showOnlyView("view-sell");
-
+      clearTimeout(sellLoaderTimer); setMsg("sell-msg", "", false); document.getElementById("sell-avail-bal").textContent = realBalance; showOnlyView("view-sell");
       const activeOrder = getActiveOrder();
-      if (activeOrder) {
-        document.getElementById("sell-step-loading").style.display = "none";
-        document.getElementById("sell-step-form").style.display = "none";
-        renderActiveOrder(activeOrder);
-        return;
-      }
-
-      document.getElementById("sell-step-loading").style.display = "flex";
-      document.getElementById("sell-step-form").style.display = "none";
-      document.getElementById("sell-step-pending").style.display = "none";
-
-      sellLoaderTimer = setTimeout(function () {
-        document.getElementById("sell-step-loading").style.display = "none";
-        document.getElementById("sell-step-form").style.display = "block";
-        selectPaymentMethod(selectedMethod);
-      }, 2000);
+      if (activeOrder) { document.getElementById("sell-step-loading").style.display = "none"; document.getElementById("sell-step-form").style.display = "none"; renderActiveOrder(activeOrder); return; }
+      document.getElementById("sell-step-loading").style.display = "flex"; document.getElementById("sell-step-form").style.display = "none"; document.getElementById("sell-step-pending").style.display = "none";
+      sellLoaderTimer = setTimeout(function () { document.getElementById("sell-step-loading").style.display = "none"; document.getElementById("sell-step-form").style.display = "block"; selectPaymentMethod(selectedMethod); }, 2000);
     }
 
     function selectPaymentMethod(method) {
       selectedMethod = method;
-      document.querySelectorAll(".method-card").forEach(function (card) {
-        card.classList.toggle("selected", card.dataset.method === method);
-      });
+      document.querySelectorAll(".method-card").forEach(function (card) { card.classList.toggle("selected", card.dataset.method === method); });
       const isNaira = method === "Naira";
-      document.getElementById("naira-fields").style.display = isNaira ? "block" : "none";
-      document.getElementById("crypto-fields").style.display = isNaira ? "none" : "block";
-      document.getElementById("sell-bank").required = isNaira;
-      document.getElementById("sell-account").required = isNaira;
-      document.getElementById("sell-wallet").required = !isNaira;
+      document.getElementById("naira-fields").style.display = isNaira ? "block" : "none"; document.getElementById("crypto-fields").style.display = isNaira ? "none" : "block";
+      document.getElementById("sell-bank").required = isNaira; document.getElementById("sell-account").required = isNaira; document.getElementById("sell-wallet").required = !isNaira;
     }
 
     function resolveAccountName() {
-      const acct = document.getElementById("sell-account").value.replace(/\D/g, "");
-      document.getElementById("sell-account").value = acct;
+      const acct = document.getElementById("sell-account").value.replace(/\D/g, ""); document.getElementById("sell-account").value = acct;
       const popup = document.getElementById("account-name-popup");
-      if (acct.length >= 10) {
-        document.getElementById("resolved-account-name").textContent = getMemberName().toUpperCase();
-        popup.classList.add("visible");
-      } else { popup.classList.remove("visible"); }
+      if (acct.length >= 10) { document.getElementById("resolved-account-name").textContent = getMemberName().toUpperCase(); popup.classList.add("visible"); }
+      else { popup.classList.remove("visible"); }
     }
 
-    function getActiveOrder() {
-      const orders = readJson("gn_orders", []);
-      const now = Date.now();
-      return orders.find(function (o) { return o.status === "Pending" && o.expiresAt > now; }) || null;
-    }
-
-    function formatCountdown(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      return String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0") + " remaining";
-    }
+    function getActiveOrder() { const orders = readJson("gn_orders", []); const now = Date.now(); return orders.find(function (o) { return o.status === "Pending" && o.expiresAt > now; }) || null; }
+    function formatCountdown(ms) { const totalSec = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0") + " remaining"; }
 
     function startOrderTimer(order) {
       clearInterval(orderCountdownInterval);
       const update = function () {
         const left = order.expiresAt - Date.now();
-        if (left <= 0) {
-          clearInterval(orderCountdownInterval);
-          document.getElementById("sell-timer").textContent = "00:00 • Under review";
-          return;
-        }
+        if (left <= 0) { clearInterval(orderCountdownInterval); document.getElementById("sell-timer").textContent = "00:00 • Under review"; return; }
         document.getElementById("sell-timer").textContent = formatCountdown(left);
       };
-      update();
-      orderCountdownInterval = setInterval(update, 1000);
+      update(); orderCountdownInterval = setInterval(update, 1000);
     }
 
     function renderActiveOrder(order) {
       document.getElementById("sell-step-pending").style.display = "block";
-      document.getElementById("pending-order-id").textContent = order.id;
-      document.getElementById("pending-method").textContent = order.method;
-      document.getElementById("pending-amount").textContent = "$" + Number(order.amount).toFixed(2);
-      document.getElementById("pending-dest").textContent = order.destination;
+      document.getElementById("pending-order-id").textContent = order.id; document.getElementById("pending-method").textContent = order.method;
+      document.getElementById("pending-amount").textContent = "$" + Number(order.amount).toFixed(2); document.getElementById("pending-dest").textContent = order.destination;
       startOrderTimer(order);
     }
 
     function submitSellOrder(event) {
-      event.preventDefault();
-      const amount = Number(document.getElementById("sell-amount").value);
-      if (!amount || amount <= 0) return;
-
+      event.preventDefault(); const amount = Number(document.getElementById("sell-amount").value); if (!amount || amount <= 0) return;
       let destination = "";
       if (selectedMethod === "Naira") {
-        const bank = document.getElementById("sell-bank").value;
-        const acct = document.getElementById("sell-account").value.trim();
-        if (!bank || acct.length < 10) {
-          setMsg("sell-msg", "Select a bank and enter a 10-digit account number.", true);
-          return;
-        }
+        const bank = document.getElementById("sell-bank").value; const acct = document.getElementById("sell-account").value.trim();
+        if (!bank || acct.length < 10) { setMsg("sell-msg", "Select a bank and enter a 10-digit account number.", true); return; }
         destination = bank + " • " + acct + " (" + getMemberName() + ")";
       } else {
-        const net = document.getElementById("sell-network").value;
-        const wallet = document.getElementById("sell-wallet").value.trim();
+        const net = document.getElementById("sell-network").value; const wallet = document.getElementById("sell-wallet").value.trim();
         if (!wallet) { setMsg("sell-msg", "Enter your wallet address.", true); return; }
         destination = net + " • " + wallet;
       }
-
-      const order = {
-        id: "GN-ORD-" + Date.now().toString().slice(-6) + "-" + Math.floor(100 + Math.random() * 900),
-        method: selectedMethod,
-        amount: amount,
-        destination: destination,
-        status: "Pending",
-        createdAt: new Date().toLocaleString(),
-        expiresAt: Date.now() + 10 * 60 * 1000
-      };
-      const orders = readJson("gn_orders", []);
-      orders.unshift(order);
-      localStorage.setItem("gn_orders", JSON.stringify(orders));
-      document.getElementById("sell-step-form").style.display = "none";
-      renderActiveOrder(order);
+      const order = { id: "GN-ORD-" + Date.now().toString().slice(-6) + "-" + Math.floor(100 + Math.random() * 900), method: selectedMethod, amount: amount, destination: destination, status: "Pending", createdAt: new Date().toLocaleString(), expiresAt: Date.now() + 10 * 60 * 1000 };
+      const orders = readJson("gn_orders", []); orders.unshift(order); localStorage.setItem("gn_orders", JSON.stringify(orders));
+      document.getElementById("sell-step-form").style.display = "none"; renderActiveOrder(order);
     }
 
     function cancelActiveOrder() {
-      const active = getActiveOrder();
-      if (!active) return;
-      const orders = readJson("gn_orders", []).map(function (o) {
-        return o.id === active.id ? Object.assign({}, o, { status: "Cancelled" }) : o;
-      });
-      localStorage.setItem("gn_orders", JSON.stringify(orders));
-      clearInterval(orderCountdownInterval);
-      document.getElementById("sell-step-pending").style.display = "none";
-      document.getElementById("sell-step-form").style.display = "block";
+      const active = getActiveOrder(); if (!active) return;
+      const orders = readJson("gn_orders", []).map(function (o) { return o.id === active.id ? Object.assign({}, o, { status: "Cancelled" }) : o; });
+      localStorage.setItem("gn_orders", JSON.stringify(orders)); clearInterval(orderCountdownInterval);
+      document.getElementById("sell-step-pending").style.display = "none"; document.getElementById("sell-step-form").style.display = "block";
       setMsg("sell-msg", "Order " + active.id + " was cancelled.", false);
     }
 
-    function traceOrderInSupport() {
-      const active = getActiveOrder();
-      if (active) document.getElementById("issue-order-id").value = active.id;
-      openSupportView();
-    }
+    function traceOrderInSupport() { const active = getActiveOrder(); if (active) document.getElementById("issue-order-id").value = active.id; openSupportView(); }
 
     function previewProofPhoto(event) {
-      const file = event.target.files && event.target.files[0];
-      const preview = document.getElementById("assignment-photo-preview");
-      currentProofDataUrl = "";
+      const file = event.target.files && event.target.files[0]; const preview = document.getElementById("assignment-photo-preview"); currentProofDataUrl = "";
       if (!file) { preview.classList.remove("visible"); preview.removeAttribute("src"); return; }
       const reader = new FileReader();
-      reader.onload = function () {
-        currentProofDataUrl = String(reader.result || "");
-        preview.src = currentProofDataUrl;
-        preview.classList.add("visible");
-      };
+      reader.onload = function () { currentProofDataUrl = String(reader.result || ""); preview.src = currentProofDataUrl; preview.classList.add("visible"); };
       reader.readAsDataURL(file);
     }
 
@@ -1748,8 +1503,7 @@
       const items = readJson("gn_assignments", []);
       document.getElementById("assignment-submissions").innerHTML = items.map(function (it) {
         const imgHtml = it.photo ? '<img class="history-thumb" src="' + it.photo + '" alt="Submitted proof" />' : "";
-        return '<div class="history-item"><strong>' + escapeHtml(it.part) + '</strong>: ' + escapeHtml(it.proof) +
-          imgHtml + '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
+        return '<div class="history-item"><strong>' + escapeHtml(it.part) + '</strong>: ' + escapeHtml(it.proof) + imgHtml + '<div class="history-meta">' + escapeHtml(it.time) + ' • Submitted</div></div>';
       }).join("");
     }
 
@@ -1757,204 +1511,111 @@
       const items = readJson("gn_issues", []);
       document.getElementById("support-tickets").innerHTML = items.map(function (it) {
         const ord = it.orderId ? ' • Order ID: ' + escapeHtml(it.orderId) : "";
-        return '<div class="history-item"><strong>' + escapeHtml(it.topic) + '</strong>: ' + escapeHtml(it.text) +
-          '<div class="history-meta">' + escapeHtml(it.time) + ord + '</div></div>';
+        return '<div class="history-item"><strong>' + escapeHtml(it.topic) + '</strong>: ' + escapeHtml(it.text) + '<div class="history-meta">' + escapeHtml(it.time) + ord + '</div></div>';
       }).join("");
     }
 
     async function openAssignmentView() {
-      showOnlyView("view-assignment");
-      setMsg("assignment-msg", "", false);
-      renderSubmissions();
-
-      const formEl = document.getElementById("assignment-form");
-      const statusEl = document.getElementById("assignment-status-body");
-
-      if (!isSupabaseConfigured()) {
-        formEl.style.display = "none";
-        statusEl.textContent = "Assignment is locked until an admin publishes a new assignment and notifies members by email.";
-        return;
-      }
-
+      showOnlyView("view-assignment"); setMsg("assignment-msg", "", false); renderSubmissions();
+      const formEl = document.getElementById("assignment-form"); const statusEl = document.getElementById("assignment-status-body");
+      if (!isSupabaseConfigured()) { formEl.style.display = "none"; statusEl.textContent = "Assignment is locked until an admin publishes a new assignment and notifies members by email."; return; }
       try {
-        const res = await fetch(
-          SB_URL + "/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1",
-          { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } }
-        );
-        const rows = await res.json();
-        const active = Array.isArray(rows) ? rows[0] : null;
-        if (!active) {
-          formEl.style.display = "none";
-          statusEl.textContent = "No assignment is open yet. You will be notified by email once posted.";
-          return;
-        }
-        formEl.style.display = "block";
-        statusEl.textContent = active.title + " — " + active.instructions;
-      } catch (_) {
-        formEl.style.display = "none";
-        statusEl.textContent = "Unable to check assignment status right now.";
-      }
+        const res = await fetch(SB_URL + "/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+        const rows = await res.json(); const active = Array.isArray(rows) ? rows[0] : null;
+        if (!active) { formEl.style.display = "none"; statusEl.textContent = "No assignment is open yet. You will be notified by email once posted."; return; }
+        if (active.published_at) localStorage.setItem("gn_seen_assignment_at", active.published_at);
+        formEl.style.display = "block"; statusEl.textContent = active.title + " — " + active.instructions;
+      } catch (_) { formEl.style.display = "none"; statusEl.textContent = "Unable to check assignment status right now."; }
     }
 
     function openSupportView() { setMsg("support-msg", "", false); renderTickets(); showOnlyView("view-support"); }
 
     function openHistoryView() {
-      const tierLogs = readJson("gn_tier_payments", []).map(function (p) {
-        return {
-          label: (p.type || "Activation") + " (" + p.name + " • " + p.method + ")",
-          detail: formatNgn(p.priceNgn) + " • Referral: $0.00 (No referral on upgrades)",
-          time: p.time
-        };
-      });
-      const orders = readJson("gn_orders", []).map(function (o) {
-        return { label: "Sell $ (" + o.method + " • " + o.status + ")", detail: "Order ID: " + o.id + " • $" + Number(o.amount).toFixed(2) + " • " + o.destination, time: o.createdAt };
-      });
-      const assignments = readJson("gn_assignments", []).map(function (a) {
-        return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time, photo: a.photo };
-      });
-      const issues = readJson("gn_issues", []).map(function (i) {
-        return { label: "Issue (" + i.topic + ")", detail: (i.orderId ? "[" + i.orderId + "] " : "") + i.text, time: i.time };
-      });
+      const tierLogs = readJson("gn_tier_payments", []).map(function (p) { return { label: (p.type || "Activation") + " (" + p.name + " • " + p.method + ")", detail: formatNgn(p.priceNgn) + (p.reference ? " • Ref: " + p.reference : "") + " • Referral: $0.00 (No referral on upgrades)", time: p.time }; });
+      const orders = readJson("gn_orders", []).map(function (o) { return { label: "Sell $ (" + o.method + " • " + o.status + ")", detail: "Order ID: " + o.id + " • $" + Number(o.amount).toFixed(2) + " • " + o.destination, time: o.createdAt }; });
+      const assignments = readJson("gn_assignments", []).map(function (a) { return { label: "Assignment (" + a.part + ")", detail: a.proof, time: a.time, photo: a.photo }; });
+      const issues = readJson("gn_issues", []).map(function (i) { return { label: "Issue (" + i.topic + ")", detail: (i.orderId ? "[" + i.orderId + "] " : "") + i.text, time: i.time }; });
       const base = [{ label: "Referral Bonus", detail: document.getElementById("ref-balance-val").textContent + " • New invites only", time: "Account" }];
       document.getElementById("history-list").innerHTML = tierLogs.concat(orders, assignments, issues, base).map(function (row) {
         const imgHtml = row.photo ? '<img class="history-thumb" src="' + row.photo + '" alt="Proof" />' : "";
-        return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) +
-          imgHtml + '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
+        return '<div class="history-item"><strong>' + escapeHtml(row.label) + '</strong>: ' + escapeHtml(row.detail) + imgHtml + '<div class="history-meta">' + escapeHtml(row.time) + '</div></div>';
       }).join("");
       showOnlyView("view-history");
     }
 
     function openModuleView(key) {
-      if (key === "upgrade") {
-        renderUpgradeView();
-        return;
-      }
-
-      const item = MODULES[key] || ["MODULE", "Module", "Ready."];
-      const card = document.querySelector("#view-module .screen-card");
-      document.getElementById("module-eyebrow").textContent = item[0];
-      document.getElementById("module-title").textContent = item[1];
-      document.getElementById("module-body").textContent = item[2];
-
-      const existingAction = document.getElementById("module-action-wrap");
-      if (existingAction) existingAction.remove();
-
+      if (key === "upgrade") { renderUpgradeView(); return; }
+      const item = MODULES[key] || ["MODULE", "Module", "Ready."]; const card = document.querySelector("#view-module .screen-card");
+      document.getElementById("module-eyebrow").textContent = item[0]; document.getElementById("module-title").textContent = item[1]; document.getElementById("module-body").textContent = item[2];
+      const existingAction = document.getElementById("module-action-wrap"); if (existingAction) existingAction.remove();
       if (key === "telegram") {
-        const wrap = document.createElement("div");
-        wrap.id = "module-action-wrap";
-        wrap.className = "btn-row";
-        wrap.innerHTML =
-          '<a class="btn-red" style="display:grid;place-items:center;text-decoration:none;" href="' +
-          TELEGRAM_URL +
-          '" target="_blank" rel="noopener noreferrer">Join Telegram Channel</a>';
-        card.appendChild(wrap);
-        window.open(TELEGRAM_URL, "_blank", "noopener,noreferrer");
+        const wrap = document.createElement("div"); wrap.id = "module-action-wrap"; wrap.className = "btn-row";
+        wrap.innerHTML = '<a class="btn-red" style="display:grid;place-items:center;text-decoration:none;" href="' + TELEGRAM_URL + '" target="_blank" rel="noopener noreferrer">Join Telegram Channel</a>';
+        card.appendChild(wrap); window.open(TELEGRAM_URL, "_blank", "noopener,noreferrer");
       }
-
       showOnlyView("view-module");
     }
 
     function getReferralCode() {
-      const reg = readJson("gn_registration", null);
-      const session = readJson("gn_session", null);
-      const profile = readJson("gn_profile_remote", null);
+      const reg = readJson("gn_registration", null); const session = readJson("gn_session", null); const profile = readJson("gn_profile_remote", null);
       const raw = profile?.referral_code || reg?.referral_code || session?.user?.user_metadata?.referral_code || ((reg?.email || session?.user?.email || "member").split("@")[0] + "-GN");
       return String(raw).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") || "MEMBER-GN";
     }
 
-    function getReferralLink() {
-      return window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(getReferralCode().toLowerCase());
-    }
+    function getReferralLink() { return window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(getReferralCode().toLowerCase()); }
 
     function openInviteView() {
-      if (!isAccountActivated()) {
-        openActivationLockView("Activate your account first before inviting members or earning the 20% referral bonus.");
-        return;
-      }
-      setMsg("invite-msg", "", false);
-      document.getElementById("referral-code-box").textContent = getReferralCode();
-      document.getElementById("referral-link-box").textContent = getReferralLink();
-      showOnlyView("view-invite");
+      if (!isAccountActivated()) { openActivationLockView("Activate your account first before inviting members or earning the 20% referral bonus."); return; }
+      setMsg("invite-msg", "", false); document.getElementById("referral-code-box").textContent = getReferralCode(); document.getElementById("referral-link-box").textContent = getReferralLink(); showOnlyView("view-invite");
     }
 
-    function copyReferralLink() {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(getReferralLink()).catch(function () {});
-      setMsg("invite-msg", "Referral link copied.", false);
-    }
-
-    function shareReferralLink() {
-      const link = getReferralLink();
-      if (navigator.share) navigator.share({ title: "GLOBAL NETWORK", text: "Join Global Network using my referral link:", url: link }).catch(function () {});
-      else copyReferralLink();
-    }
+    function copyReferralLink() { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(getReferralLink()).catch(function () {}); setMsg("invite-msg", "Referral link copied.", false); }
+    function shareReferralLink() { const link = getReferralLink(); if (navigator.share) navigator.share({ title: "GLOBAL NETWORK", text: "Join Global Network using my referral link:", url: link }).catch(function () {}); else copyReferralLink(); }
 
     function hydrateProfile() {
-      const reg = readJson("gn_registration", null);
-      const session = readJson("gn_session", null);
-      const meta = session?.user?.user_metadata || {};
-      const fullName = reg?.full_name || meta.full_name || "Oladeji Hammed";
-      document.getElementById("info-name").textContent = fullName;
-      document.getElementById("info-email").textContent = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
-      document.getElementById("info-phone").textContent = reg?.phone || meta.phone || "Not provided";
-      document.getElementById("info-country").textContent = reg?.country || meta.country || "Nigeria";
+      const reg = readJson("gn_registration", null); const session = readJson("gn_session", null); const meta = session?.user?.user_metadata || {}; const fullName = reg?.full_name || meta.full_name || "Oladeji Hammed";
+      document.getElementById("info-name").textContent = fullName; document.getElementById("info-email").textContent = reg?.email || session?.user?.email || "oladejihammed918@gmail.com";
+      document.getElementById("info-phone").textContent = reg?.phone || meta.phone || "Not provided"; document.getElementById("info-country").textContent = reg?.country || meta.country || "Nigeria";
       document.getElementById("info-ref").textContent = reg?.referral_code || meta.referral_code || localStorage.getItem("gn_incoming_ref") || "None";
       document.getElementById("info-activated").textContent = isAccountActivated() ? "Activated" : "Locked (Pending activation)";
-
       const firstName = fullName.trim().split(/\s+/)[0] || "Oladeji";
-      document.getElementById("welcome-name").textContent = "Welcome back, " + firstName;
-      document.getElementById("user-avatar").textContent = firstName[0].toUpperCase();
-
-      const saved2fa = localStorage.getItem("gn_2fa");
-      if (saved2fa !== null) document.getElementById("prof-2fa").checked = saved2fa === "true";
-
-      const parts = Math.min(readJson("gn_assignments", []).length, 2);
-      document.getElementById("dash-daily-parts").textContent = parts + " of 2 parts collected today";
+      document.getElementById("welcome-name").textContent = "Welcome back, " + firstName; document.getElementById("user-avatar").textContent = firstName[0].toUpperCase();
+      const saved2fa = localStorage.getItem("gn_2fa"); if (saved2fa !== null) document.getElementById("prof-2fa").checked = saved2fa === "true";
+      const parts = Math.min(readJson("gn_assignments", []).length, 2); document.getElementById("dash-daily-parts").textContent = parts + " of 2 parts collected today";
     }
 
     function openProfileView() { hydrateProfile(); setMsg("profile-msg", "", false); showOnlyView("view-profile"); }
 
     async function logoutFromProfile() {
       const session = readJson("gn_session", null);
-      try {
-        if (session && session.access_token && isSupabaseConfigured()) {
-          await fetch(SB_URL + "/auth/v1/logout", {
-            method: "POST",
-            headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
-          });
-        }
-      } catch (_) {}
-
-      localStorage.removeItem("gn_session");
-      localStorage.removeItem("gn_profile_remote");
-      localStorage.setItem("gn_logged_out", "1");
-      pendingTierTarget = null;
-      balanceHidden = false;
-      openAuthView("login", "You have been logged out. Log in or register to continue.", false);
+      try { if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }); } catch (_) {}
+      localStorage.removeItem("gn_session"); localStorage.removeItem("gn_profile_remote"); localStorage.setItem("gn_logged_out", "1");
+      pendingTierTarget = null; balanceHidden = false; openAuthView("login", "You have been logged out. Log in or register to continue.", false);
     }
 
-    function toggleBalance() {
-      balanceHidden = !balanceHidden;
-      document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
+    function toggleBalance() { balanceHidden = !balanceHidden; document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance; }
+
+    async function checkAssignmentEmailNotice() {
+      if (!isSupabaseConfigured()) return;
+      try {
+        const res = await fetch(SB_URL + "/rest/v1/assignments?is_published=eq.true&select=id,title,published_at&order=published_at.desc&limit=1", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } });
+        const rows = await res.json(); const latest = Array.isArray(rows) ? rows[0] : null; if (!latest?.published_at) return;
+        const seen = localStorage.getItem("gn_seen_assignment_at") || ""; const sub = document.getElementById("dash-daily-parts");
+        if (sub && latest.published_at !== seen) sub.textContent = "New assignment emailed — open Assignment";
+      } catch (_) {}
     }
 
     async function syncLiveBalancesFromSupabase() {
-      const session = readJson("gn_session", null);
-      if (!session?.access_token || !session?.user?.id || !isSupabaseConfigured()) return;
+      await checkAssignmentEmailNotice();
+      const session = readJson("gn_session", null); if (!session?.access_token || !session?.user?.id || !isSupabaseConfigured()) return;
       try {
-        const res = await fetch(
-          SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count,is_activated",
-          { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } }
-        );
-        const rows = await res.json();
-        const row = Array.isArray(rows) ? rows[0] : null;
-        if (!row) return;
+        const res = await fetch(SB_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(session.user.id) + "&select=referral_code,referral_balance_usd,dollar_balance_usd,referred_count,is_activated,active_tier", { headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token } });
+        const rows = await res.json(); const row = Array.isArray(rows) ? rows[0] : null; if (!row) return;
         localStorage.setItem("gn_profile_remote", JSON.stringify(row));
-        if (typeof row.is_activated === "boolean") {
-          localStorage.setItem("gn_account_activated", row.is_activated ? "1" : "0");
-        }
+        if (typeof row.is_activated === "boolean") localStorage.setItem("gn_account_activated", row.is_activated ? "1" : "0");
+        if (typeof row.active_tier === "number") { localStorage.setItem("gn_tier_level", String(row.active_tier)); applyDashboardTierTheme(); }
         realBalance = "$" + Number(row.dollar_balance_usd || 0).toFixed(2);
-        const refCount = Number(row.referred_count || 0);
-        const refBalance = Number(row.referral_balance_usd || 0);
+        const refCount = Number(row.referred_count || 0); const refBalance = Number(row.referral_balance_usd || 0);
         localStorage.setItem("gn_invited_referral_usd", String(refBalance));
         document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
         document.getElementById("sell-avail-bal").textContent = realBalance;
@@ -1964,72 +1625,31 @@
     }
 
     async function submitAssignment(event) {
-      event.preventDefault();
-      const part = document.getElementById("assignment-part").value;
-      const proof = document.getElementById("assignment-proof").value.trim();
-      if (!proof) return;
+      event.preventDefault(); const part = document.getElementById("assignment-part").value; const proof = document.getElementById("assignment-proof").value.trim(); if (!proof) return;
       if (!currentProofDataUrl) { setMsg("assignment-msg", "Please choose a proof picture before submitting.", true); return; }
-
-      const items = readJson("gn_assignments", []);
-      items.unshift({ part: part, proof: proof, photo: currentProofDataUrl, time: new Date().toLocaleString() });
-      try { localStorage.setItem("gn_assignments", JSON.stringify(items)); }
-      catch (_) { setMsg("assignment-msg", "Photo is too large for browser storage; pick a smaller image.", true); return; }
-
-      document.getElementById("assignment-proof").value = "";
-      document.getElementById("assignment-photo").value = "";
-      currentProofDataUrl = "";
-      const preview = document.getElementById("assignment-photo-preview");
-      preview.classList.remove("visible");
-      preview.removeAttribute("src");
-      setMsg("assignment-msg", "Assignment and proof picture submitted.", false);
-      renderSubmissions();
-      hydrateProfile();
+      const items = readJson("gn_assignments", []); items.unshift({ part: part, proof: proof, photo: currentProofDataUrl, time: new Date().toLocaleString() });
+      try { localStorage.setItem("gn_assignments", JSON.stringify(items)); } catch (_) { setMsg("assignment-msg", "Photo is too large for browser storage; pick a smaller image.", true); return; }
+      document.getElementById("assignment-proof").value = ""; document.getElementById("assignment-photo").value = ""; currentProofDataUrl = "";
+      const preview = document.getElementById("assignment-photo-preview"); preview.classList.remove("visible"); preview.removeAttribute("src");
+      setMsg("assignment-msg", "Assignment and proof picture submitted.", false); renderSubmissions(); hydrateProfile();
     }
 
     async function submitIssue(event) {
-      event.preventDefault();
-      const topic = document.getElementById("issue-topic").value;
-      const orderId = document.getElementById("issue-order-id").value.trim();
-      const text = document.getElementById("issue-text").value.trim();
-      if (!text) return;
-      const items = readJson("gn_issues", []);
-      items.unshift({ topic: topic, orderId: orderId, text: text, time: new Date().toLocaleString() });
-      localStorage.setItem("gn_issues", JSON.stringify(items));
-      document.getElementById("issue-text").value = "";
-      setMsg("support-msg", "Issue submitted.", false);
-      renderTickets();
+      event.preventDefault(); const topic = document.getElementById("issue-topic").value; const orderId = document.getElementById("issue-order-id").value.trim(); const text = document.getElementById("issue-text").value.trim(); if (!text) return;
+      const items = readJson("gn_issues", []); items.unshift({ topic: topic, orderId: orderId, text: text, time: new Date().toLocaleString() });
+      localStorage.setItem("gn_issues", JSON.stringify(items)); document.getElementById("issue-text").value = ""; setMsg("support-msg", "Issue submitted.", false); renderTickets();
     }
 
     async function saveTwoFactor(event) {
-      event.preventDefault();
-      const enabled = document.getElementById("prof-2fa").checked;
-      localStorage.setItem("gn_2fa", String(enabled));
-      try {
-        const session = readJson("gn_session", null);
-        if (session && session.access_token && isSupabaseConfigured()) {
-          await fetch(SB_URL + "/auth/v1/user", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token },
-            body: JSON.stringify({ data: { two_factor_enabled: enabled } })
-          });
-        }
-      } catch (_) {}
+      event.preventDefault(); const enabled = document.getElementById("prof-2fa").checked; localStorage.setItem("gn_2fa", String(enabled));
+      try { const session = readJson("gn_session", null); if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL + "/auth/v1/user", { method: "PUT", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ data: { two_factor_enabled: enabled } }) }); } catch (_) {}
       setMsg("profile-msg", "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".", false);
     }
 
     (function initApp() {
-      hydrateProfile();
-      applyDashboardTierTheme();
-      syncLiveBalancesFromSupabase();
-
-      if (localStorage.getItem("gn_logged_out") === "1") {
-        openAuthView("login", "You are signed out. Log in or register to continue.", false);
-        return;
-      }
-      if (!isAccountActivated()) {
-        openActivationLockView("Your dashboard is locked until initial activation is completed.");
-        return;
-      }
+      hydrateProfile(); applyDashboardTierTheme(); syncLiveBalancesFromSupabase();
+      if (localStorage.getItem("gn_logged_out") === "1") { openAuthView("login", "You are signed out. Log in or register to continue.", false); return; }
+      if (!isAccountActivated()) { openActivationLockView("Your dashboard is locked until initial activation is completed."); return; }
       showOnlyView("view-dashboard");
     })();
   </script>
