@@ -177,21 +177,6 @@
     .stat-val { margin: 8px 0 6px; font-size: 24px; font-weight: 700; }
     .stat-sub { margin: 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
 
-    .panel {
-      margin-top: 16px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      display: none;
-    }
-    .panel.open { display: block; }
-
-    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .panel-title { margin: 0; font-size: 18px; font-weight: 700; }
-    .close-btn { background: #1c1c20; border: 1px solid var(--border); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
-    .panel-body { font-size: 14px; color: #e4e4e7; line-height: 1.5; }
-
     .back-link {
       background: none;
       border: none;
@@ -203,12 +188,32 @@
       margin-bottom: 14px;
     }
 
-    .profile-card {
+    .screen-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
     }
+
+    .screen-body {
+      margin: 12px 0 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e4e4e7;
+    }
+
+    .link-box {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #fca5a5;
+      word-break: break-all;
+    }
+
+    .btn-row { display: grid; gap: 10px; margin-top: 14px; }
 
     .info-list { display: grid; gap: 10px; margin: 14px 0 18px; }
     .info-row {
@@ -225,11 +230,13 @@
     .twofa-label { font-size: 14px; font-weight: 600; }
     .twofa-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .btn-red { width: 100%; height: 48px; border-radius: 12px; border: 0; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-dark { width: 100%; height: 46px; border-radius: 12px; border: 1px solid var(--border); background: #18181b; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
     .sheet-msg { margin-top: 12px; font-size: 13px; color: #fca5a5; min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- Dashboard Only -->
     <section id="view-dashboard" class="view active">
       <header class="top-bar">
         <div class="profile-left">
@@ -239,7 +246,7 @@
             <h1 class="welcome-title" id="welcome-name">Welcome back, Oladeji</h1>
           </div>
         </div>
-        <button class="icon-btn" id="btn-logout" onclick="resetDashboard()" aria-label="Refresh">↻</button>
+        <button class="icon-btn" id="btn-logout" onclick="openDashboardView()" aria-label="Refresh">↻</button>
       </header>
 
       <div class="balance-card">
@@ -249,13 +256,13 @@
       </div>
 
       <div class="action-grid">
-        <button class="action-tile" type="button" onclick="openModule('tasks')"><span class="tile-icon">▦</span><span>Tasks</span></button>
-        <button class="action-tile" type="button" onclick="openModule('sell')"><span class="tile-icon">$</span><span>Sell $</span></button>
-        <button class="action-tile" type="button" onclick="openModule('support')"><span class="tile-icon">✉</span><span>Support</span></button>
-        <button class="action-tile" type="button" onclick="openModule('history')"><span class="tile-icon">↺</span><span>History</span></button>
-        <button class="action-tile" type="button" onclick="openModule('telegram')"><span class="tile-icon">✈</span><span>Telegram</span></button>
-        <button class="action-tile" type="button" onclick="openModule('upgrade')"><span class="tile-icon">↑</span><span>Upgrade</span></button>
-        <button class="action-tile" type="button" onclick="openModule('invite')"><span class="tile-icon">+</span><span>Invite</span></button>
+        <button class="action-tile" type="button" onclick="openModuleView('tasks')"><span class="tile-icon">▦</span><span>Tasks</span></button>
+        <button class="action-tile" type="button" onclick="openModuleView('sell')"><span class="tile-icon">$</span><span>Sell $</span></button>
+        <button class="action-tile" type="button" onclick="openModuleView('support')"><span class="tile-icon">✉</span><span>Support</span></button>
+        <button class="action-tile" type="button" onclick="openModuleView('history')"><span class="tile-icon">↺</span><span>History</span></button>
+        <button class="action-tile" type="button" onclick="openModuleView('telegram')"><span class="tile-icon">✈</span><span>Telegram</span></button>
+        <button class="action-tile" type="button" onclick="openModuleView('upgrade')"><span class="tile-icon">↑</span><span>Upgrade</span></button>
+        <button class="action-tile" type="button" onclick="openInviteView()"><span class="tile-icon">+</span><span>Invite</span></button>
         <button class="action-tile" type="button" onclick="openProfileView()"><span class="tile-icon">👤</span><span>Profile</span></button>
       </div>
 
@@ -271,20 +278,38 @@
           <p class="stat-sub">0 of 2 parts collected today</p>
         </div>
       </div>
+    </section>
 
-      <div class="panel" id="module-panel">
-        <div class="panel-head">
-          <h2 class="panel-title" id="module-title">Module</h2>
-          <button class="close-btn" type="button" onclick="closeModule()">Close</button>
-        </div>
-        <div class="panel-body" id="module-body"></div>
+    <!-- Dedicated Module Screen -->
+    <section id="view-module" class="view">
+      <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
+      <div class="screen-card">
+        <div class="eyebrow" id="module-eyebrow">MEMBER MODULE</div>
+        <h2 style="margin:6px 0 0;" id="module-title">Module</h2>
+        <p class="screen-body" id="module-body"></p>
       </div>
     </section>
 
+    <!-- Dedicated Invite / Referral Link Screen -->
+    <section id="view-invite" class="view">
+      <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
+      <div class="screen-card">
+        <div class="eyebrow">REFERRAL PROGRAM</div>
+        <h2 style="margin:6px 0 4px;">Invite Members</h2>
+        <p class="screen-body">Share your referral link so new members register under your account.</p>
+        <div class="link-box" id="referral-link-box"></div>
+        <div class="btn-row">
+          <button class="btn-red" type="button" onclick="copyReferralLink()">Copy referral link</button>
+          <button class="btn-dark" type="button" onclick="shareReferralLink()">Share referral link</button>
+        </div>
+        <div class="sheet-msg" id="invite-msg"></div>
+      </div>
+    </section>
+
+    <!-- Dedicated Profile Screen -->
     <section id="view-profile" class="view">
       <button class="back-link" type="button" onclick="openDashboardView()">&larr; Back to dashboard</button>
-
-      <div class="profile-card">
+      <div class="screen-card">
         <div class="eyebrow">REGISTRATION DETAILS</div>
         <h2 style="margin:6px 0 4px;">Member Profile</h2>
         <p style="margin:0;color:var(--muted);font-size:14px;">Information submitted when registering your account.</p>
@@ -320,18 +345,65 @@
     const realBalance = "$116.00";
 
     const MODULES = {
-      tasks: ["Tasks", "Daily tasks are ready. Complete your assigned items to record progress."],
-      sell: ["Sell $", "Available balance: $116.00. Submit your transfer or withdrawal request."],
-      support: ["Support", "Contact the official Global Network support team for account assistance."],
-      history: ["History", "Recent entry: Referral balance $11.00 (2 people referred)."],
-      telegram: ["Telegram", "Join the official Global Network Telegram channel for updates."],
-      upgrade: ["Upgrade", "Account tier upgrades are managed through your member portal."]
+      tasks: ["DAILY TASKS", "Tasks", "2 daily earning parts available. Complete assigned checks to claim your payout."],
+      sell: ["PAYOUTS", "Sell $", "Available balance: $116.00. Submit a withdrawal or escrow transfer request from your account."],
+      support: ["HELP DESK", "Support", "Need help with verification or payouts? Reach out via the official support desk."],
+      history: ["ACTIVITY", "History", "Recent activity: Referral bonus ($11.00) • 2 people referred."],
+      telegram: ["COMMUNITY", "Telegram", "Open your official Global Network Telegram channel for announcements."],
+      upgrade: ["ACCOUNT TIER", "Upgrade", "Account tier upgrades are managed through your member portal."]
     };
 
-    function openDashboardView() {
-      document.getElementById("view-profile").classList.remove("active");
-      document.getElementById("view-dashboard").classList.add("active");
+    function showOnlyView(id) {
+      document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
+      document.getElementById(id).classList.add("active");
       window.scrollTo(0, 0);
+    }
+
+    function openDashboardView() {
+      showOnlyView("view-dashboard");
+    }
+
+    function getReferralLink() {
+      const reg = JSON.parse(localStorage.getItem("gn_registration") || "null");
+      const session = JSON.parse(localStorage.getItem("gn_session") || "null");
+      const rawCode =
+        reg?.referral_code ||
+        session?.user?.user_metadata?.referral_code ||
+        (reg?.email || session?.user?.email || "oladeji").split("@")[0];
+      const safeCode = encodeURIComponent(String(rawCode).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "") || "member");
+      const base = window.location.origin + window.location.pathname;
+      return base + "?ref=" + safeCode;
+    }
+
+    function openInviteView() {
+      document.getElementById("invite-msg").textContent = "";
+      document.getElementById("referral-link-box").textContent = getReferralLink();
+      showOnlyView("view-invite");
+    }
+
+    function copyReferralLink() {
+      const link = getReferralLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(function () {});
+      }
+      document.getElementById("invite-msg").textContent = "Referral link copied.";
+    }
+
+    function shareReferralLink() {
+      const link = getReferralLink();
+      if (navigator.share) {
+        navigator.share({ title: "GLOBAL NETWORK", text: "Join Global Network using my referral link:", url: link }).catch(function () {});
+      } else {
+        copyReferralLink();
+      }
+    }
+
+    function openModuleView(key) {
+      const item = MODULES[key] || ["MODULE", "Module", "Ready."];
+      document.getElementById("module-eyebrow").textContent = item[0];
+      document.getElementById("module-title").textContent = item[1];
+      document.getElementById("module-body").textContent = item[2];
+      showOnlyView("view-module");
     }
 
     function hydrateProfile() {
@@ -365,46 +437,13 @@
 
     function openProfileView() {
       hydrateProfile();
-      document.getElementById("view-dashboard").classList.remove("active");
-      document.getElementById("view-profile").classList.add("active");
-      window.scrollTo(0, 0);
+      document.getElementById("profile-msg").textContent = "";
+      showOnlyView("view-profile");
     }
 
     function toggleBalance() {
       balanceHidden = !balanceHidden;
       document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
-    }
-
-    function openModule(key) {
-      const panel = document.getElementById("module-panel");
-      const titleEl = document.getElementById("module-title");
-      const bodyEl = document.getElementById("module-body");
-
-      if (key === "invite") {
-        const code = "GN-MEMBER-01";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).catch(function () {});
-        }
-        titleEl.textContent = "Invite";
-        bodyEl.innerHTML = "Your referral code is <strong>" + code + "</strong>.";
-      } else {
-        const item = MODULES[key] || ["Module", "Ready."];
-        titleEl.textContent = item[0];
-        bodyEl.textContent = item[1];
-      }
-
-      panel.classList.add("open");
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function closeModule() {
-      document.getElementById("module-panel").classList.remove("open");
-    }
-
-    function resetDashboard() {
-      closeModule();
-      openDashboardView();
-      hydrateProfile();
     }
 
     async function saveTwoFactor(event) {
