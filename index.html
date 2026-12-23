@@ -676,7 +676,6 @@
   <script>
     const SB_URL = "https://YOUR-PROJECT.supabase.co";
     const SB_KEY = "YOUR-ANON-KEY";
-    const TELEGRAM_URL = "https://t.me/+7RC1HPeJ8nkwMmU0";
 
     let balanceHidden = false;
     let currentProofDataUrl = "";
@@ -962,26 +961,9 @@
 
     function openModuleView(key) {
       const item = MODULES[key] || ["MODULE", "Module", "Ready."];
-      const card = document.querySelector("#view-module .screen-card");
       document.getElementById("module-eyebrow").textContent = item[0];
       document.getElementById("module-title").textContent = item[1];
       document.getElementById("module-body").textContent = item[2];
-
-      const existingAction = document.getElementById("module-action-wrap");
-      if (existingAction) existingAction.remove();
-
-      if (key === "telegram") {
-        const wrap = document.createElement("div");
-        wrap.id = "module-action-wrap";
-        wrap.className = "btn-row";
-        wrap.innerHTML =
-          '<a class="btn-red" style="display:grid;place-items:center;text-decoration:none;" href="' +
-          TELEGRAM_URL +
-          '" target="_blank" rel="noopener noreferrer">Join Telegram Channel</a>';
-        card.appendChild(wrap);
-        window.open(TELEGRAM_URL, "_blank", "noopener,noreferrer");
-      }
-
       showOnlyView("view-module");
     }
 
