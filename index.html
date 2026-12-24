@@ -1545,6 +1545,7 @@
 
     function submitSellOrder(event) {
       event.preventDefault(); const amount = Number(document.getElementById("sell-amount").value); if (!amount || amount <= 0) return;
+      if (amount < 8) { setMsg("sell-msg", "Minimum withdrawal is $8.", true); return; }
       let destination = "";
       if (selectedMethod === "Naira") {
         const bank = document.getElementById("sell-bank").value; const acct = document.getElementById("sell-account").value.trim();
