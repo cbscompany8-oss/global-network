@@ -1771,5 +1771,10 @@ window.gnCreditApproved=async function(sub){try{await gnApi("/rest/v1/assignment
 async function gnOneAssignmentDaily(){try{var v=document.getElementById("dash-daily-val");var p=document.getElementById("dash-daily-parts");if(!v||!p)return;var email=getCurrentEmail();if(!email){v.textContent="$0.00";p.textContent="0 of 1 assignment collected today";return}var start=new Date();start.setHours(0,0,0,0);var rows=await gnApi("/rest/v1/assignment_submissions?email=eq."+encodeURIComponent(email)+"&status=eq.Approved&created_at=gte."+encodeURIComponent(start.toISOString())+"&select=id");var done=rows&&rows.length?1:0;var daily=[0,2,4,7,11,40,100,130,152,200,360];var level=Number(localStorage.getItem("gn_tier_level")||1);var amount=done?(daily[level]||2):0;v.textContent="$"+amount.toFixed(2);p.textContent=done+" of 1 assignment collected today"}catch(e){}}
 setTimeout(gnOneAssignmentDaily,800);setInterval(gnOneAssignmentDaily,1000);
 (function(){var s=document.getElementById("assignment-part");if(s){s.innerHTML='<option value="Daily Assignment">Daily Assignment</option>';s.value="Daily Assignment"}})();
+</script><script>
+window.gnDailyCache={done:0,amount:0};
+async function gnDailyFetch(){try{var email=getCurrentEmail();if(!email)return;var start=new Date();start.setHours(0,0,0,0);var rows=await gnApi("/rest/v1/assignment_submissions?email=eq."+encodeURIComponent(email)+"&status=eq.Approved&created_at=gte."+encodeURIComponent(start.toISOString())+"&select=id");var daily=[0,2,4,7,11,40,100,130,152,200,360];var level=Number(localStorage.getItem("gn_tier_level")||1);window.gnDailyCache.done=rows&&rows.length?1:0;window.gnDailyCache.amount=window.gnDailyCache.done?(daily[level]||2):0}catch(e){}}
+function gnDailyPaint(){var v=document.getElementById("dash-daily-val");var p=document.getElementById("dash-daily-parts");if(!v||!p)return;var t="$"+window.gnDailyCache.amount.toFixed(2);var s=window.gnDailyCache.done+" of 1 assignment collected today";if(v.textContent!==t)v.textContent=t;if(p.textContent!==s)p.textContent=s}
+gnDailyFetch();setInterval(gnDailyFetch,5000);setInterval(gnDailyPaint,200);
 </script></body>
 </html>
