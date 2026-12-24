@@ -1738,7 +1738,8 @@ async function submitAssignment(event){event.preventDefault();const part=documen
       if (localStorage.getItem("gn_logged_out") === "1") { openAuthView("login", "You are signed out. Log in or register to continue.", false); return; }
       if (!isAccountActivated()) { openActivationLockView("Your dashboard is locked until initial activation is completed."); return; }
       showOnlyView("view-dashboard");
-    })();
+    })();document.addEventListener("submit",function(e){if(e.target.id!=="auth-register-form")return;const ids=["reg-name","reg-email","reg-code","reg-phone","reg-country","reg-password"];let first=null;ids.forEach(function(id){const el=document.getElementById(id);if(!el)return;let msg=el.parentElement.querySelector(".gn-fill-msg");if(msg)msg.remove();el.style.borderColor="";if(!el.value.trim()){el.style.borderColor="#e5484d";msg=document.createElement("div");msg.className="gn-fill-msg";msg.textContent="Please fill this place.";msg.style.cssText="color:#e5484d;font-size:13px;margin-top:6px";el.parentElement.appendChild(msg);if(!first)first=el}});if(first){e.preventDefault();e.stopPropagation();first.focus();first.scrollIntoView({behavior:"smooth",block:"center"})}},true);
+document.addEventListener("input",function(e){if(e.target.id&&e.target.id.indexOf("reg-")===0&&e.target.value.trim()){e.target.style.borderColor="";const msg=e.target.parentElement.querySelector(".gn-fill-msg");if(msg)msg.remove()}},true);
   </script>
 </body>
 </html>
