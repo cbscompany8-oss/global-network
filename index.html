@@ -586,6 +586,7 @@
   <div class="app">
     <section id="view-auth" class="view">
       <div class="screen-card">
+        <div style="text-align:center;margin-bottom:16px"><div style="width:76px;height:76px;margin:0 auto 10px;border-radius:999px;background:linear-gradient(135deg,#e04848,#26090a);border:2px solid rgba(224,62,62,.65);display:grid;place-items:center;font-size:26px;font-weight:800;letter-spacing:.06em;color:#fff">GN</div><p style="margin:0;color:#d4d4d8;font-size:14px;line-height:1.5">Complete daily assignments, invite new members, and earn in dollars.</p></div>
         <div class="eyebrow">GLOBAL NETWORK</div>
         <h1 style="margin:6px 0 4px;font-size:24px;">Member Access</h1>
         <p class="screen-body" id="auth-subtitle">Sign in to your account or register a new member profile.</p>
@@ -1740,6 +1741,6 @@ async function submitAssignment(event){event.preventDefault();const part=documen
       showOnlyView("view-dashboard");
     })();document.addEventListener("submit",function(e){if(e.target.id!=="auth-register-form")return;const ids=["reg-name","reg-email","reg-code","reg-phone","reg-country","reg-password"];let first=null;ids.forEach(function(id){const el=document.getElementById(id);if(!el)return;let msg=el.parentElement.querySelector(".gn-fill-msg");if(msg)msg.remove();el.style.borderColor="";if(!el.value.trim()){el.style.borderColor="#e5484d";msg=document.createElement("div");msg.className="gn-fill-msg";msg.textContent="Please fill this place.";msg.style.cssText="color:#e5484d;font-size:13px;margin-top:6px";el.parentElement.appendChild(msg);if(!first)first=el}});if(first){e.preventDefault();e.stopPropagation();first.focus();first.scrollIntoView({behavior:"smooth",block:"center"})}},true);
 document.addEventListener("input",function(e){if(e.target.id&&e.target.id.indexOf("reg-")===0&&e.target.value.trim()){e.target.style.borderColor="";const msg=e.target.parentElement.querySelector(".gn-fill-msg");if(msg)msg.remove()}},true);
-  </script>
+(function(){const ov=document.createElement("div");ov.id="gn-loading";ov.style.cssText="display:none;position:fixed;inset:0;background:#000;z-index:9999;place-items:center;text-align:center";ov.innerHTML='<div><div style="width:92px;height:92px;margin:0 auto 14px;border-radius:999px;background:linear-gradient(135deg,#e04848,#26090a);border:2px solid rgba(224,62,62,.65);display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff">GN</div><div style="font-weight:800;letter-spacing:.14em;color:#fff">GLOBAL NETWORK</div><div style="margin-top:8px;color:#a1a1aa;font-size:14px">Loading...</div></div>';document.body.appendChild(ov);let busy=false;document.addEventListener("click",function(e){const btn=e.target.closest("button,a");if(!btn||busy||btn.dataset.gnGo==="1")return;e.preventDefault();e.stopPropagation();busy=true;ov.style.display="grid";setTimeout(function(){ov.style.display="none";busy=false;btn.dataset.gnGo="1";btn.click();delete btn.dataset.gnGo},2000)},true)})();</script>
 </body>
 </html>
