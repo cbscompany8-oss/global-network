@@ -1781,5 +1781,8 @@ async function gnDailyFetch2(){try{var email=getCurrentEmail();if(!email)return;
 gnDailyFetch2();setInterval(gnDailyFetch2,1000);
 </script><script>
 setInterval(function(){var v=document.getElementById("dash-daily-val");if(v&&window.gnDailyCache){var s="$"+Number(window.gnDailyCache.amount||0).toFixed(2);if(v.textContent!==s)v.textContent=s}},50);
+</script><script>
+async function gnEnsureProfile(){try{var s=readJson("gn_session",null);if(!s||!s.user||!s.user.id)return;var rows=await gnApi("/rest/v1/profiles?id=eq."+encodeURIComponent(s.user.id)+"&select=*");var myRef="gn-"+String(s.user.id).replace(/-/g,"").slice(0,8);if(!rows||!rows.length){var reg=readJson("gn_registration",{});var incoming=(localStorage.getItem("gn_incoming_ref")||reg.referral_code||"").trim().toLowerCase();if(incoming==="none"||incoming===myRef)incoming="";await gnApi("/rest/v1/profiles",{method:"POST",body:JSON.stringify({id:s.user.id,email:getCurrentEmail(),full_name:getMemberName(),phone:reg.phone||"",country:reg.country||"Nigeria",referral_code:myRef,referred_by:incoming||null,is_activated:localStorage.getItem("gn_account_activated")==="1",active_tier:Number(localStorage.getItem("gn_tier_level")||1),dollar_balance_usd:0,referral_balance_usd:0,referred_count:0})})}else if(!rows[0].referral_code){await gnApi("/rest/v1/profiles?id=eq."+encodeURIComponent(s.user.id),{method:"PATCH",body:JSON.stringify({referral_code:myRef})})}syncLiveBalancesFromSupabase()}catch(e){console.log("Profile fix",e)}}
+setTimeout(gnEnsureProfile,2500);
 </script></body>
 </html>
