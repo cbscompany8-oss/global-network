@@ -1,228 +1,63 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-  <title>Global Network — Admin</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    html,body{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#070709;color:#f7f7f8}
-    .app{width:100%;max-width:480px;height:100dvh;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
-    .hidden{display:none!important}
-    .card{background:#121216;border:1px solid #26262d;border-radius:18px;padding:16px;margin-bottom:12px}
-    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
-    .tab{background:#121216;border:1px solid #2c2c35;color:#d0d0d8;padding:9px 13px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
-    .tab.active{background:#c62828;border-color:#ff5b57;color:#fff}
-    label{display:block;font-size:12px;color:#9a9aa4;margin:10px 0 4px}
-    input,select,textarea{width:100%;background:#0c0c10;border:1px solid #2e2e36;color:#f7f7f8;padding:10px;border-radius:12px;font-size:16px;outline:none}
-    .btn{width:100%;min-height:44px;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,#d32f2f,#ff5b57);margin-top:10px;cursor:pointer}
-    .btn.sm{width:auto;min-height:36px;padding:7px 12px;font-size:12px;margin-top:0}
-    .btn.sec{background:#1e1e26;border:1px solid #30303a}
-    .row{padding:10px 0;border-bottom:1px solid #23232a}
-    .row:last-child{border-bottom:0}
-    .row-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .muted{font-size:12px;color:#9a9aa4;word-break:break-word}
-    .msg{margin-top:10px;padding:10px;border-radius:10px;font-size:13px;background:#102617;color:#86efac}
-    .msg.err{background:#2d1215;color:#ff9b9b}
-  </style>
-</head>
-<body>
-<div class="app">
-  <section id="adm-auth">
-    <div class="card" style="margin-top:32px">
-      <div style="color:#ff5b57;font-size:12px;font-weight:700;letter-spacing:2px">ADMIN CONSOLE</div>
-      <h2 style="margin:6px 0 10px">Admin Sign In</h2>
-      <label>Admin Email</label><input id="ae" type="email" placeholder="admin@example.com" />
-      <div id="aotp-w" class="hidden"><label>6-Digit Code</label><input id="aotp" inputmode="numeric" maxlength="6" /></div>
-      <button class="btn" id="abtn" onclick="admLogin()">Send Code</button>
-      <div id="amsg"></div>
-    </div>
-  </section>
+<html lang="en"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>GLOBAL NETWORK Admin</title><style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.app{max-width:480px;margin:0 auto;padding:18px 16px 32px}.card{background:#121214;border:1px solid #26262a;border-radius:20px;padding:20px;margin-bottom:14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#e03e3e}h1{margin:6px 0;font-size:24px}h2{margin:4px 0 12px;font-size:19px}p{color:#a1a1aa;font-size:14px;line-height:1.5}label{display:block;font-size:12px;color:#a1a1aa;margin:12px 0 6px}input,select,textarea{width:100%;border-radius:12px;border:1px solid #26262a;background:#09090b;color:#fff;padding:12px;font-size:15px}textarea{min-height:90px}button{width:100%;height:48px;border-radius:12px;border:0;background:#e03e3e;color:#fff;font-size:15px;font-weight:700;margin-top:14px;cursor:pointer}.dark{background:#18181b;border:1px solid #26262a}.small{height:40px;font-size:13px;margin-top:8px}.msg{margin-top:12px;font-size:13px;color:#86efac;white-space:pre-wrap;word-break:break-word}.msg.error{color:#fca5a5}.hidden{display:none}.item{background:#09090b;border:1px solid #26262a;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.5;word-break:break-word}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head><body><div class="app">
+<section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
+<label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
+<label>Password</label><input id="password" type="password" placeholder="Enter password">
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div></section>
 
-  <section id="adm-panel" class="hidden">
-    <div class="row-top" style="margin-bottom:12px">
-      <div><div style="font-size:11px;color:#ff5b57;font-weight:700">GLOBAL NETWORK</div><h2>Admin Panel</h2></div>
-      <button class="btn sm sec" onclick="admLogout()">Logout</button>
-    </div>
+<section id="panel" class="hidden">
+<div class="card"><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 
-    <div class="tabs">
-      <button class="tab active" data-t="settings" onclick="tab('settings')">Rates & Wallets</button>
-      <button class="tab" data-t="activations" onclick="tab('activations')">Activations</button>
-      <button class="tab" data-t="sells" onclick="tab('sells')">Sell $</button>
-      <button class="tab" data-t="tasks" onclick="tab('tasks')">Tasks</button>
-      <button class="tab" data-t="comps" onclick="tab('comps')">Competitions</button>
-      <button class="tab" data-t="tickets" onclick="tab('tickets')">Support</button>
-    </div>
+<div class="card"><h2>Publish Assignment</h2><label>Title</label><input id="a-title" placeholder="Today's Assignment"><label>Instructions</label><textarea id="a-body" placeholder="Write assignment instructions"></textarea><button onclick="publishAssignment()">Publish Assignment</button><div id="assignments"></div></div>
 
-    <div id="t-settings" class="card">
-      <label>Buy Rate (NGN / $1)</label><input id="buy-r" type="number" step="0.01" />
-      <label>Sell Rate (NGN / $1)</label><input id="sell-r" type="number" step="0.01" />
-      <label>BTC Wallet</label><input id="btc-w" />
-      <label>USDT Wallet</label><input id="usdt-w" />
-      <label>USDT Network</label><input id="usdt-n" />
-      <label>Telegram URL</label><input id="tg-u" />
-      <label>Support Email</label><input id="sup-e" />
-      <label>Paystack Public Key</label><input id="ps-k" />
-      <button class="btn" onclick="saveSettings()">Save Settings</button>
-      <div id="set-msg"></div>
-    </div>
+<div class="card"><h2>Members</h2><p>Activate a member, change level, or adjust dollar balance.</p><div id="members">Loading...</div></div>
 
-    <div id="t-activations" class="card hidden"></div>
-    <div id="t-sells" class="card hidden"></div>
-
-    <div id="t-tasks" class="card hidden">
-      <h3>Publish Assignment</h3>
-      <label>Title</label><input id="tk-title" />
-      <label>Instructions</label><textarea id="tk-inst" rows="3"></textarea>
-      <label>Action URL (optional)</label><input id="tk-url" />
-      <label>Min Level (1–10)</label><input id="tk-lvl" type="number" min="1" max="10" value="1" />
-      <button class="btn" onclick="publishTask()">Publish & Queue Email</button>
-      <div id="tk-msg"></div>
-      <div id="tk-list" style="margin-top:14px"></div>
-    </div>
-
-    <div id="t-comps" class="card hidden">
-      <h3>Launch Referral Competition</h3>
-      <label>Title</label><input id="cp-title" />
-      <label>Start Date (ISO / YYYY-MM-DD)</label><input id="cp-start" placeholder="2026-12-23T00:00:00Z" />
-      <label>End Date (ISO / YYYY-MM-DD)</label><input id="cp-end" placeholder="2026-12-30T23:59:59Z" />
-      <label>1st / 2nd / 3rd / 4th Prize (USD)</label>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
-        <input id="cp-1" type="number" placeholder="1st" />
-        <input id="cp-2" type="number" placeholder="2nd" />
-        <input id="cp-3" type="number" placeholder="3rd" />
-        <input id="cp-4" type="number" placeholder="4th" />
-      </div>
-      <button class="btn" onclick="launchComp()">Launch & Queue Email</button>
-      <div id="cp-msg"></div>
-    </div>
-
-    <div id="t-tickets" class="card hidden"></div>
-  </section>
-</div>
-
+<div class="card"><h2>Support Tickets</h2><div id="tickets">Loading...</div></div>
+</section></div>
 <script>
-const SB_URL='https://YOUR-PROJECT.supabase.co',SB_KEY='YOUR-ANON-KEY';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const SB_URL="https://dwbqhpnyexxdytptgxrg.supabase.co";
+const SB_KEY="sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI";
+const ADMIN_EMAIL="oladejihammed918@gmail.com";
+let session=null;try{session=JSON.parse(localStorage.getItem("gn_admin_session")||"null")}catch(e){}
 const $=id=>document.getElementById(id);
-let otpSent=false;
-const msg=(id,t,err=false)=>$(id).innerHTML=`<div class="msg ${err?'err':''}">${t}</div>`;
-
-async function admLogin(){
-  const e=$('ae').value.trim();
-  if(!e)return msg('amsg','Enter admin email',1);
-  if(!otpSent){
-    const{error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:false}});
-    if(error)return msg('amsg',error.message,1);
-    otpSent=true;$('aotp-w').classList.remove('hidden');$('abtn').textContent='Verify Code';
-    msg('amsg','Code sent to your email.');
-  }else{
-    const{data,error}=await sb.auth.verifyOtp({email:e,token:$('aotp').value.trim(),type:'email'});
-    if(error)return msg('amsg',error.message,1);
-    checkAdmin(data.user);
-  }
-}
-
-async function checkAdmin(user){
-  const{data:p}=await sb.from('profiles').select('role').eq('id',user.id).single();
-  if(p?.role!=='admin'){await sb.auth.signOut();return msg('amsg','Admin role required.',1);}
-  $('adm-auth').classList.add('hidden');$('adm-panel').classList.remove('hidden');
-  loadSettings();
-}
-
-function tab(name){
-  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.t===name));
-  ['settings','activations','sells','tasks','comps','tickets'].forEach(t=>$('t-'+t).classList.toggle('hidden',t!==name));
-  if(name==='settings')loadSettings();
-  if(name==='activations')loadActivations();
-  if(name==='sells')loadSells();
-  if(name==='tasks')loadTasks();
-  if(name==='tickets')loadTickets();
-}
-
-async function loadSettings(){
-  const{data:s}=await sb.from('admin_settings').select('*').eq('id',1).single();
-  if(!s)return;
-  $('buy-r').value=s.buy_rate_ngn_per_usd;$('sell-r').value=s.sell_rate_ngn_per_usd;
-  $('btc-w').value=s.btc_wallet||'';$('usdt-w').value=s.usdt_wallet||'';$('usdt-n').value=s.usdt_network||'TRC20';
-  $('tg-u').value=s.telegram_url||'';$('sup-e').value=s.support_email||'';$('ps-k').value=s.paystack_public_key||'';
-}
-
-async function saveSettings(){
-  const{error}=await sb.from('admin_settings').update({
-    buy_rate_ngn_per_usd:+$('buy-r').value,sell_rate_ngn_per_usd:+$('sell-r').value,
-    btc_wallet:$('btc-w').value.trim(),usdt_wallet:$('usdt-w').value.trim(),usdt_network:$('usdt-n').value.trim(),
-    telegram_url:$('tg-u').value.trim(),support_email:$('sup-e').value.trim(),paystack_public_key:$('ps-k').value.trim(),
-    updated_at:new Date().toISOString()
-  }).eq('id',1);
-  msg('set-msg',error?error.message:'Settings saved.',!!error);
-}
-
-async function loadActivations(){
-  const{data}=await sb.from('activation_payments').select('*').eq('status','pending').order('created_at',{ascending:false});
-  $('t-activations').innerHTML='<h3>Pending BTC / USDT Activations</h3>'+((data||[]).map(p=>`
-    <div class="row">
-      <div class="row-top"><b>${p.method.toUpperCase()} • Level ${p.target_level_id}</b><button class="btn sm" onclick="approvePay('${p.id}')">Approve</button></div>
-      <div class="muted">₦${Number(p.amount_ngn).toLocaleString()} • TX: ${p.tx_hash||'-'}</div>
-    </div>`).join('')||'<p class="muted" style="margin-top:8px">No pending activations.</p>');
-}
-
-async function approvePay(id){
-  const{error}=await sb.rpc('approve_activation_payment',{p_payment_id:id});
-  alert(error?error.message:'Approved & referral bonus credited.');
-  loadActivations();
-}
-
-async function loadSells(){
-  await sb.rpc('refund_expired_sell_orders');
-  const{data}=await sb.from('sell_orders').select('*').in('status',['pending','admin_paid']).order('created_at',{ascending:false});
-  $('t-sells').innerHTML='<h3>Active Sell Dollar Orders</h3>'+((data||[]).map(o=>`
-    <div class="row">
-      <div class="row-top"><b>$${Number(o.amount_usd).toFixed(2)} (${o.payout_method.toUpperCase()})</b><button class="btn sm" onclick="markPaid('${o.id}')">Mark Paid</button></div>
-      <div class="muted">Status: ${o.status} • ${JSON.stringify(o.payout_details)}</div>
-    </div>`).join('')||'<p class="muted" style="margin-top:8px">No active sell orders.</p>');
-}
-
-async function markPaid(id){
-  await sb.from('sell_orders').update({status:'completed',admin_paid_at:new Date().toISOString(),completed_at:new Date().toISOString()}).eq('id',id);
-  loadSells();
-}
-
-async function publishTask(){
-  const{error}=await sb.from('assignments').insert({
-    title:$('tk-title').value.trim(),instructions:$('tk-inst').value.trim(),
-    action_url:$('tk-url').value.trim()||null,min_level_id:+$('tk-lvl').value||1,is_published:true
-  });
-  msg('tk-msg',error?error.message:'Published & queued for email.',!!error);
-  loadTasks();
-}
-
-async function loadTasks(){
-  const{data}=await sb.from('assignments').select('*').order('created_at',{ascending:false}).limit(15);
-  $('tk-list').innerHTML=(data||[]).map(t=>`<div class="row"><b>${t.title}</b><div class="muted">Min Lv ${t.min_level_id}</div></div>`).join('');
-}
-
-async function launchComp(){
-  const{error}=await sb.from('competitions').insert({
-    title:$('cp-title').value.trim(),start_date:$('cp-start').value.trim(),end_date:$('cp-end').value.trim(),
-    prize_1_usd:+$('cp-1').value||0,prize_2_usd:+$('cp-2').value||0,prize_3_usd:+$('cp-3').value||0,prize_4_usd:+$('cp-4').value||0,
-    is_active:true
-  });
-  msg('cp-msg',error?error.message:'Competition launched & queued for email.',!!error);
-}
-
-async function loadTickets(){
-  const{data}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(20);
-  $('t-tickets').innerHTML='<h3>Support Tickets</h3>'+((data||[]).map(t=>`
-    <div class="row">
-      <b>${t.subject}</b> <span class="muted">[${t.status}]</span>
-      <div class="muted">${t.message}</div>
-    </div>`).join('')||'<p class="muted" style="margin-top:8px">No tickets.</p>');
-}
-
-async function admLogout(){await sb.auth.signOut();location.reload();}
-sb.auth.getSession().then(({data})=>{if(data.session?.user)checkAdmin(data.session.user);});
-</script>
-</body>
-</html>
+function msg(id,t,err){$(id).textContent=t||"";$(id).classList.toggle("error",!!err)}
+function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+async function api(path,opts={}){const r=await fetch(SB_URL+path,{...opts,headers:{"Content-Type":"application/json",apikey:SB_KEY,Authorization:"Bearer "+(session?.access_token||SB_KEY),Prefer:"return=representation",...(opts.headers||{})}});let d=null;try{d=await r.json()}catch(e){}if(!r.ok)throw new Error((d&&(d.message||d.msg||d.error_description||d.hint))||("HTTP "+r.status));return d}
+async function adminLogin(){const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==ADMIN_EMAIL){msg("login-msg","This email is not the admin email.",1);return}if(!password){msg("login-msg","Enter your password.",1);return}msg("login-msg","Signing in...");
+try{const r=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok||!d.access_token)throw new Error(d.error_description||d.msg||"Invalid email or password");session=d;localStorage.setItem("gn_admin_session",JSON.stringify(d));showPanel()}catch(e){msg("login-msg",e.message,1)}}
+function showPanel(){$("login").classList.add("hidden");$("panel").classList.remove("hidden");$("admin-who").textContent=session?.user?.email||ADMIN_EMAIL;loadAll()}
+function logout(){localStorage.removeItem("gn_admin_session");location.reload()}
+async function publishAssignment(){const title=$("a-title").value.trim(),instructions=$("a-body").value.trim();if(!title||!instructions){msg("panel-msg","Enter assignment title and instructions.",1);return}
+try{await api("/rest/v1/assignments",{method:"POST",body:JSON.stringify({title,instructions,is_published:true,published_at:new Date().toISOString()})});msg("panel-msg","Assignment published.");$("a-title").value="";$("a-body").value="";loadAssignments()}catch(e){msg("panel-msg","Publish failed: "+e.message,1)}}
+async function loadAssignments(){try{const rows=await api("/rest/v1/assignments?select=*&order=published_at.desc&limit=5");$("assignments").innerHTML=rows.length?rows.map(a=>`<div class="item"><b>${esc(a.title)}</b><br>${esc(a.instructions)}<br><small>${esc(a.published_at||"")}</small></div>`).join(""):'<div class="item">No assignment published yet.</div>'}catch(e){$("assignments").innerHTML='<div class="item">Assignments error: '+esc(e.message)+'</div>'}}
+async function loadMembers(){try{const rows=await api("/rest/v1/profiles?select=*&limit=100");$("members").innerHTML=rows.length?rows.map((p,i)=>`<div class="item"><b>${esc(p.full_name||p.email||p.id)}</b><br>${esc(p.email||"")}<br>Activated: ${p.is_activated?"Yes":"No"} | Level: ${esc(p.active_tier??1)} | Balance: $${Number(p.dollar_balance_usd||0).toFixed(2)} | Referrals: ${esc(p.referred_count??0)}
+<label>Level</label><input id="tier-${i}" type="number" min="1" max="10" value="${esc(p.active_tier??1)}">
+<label>Dollar balance</label><input id="bal-${i}" type="number" step="0.01" value="${Number(p.dollar_balance_usd||0)}">
+<div class="row"><button class="small" onclick="saveMember('${p.id}',${i},true)">Activate & Save</button><button class="small dark" onclick="saveMember('${p.id}',${i},false)">Deactivate</button></div></div>`).join(""):'<div class="item">No members found in profiles table.</div>'}catch(e){$("members").innerHTML='<div class="item">Members error: '+esc(e.message)+'</div>'}}
+async function saveMember(id,i,active){try{await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({is_activated:active,active_tier:Number($("tier-"+i).value||1),dollar_balance_usd:Number($("bal-"+i).value||0)})});msg("panel-msg","Member updated.");loadMembers()}catch(e){msg("panel-msg","Update failed: "+e.message,1)}}
+async function loadTickets(){try{const rows=await api("/rest/v1/support_tickets?select=*&order=created_at.desc&limit=20");$("tickets").innerHTML=rows.length?rows.map(t=>`<div class="item"><b>${esc(t.topic||t.subject||"Support")}</b><br>${esc(t.message||t.text||t.description||JSON.stringify(t))}<br><small>${esc(t.email||"")} ${esc(t.created_at||"")}</small></div>`).join(""):'<div class="item">No support tickets.</div>'}catch(e){$("tickets").innerHTML='<div class="item">Support error: '+esc(e.message)+'</div>'}}
+function loadAll(){loadAssignments();loadMembers();loadTickets()}
+if(session?.access_token&&session?.user?.email===ADMIN_EMAIL)showPanel();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
