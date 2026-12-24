@@ -701,7 +701,7 @@
         <button class="eye-btn" id="btn-toggle-bal" type="button" onclick="toggleBalance()" aria-label="Toggle balance">👁</button>
         <div class="balance-label">DOLLAR BALANCE</div>
         <div class="balance-amount" id="dollar-balance">$116.00</div>
-        <div class="tier-pill-dash" id="dashboard-tier-badge">Level 1 — Starter · ₦25,000</div>
+        <div class="tier-pill-dash" id="dashboard-tier-badge">Level 1 — Starter · ₦25,000</div><div id="dollar-rate-dash" style="margin-top:10px;font-size:15px;font-weight:700;">Today Dollar Rate: Loading...</div>
       </div>
 
       <div class="action-grid">
@@ -742,7 +742,7 @@
         <div id="sell-step-form" style="display:none;">
           <div class="eyebrow">SELL DOLLAR</div>
           <h2 style="margin:6px 0 4px;">How would you like to receive your payment?</h2>
-          <p class="screen-body">Available balance: <strong id="sell-avail-bal">$116.00</strong></p>
+          <p class="screen-body">Available balance: <strong id="sell-avail-bal">$116.00</strong></p><p class="screen-body" id="dollar-rate-sell" style="font-weight:700;">Today Dollar Rate: Loading...</p>
 
           <div class="method-grid">
             <button class="method-card" type="button" data-method="BTC" onclick="selectPaymentMethod('BTC')">
@@ -1724,7 +1724,8 @@
       try { const session = readJson("gn_session", null); if (session && session.access_token && isSupabaseConfigured()) await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/user", { method: "PUT", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ data: { two_factor_enabled: enabled } }) }); } catch (_) {}
       setMsg("profile-msg", "Two-factor authentication is now " + (enabled ? "ON" : "OFF") + ".", false);
     }
-
+async function loadDollarRate(){try{const r=await fetch(SB_URL+"/rest/v1/app_settings?id=eq.1&select=dollar_rate_ngn",{headers:{apikey:SB_KEY.trim(),Authorization:"Bearer "+SB_KEY.trim()}});const d=await r.json();const rate=d&&d[0]?Number(d[0].dollar_rate_ngn):0;if(rate>0){const t="Today Dollar Rate: 1 Dollar = ₦"+rate.toLocaleString();const a=document.getElementById("dollar-rate-dash");const b=document.getElementById("dollar-rate-sell");if(a)a.textContent=t;if(b)b.textContent=t;}}catch(e){}}
+loadDollarRate();
     (function initApp() {
       hydrateProfile(); applyDashboardTierTheme(); syncLiveBalancesFromSupabase();
       if (localStorage.getItem("gn_logged_out") === "1") { openAuthView("login", "You are signed out. Log in or register to continue.", false); return; }
