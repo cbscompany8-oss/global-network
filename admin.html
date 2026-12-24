@@ -56,4 +56,14 @@ async function replyTicket(id,i){try{await api("/rest/v1/support_tickets?id=eq."
 function showAdminSection(name){document.querySelectorAll("[data-section]").forEach(el=>el.style.display=el.dataset.section===name?"block":"none");document.querySelectorAll("[data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===name));window.scrollTo(0,0)}
 function loadAll(){showAdminSection("rate");loadRate();loadAssignments();loadMembers();loadSubmissions();loadOrders();loadTickets()}
 if(session?.access_token&&session?.user?.email===ADMIN_EMAIL)showPanel();
+</script><script>
+document.querySelectorAll("[data-section]").forEach(function(sec){
+var name=sec.dataset.section;
+if(name==="rate"||name==="publish")return;
+var input=document.createElement("input");
+input.placeholder="Search name or email...";
+input.style.cssText="width:100%;padding:12px;border-radius:12px;border:1px solid #26262a;background:#09090b;color:#fff;font-size:15px;margin:10px 0";
+input.oninput=function(){var q=input.value.toLowerCase().trim();sec.querySelectorAll(".item").forEach(function(it){it.style.display=!q||it.textContent.toLowerCase().includes(q)?"block":"none"})};
+var h=sec.querySelector("h2");if(h)h.after(input);else sec.prepend(input);
+});
 </script></body></html>
