@@ -1216,7 +1216,7 @@
             opts.onVerified("Payment reference " + reference + " received. Configure VERIFY_PAYMENT_URL to verify and unlock automatically.");
           }
         },
-        onClose: function () { opts.onErro("Paystack checkout was closed before payment completed."); }
+        onClose: function () { opts.onError("Paystack checkout was closed before payment completed."); }
       });
       handler.openIframe();
     }
