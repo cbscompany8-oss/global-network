@@ -1775,7 +1775,7 @@ setTimeout(gnOneAssignmentDaily,800);setInterval(gnOneAssignmentDaily,1000);
 window.gnDailyCache={done:0,amount:0};
 async function gnDailyFetch(){try{var email=getCurrentEmail();if(!email)return;var start=new Date();start.setHours(0,0,0,0);var rows=await gnApi("/rest/v1/assignment_submissions?email=eq."+encodeURIComponent(email)+"&status=eq.Approved&created_at=gte."+encodeURIComponent(start.toISOString())+"&select=id");var daily=[0,2,4,7,11,40,100,130,152,200,360];var level=Number(localStorage.getItem("gn_tier_level")||1);window.gnDailyCache.done=rows&&rows.length?1:0;window.gnDailyCache.amount=window.gnDailyCache.done?(daily[level]||2):0}catch(e){}}
 function gnDailyPaint(){var v=document.getElementById("dash-daily-val");var p=document.getElementById("dash-daily-parts");if(!v||!p)return;var t="$"+window.gnDailyCache.amount.toFixed(2);var s=window.gnDailyCache.done+" of 1 assignment collected today";if(v.textContent!==t)v.textContent=t;if(p.textContent!==s)p.textContent=s}
-gnDailyFetch();setInterval(gnDailyFetch,5000);setInterval(gnDailyPaint,200);
+gnDailyFetch=async function(){};gnDailyFetch();setInterval(gnDailyFetch,5000);setInterval(gnDailyPaint,200);
 </script><script>
 async function gnDailyFetch2(){try{var email=getCurrentEmail();if(!email)return;var start=new Date();start.setHours(0,0,0,0);var rows=await gnApi("/rest/v1/assignment_submissions?email=eq."+encodeURIComponent(email)+"&status=eq.Approved&created_at=gte."+encodeURIComponent(start.toISOString())+"&order=created_at.desc&limit=1&select=earning_usd");window.gnDailyCache.done=rows&&rows.length?1:0;window.gnDailyCache.amount=window.gnDailyCache.done?Number(rows[0].earning_usd||2):0}catch(e){}}
 gnDailyFetch2();setInterval(gnDailyFetch2,1000);
