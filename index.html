@@ -1779,5 +1779,7 @@ gnDailyFetch=async function(){};gnDailyFetch();setInterval(gnDailyFetch,5000);se
 </script><script>
 async function gnDailyFetch2(){try{var email=getCurrentEmail();if(!email)return;var start=new Date();start.setHours(0,0,0,0);var rows=await gnApi("/rest/v1/assignment_submissions?email=eq."+encodeURIComponent(email)+"&status=eq.Approved&created_at=gte."+encodeURIComponent(start.toISOString())+"&order=created_at.desc&limit=1&select=earning_usd");window.gnDailyCache.done=rows&&rows.length?1:0;window.gnDailyCache.amount=window.gnDailyCache.done?Number(rows[0].earning_usd||2):0}catch(e){}}
 gnDailyFetch2();setInterval(gnDailyFetch2,1000);
+</script><script>
+setInterval(function(){var v=document.getElementById("dash-daily-val");if(v&&window.gnDailyCache){var s="$"+Number(window.gnDailyCache.amount||0).toFixed(2);if(v.textContent!==s)v.textContent=s}},50);
 </script></body>
 </html>
