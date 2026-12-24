@@ -1250,6 +1250,7 @@
         amountNgn: tier.priceNgn,
         onError: function (err) { setMsg("lock-msg", err, true); },
         onVerified: function (reference) {
+          (async function(){try{const s=readJson("gn_session",null);if(!s||!s.user||!s.user.id)return;const rows=await gnApi("/rest/v1/profiles?id=eq."+encodeURIComponent(s.user.id),{method:"PATCH",body:JSON.stringify({is_activated:true,active_tier:tier.level,activation_amount_ngn:tier.priceNgn})});if(!rows||!rows.length){await gnApi("/rest/v1/profiles",{method:"POST",body:JSON.stringify({id:s.user.id,email:getCurrentEmail(),full_name:getMemberName(),is_activated:true,active_tier:tier.level,activation_amount_ngn:tier.priceNgn})})}}catch(e){console.log("Activation save failed",e)}})();
           localStorage.setItem("gn_account_activated", "1");
           localStorage.setItem("gn_tier_level", String(tier.level));
           const activeEmail = getCurrentEmail();
@@ -1754,6 +1755,8 @@ async function gnCheckExpiredSellOrders(){try{const orders=readJson("gn_orders",
 setTimeout(gnCheckExpiredSellOrders,1500);setInterval(gnCheckExpiredSellOrders,30000);
 let gnVendorClicked=false;
 function gnShowSellForm(){gnVendorClicked=true;document.getElementById("sell-step-vendor").style.display="none";document.getElementById("sell-step-form").style.display="block";}
-setInterval(function(){const sec=document.getElementById("view-sell");const f=document.getElementById("sell-step-form");const v=document.getElementById("sell-step-vendor");const p=document.getElementById("sell-step-pending");const l=document.getElementById("sell-step-loading");if(!f||!v)return;if(sec&&sec.style.display==="none"){gnVendorClicked=false;return;}if(p&&p.style.display!=="none"){gnVendorClicked=false;v.style.display="none";return;}if(l&&l.style.display!=="none")return;if(!gnVendorClicked&&f.style.display!=="none"){f.style.display="none";v.style.display="block";}},300);</script>
+setInterval(function(){const sec=document.getElementById("view-sell");const f=document.getElementById("sell-step-form");const v=document.getElementById("sell-step-vendor");const p=document.getElementById("sell-step-pending");const l=document.getElementById("sell-step-loading");if(!f||!v)return;if(sec&&sec.style.display==="none"){gnVendorClicked=false;return;}if(p&&p.style.display!=="none"){gnVendorClicked=false;v.style.display="none";return;}if(l&&l.style.display!=="none")return;if(!gnVendorClicked&&f.style.display!=="none"){f.style.display="none";v.style.display="block";}},300);
+  setTimeout(async function(){try{if(localStorage.getItem("gn_account_activated")!=="1")return;const s=readJson("gn_session",null);if(!s||!s.user||!s.user.id)return;const email=getCurrentEmail();const accounts=typeof getRegisteredAccounts==="function"?getRegisteredAccounts():{};if(email&&accounts[email]&&!accounts[email].activated)return;const tierLevel=Number(localStorage.getItem("gn_tier_level")||1);const rows=await gnApi("/rest/v1/profiles?id=eq."+encodeURIComponent(s.user.id),{method:"PATCH",body:JSON.stringify({is_activated:true,active_tier:tierLevel})});if(!rows||!rows.length){await gnApi("/rest/v1/profiles",{method:"POST",body:JSON.stringify({id:s.user.id,email:email,full_name:getMemberName(),is_activated:true,active_tier:tierLevel})})}}catch(e){console.log("Activation sync failed",e)}},2000);
+  </script>
 </body>
 </html>
