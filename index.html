@@ -1694,7 +1694,7 @@
         if (typeof row.is_activated === "boolean") localStorage.setItem("gn_account_activated", row.is_activated ? "1" : "0");
         if (typeof row.active_tier === "number") { localStorage.setItem("gn_tier_level", String(row.active_tier)); applyDashboardTierTheme(); }
         realBalance = "$" + Number(row.dollar_balance_usd || 0).toFixed(2);
-        const refCount = Number(row.referred_count || 0); const refBalance = Number(row.referral_balance_usd || 0);
+        const refCount = Number(row.referred_count || 0); const refBalance = Number(row.balance_usd || 0);
         localStorage.setItem("gn_invited_referral_usd", String(refBalance));
         document.getElementById("dollar-balance").textContent = balanceHidden ? "••••••" : realBalance;
         document.getElementById("sell-avail-bal").textContent = realBalance;
