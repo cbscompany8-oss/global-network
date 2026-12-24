@@ -1418,7 +1418,7 @@
       const refEarned = Number(localStorage.getItem("gn_invited_referral_usd") || "0");
       if (card) card.className = "balance-card " + tier.bgClass;
       if (badge) badge.textContent = tier.name + " · " + formatNgn(tier.priceNgn);
-      if (dailyVal) dailyVal.textContent = formatUsd(tier.dailyUsd);
+      if (dailyVal) dailyVal.textContent = formatUsd(0);
      // document.getElementById("ref-balance-val").textContent = formatUsd(refEarned);
     }
 
