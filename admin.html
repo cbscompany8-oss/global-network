@@ -25,7 +25,7 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v2</p></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v5</p></section>
 
 <section id="panel" class="hidden">
 <div class="card"><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
@@ -35,6 +35,7 @@
 <button type="button" data-nav="submissions" onclick="showAdminSection('submissions')">Check Assignment</button>
 <button type="button" data-nav="orders" onclick="showAdminSection('orders')">Approve Payment</button>
 <button type="button" data-nav="members" onclick="showAdminSection('members')">Members</button>
+<button type="button" data-nav="crypto" onclick="showAdminSection('crypto')">Crypto Payments</button>
 <button type="button" data-nav="support" onclick="showAdminSection('support')">Support</button>
 </div>
 
@@ -47,6 +48,8 @@
 <div class="card" data-section="submissions"><h2>Assignment Submissions</h2><p>Approve or reject assignment proof submitted by users.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'submissions')"><div id="submissions">Loading...</div></div>
 
 <div class="card" data-section="orders"><h2>Sell Dollar Orders</h2><p>Approve payment after user sell dollar.</p><input class="search" placeholder="Search name, email or order ID..." oninput="filterItems(this,'orders')"><div id="orders">Loading...</div></div>
+
+<div class="card" data-section="crypto"><h2>Crypto Payments</h2><p>BTC and USDT activation and upgrade payments. Click Confirm Payment and the account will activate or upgrade instantly.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'crypto-payments')"><div id="crypto-payments">Loading...</div></div>
 
 <div class="card" data-section="support"><h2>Support Tickets</h2><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'tickets')"><div id="tickets">Loading...</div></div>
 </section></div>
@@ -98,10 +101,8 @@ $("members").innerHTML='<div class="item"><b>Total Registered: '+rows.length+'</
 <div class="row"><button class="small" onclick="saveMember('${p.id}',${i},true)">Activate &amp; Save</button><button class="small dark" onclick="saveMember('${p.id}',${i},false)">Deactivate</button></div></div>`).join(""):'<div class="item">No members found.</div>')}catch(e){$("members").innerHTML='<div class="item">Members error: '+esc(e.message)+'</div>'}}
 async function saveMember(id,i,active){try{await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({is_activated:active,active_tier:Number($("tier-"+i).value||1),dollar_balance_usd:Number($("bal-"+i).value||0)})});msg("panel-msg","Member updated.");loadMembers()}catch(e){msg("panel-msg","Update failed: "+e.message,1)}}
 async function loadRate(){try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=*");if(rows[0]){$("dollar-rate").value=rows[0].dollar_rate_ngn||"";$("btc-wallet").value=rows[0].btc_wallet||"";$("usdt-wallet").value=rows[0].usdt_wallet||"";msg("rate-msg","Current rate: 1 Dollar = ₦"+Number(rows[0].dollar_rate_ngn||0).toLocaleString())}}catch(e){msg("rate-msg","Rate error: "+e.message,1)}}
-async function saveRate(){const rate=Number($("dollar-rate").value);if(!rate||rate<=0)return msg("rate-msg","Enter correct dollar rate.",1);msg("rate-msg","Saving...");
-try{await api("/rest/v1/app_settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({id:1,dollar_rate_ngn:rate,updated_at:new Date().toISOString()})});msg("rate-msg","Saved. 1 Dollar = ₦"+rate.toLocaleString())}catch(e){msg("rate-msg","Save failed: "+e.message,1)}}
-async function saveWallets(){const btc=$("btc-wallet").value.trim();const usdt=$("usdt-wallet").value.trim();if(!btc)return msg("wallet-msg","Paste your BTC wallet address.",1);if(!usdt)return msg("wallet-msg","Paste your USDT wallet address.",1);msg("wallet-msg","Saving...");
-try{await api("/rest/v1/app_settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({id:1,btc_wallet:btc,usdt_wallet:usdt,updated_at:new Date().toISOString()})});msg("wallet-msg","BTC wallet saved.\nUSDT wallet saved.")}catch(e){msg("wallet-msg","Save failed: "+e.message,1)}}
+async function saveRate(){const rate=Number($("dollar-rate").value);const btc=$("btc-wallet").value.trim();const usdt=$("usdt-wallet").value.trim();if(!rate||rate<=0)return msg("rate-msg","Enter correct dollar rate.",1);if(!btc)return msg("rate-msg","Paste your BTC wallet address.",1);if(!usdt)return msg("rate-msg","Paste your USDT wallet address.",1);msg("rate-msg","Saving...");
+try{await api("/rest/v1/app_settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({id:1,dollar_rate_ngn:rate,btc_wallet:btc,usdt_wallet:usdt,updated_at:new Date().toISOString()})});msg("rate-msg","Saved. 1 Dollar = ₦"+rate.toLocaleString()+"\nBTC wallet saved.\nUSDT wallet saved.")}catch(e){msg("rate-msg","Save failed: "+e.message,1)}}
 async function loadSubmissions(){try{const rows=await api("/rest/v1/assignment_submissions?select=*&order=created_at.desc&limit=50");const pending=rows.filter(x=>String(x.status||"Pending").toLowerCase()==="pending");const history=rows.filter(x=>String(x.status||"").toLowerCase()!=="pending");
 let html=pending.length?pending.map(x=>{let proof=String(x.proof||x.proof_text||"");let img=x.photo_url||x.screenshot_url||x.photo||"";const i=proof.indexOf("SCREENSHOT:data:");if(i>=0){img=proof.slice(i+11).trim();proof=proof.slice(0,i).trim()}
 return `<div class="item"><b>${esc(x.full_name||x.name||"No name")}</b><br>${esc(x.email||"")}<br><b>${esc(x.part||"Daily Assignment")}</b> - Pending<br>${esc(proof)}${img?'<br><img src="'+esc(img)+'" style="width:100%;border-radius:10px;margin-top:8px">':''}<br><small>${esc(x.created_at||"")}</small><div class="row"><button class="small" onclick="setSubmission('${x.id}','Approved')">Approve</button><button class="small dark" onclick="setSubmission('${x.id}','Rejected')">Reject</button></div></div>`}).join(""):'<div class="item">No pending assignment.</div>';
@@ -132,7 +133,19 @@ if(status==="Cancelled"&&String(o.status).toLowerCase()==="pending"&&!o.refunded
 msg("panel-msg","Order "+status+(status==="Cancelled"?" and money refunded.":""));loadOrders();loadMembers();
 if(status==="Paid"&&o.email){try{await api("/functions/v1/send-assignment-email",{method:"POST",body:JSON.stringify({to:o.email,title:"Payment Approved - GLOBAL NETWORK",message:"Your Sell Dollar payment has been approved.<br><br>Order: <b>"+esc(o.order_id||o.id)+"</b><br>Amount: <b>$"+Number(o.amount_usd||0).toFixed(2)+"</b><br><br>Thank you for using GLOBAL NETWORK."})});msg("panel-msg","Order Paid. Email sent to "+o.email)}catch(e){msg("panel-msg","Order Paid, but email failed: "+e.message,1)}}
 }catch(e){msg("panel-msg",e.message,1)}}
-async function loadTickets(){try{const rows=await api("/rest/v1/support_tickets?select=*&order=created_at.desc&limit=50");$("tickets").innerHTML=rows.length?rows.map((t,i)=>`<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic||"Support")}</b> - ${esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.order_id||"")} ${esc(t.created_at||"")}</small>${t.reply?'<br><b>Your reply:</b> '+esc(t.reply):''}<label>Reply to user</label><textarea id="reply-${i}">${esc(t.reply||"")}</textarea><button class="small" onclick="replyTicket('${t.id}',${i})">Send Reply</button></div>`).join(""):'<div class="item">No support tickets yet.</div>'}catch(e){$("tickets").innerHTML='<div class="item">Support error: '+esc(e.message)+'</div>'}}
+function renderCrypto(rows){const list=rows.filter(t=>/Crypto (Activation|Upgrade) Payment/.test(t.topic||""));
+$("crypto-payments").innerHTML=list.length?list.map(t=>{const done=/approved|confirmed|replied/i.test(t.status||"");return `<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic)}</b> - ${done?"Confirmed":esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.created_at||"")}</small>${done?"":`<button class="small" onclick="confirmCrypto('${t.id}')">Confirm Payment</button>`}</div>`}).join(""):'<div class="item">No BTC or USDT payment yet.</div>'}
+async function confirmCrypto(id){try{msg("panel-msg","Confirming payment...");
+const rows=await api("/rest/v1/support_tickets?id=eq."+id+"&select=*");const t=rows?.[0];if(!t)throw new Error("Payment not found");
+const m=String(t.message||"").match(/Level Number:\s*(\d+)/)||String(t.message||"").match(/Level\s+(\d+)/);const level=m?Number(m[1]):0;
+if(!level)throw new Error("Level not found in this payment. Tell the user to send proof again.");
+const profs=await api("/rest/v1/profiles?email=eq."+encodeURIComponent(String(t.email||"").toLowerCase())+"&select=*");const p=profs?.[0];
+if(!p)throw new Error("User profile not found. Tell the user to log in once on the main site, then confirm again.");
+await api("/rest/v1/profiles?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({is_activated:true,active_tier:level})});
+await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({status:"Approved",reply:"Payment confirmed. Your account has been activated/upgraded to Level "+level+"."})});
+msg("panel-msg","Confirmed. "+(t.email||"User")+" is now Level "+level+" instantly.");
+loadTickets();loadMembers()}catch(e){msg("panel-msg","Confirm failed: "+e.message,1)}}
+async function loadTickets(){try{const rows=await api("/rest/v1/support_tickets?select=*&order=created_at.desc&limit=50");renderCrypto(rows);$("tickets").innerHTML=rows.length?rows.map((t,i)=>`<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic||"Support")}</b> - ${esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.order_id||"")} ${esc(t.created_at||"")}</small>${t.reply?'<br><b>Your reply:</b> '+esc(t.reply):''}<label>Reply to user</label><textarea id="reply-${i}">${esc(t.reply||"")}</textarea><button class="small" onclick="replyTicket('${t.id}',${i})">Send Reply</button></div>`).join(""):'<div class="item">No support tickets yet.</div>'}catch(e){$("tickets").innerHTML='<div class="item">Support error: '+esc(e.message)+'</div>'}}
 async function replyTicket(id,i){try{await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({reply:$("reply-"+i).value.trim(),status:"Replied"})});msg("panel-msg","Reply sent.");loadTickets()}catch(e){msg("panel-msg",e.message,1)}}
 function showAdminSection(name){document.querySelectorAll("[data-section]").forEach(el=>el.style.display=el.dataset.section===name?"block":"none");document.querySelectorAll("[data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===name));window.scrollTo(0,0)}
 function loadAll(){showAdminSection("rate");loadRate();loadAssignments();loadMembers();loadSubmissions();loadOrders();loadTickets()}
