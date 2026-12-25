@@ -28,7 +28,7 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v13</p></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v14</p></section>
 <section id="panel" class="hidden">
 <div class="card"><div class="admin-head"><div><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p></div><button class="notify-btn" onclick="showAdminSection('notifications');loadNotifications()">📢<span class="notify-badge" id="notify-badge">0</span></button></div><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
@@ -103,21 +103,31 @@ $("members").innerHTML=stats+(rows.length?rows.map((p,i)=>{const name=p.full_nam
 <div class="member-grid"><div class="mini"><span>Level</span><b>${esc(p.active_tier??1)}</b></div><div class="mini"><span>Dollar Balance</span><b>$${Number(p.dollar_balance_usd||0).toFixed(2)}</b></div><div class="mini"><span>Referral Balance</span><b>$${Number(p.referral_balance_usd||0).toFixed(2)}</b></div><div class="mini"><span>Referrals</span><b>${esc(p.referred_count??0)}</b></div><div class="mini"><span>Referral Code</span><b>${esc(p.referral_code||"-")}</b></div><div class="mini"><span>Referred By</span><b>${esc(p.referred_by||"None")}</b></div></div>
 <label>Level</label><input id="tier-${i}" type="number" min="1" max="10" value="${esc(p.active_tier??1)}">
 <label>Dollar balance</label><input id="bal-${i}" type="number" step="0.01" value="${Number(p.dollar_balance_usd||0)}">
-<div class="row"><button class="small" onclick="saveMember('${p.id}',${i},true)">Activate &amp; Save</button><button class="small dark" onclick="saveMember('${p.id}',${i},false)">Delete</button></div></div>`}).join(""):'<div class="item">No members found.</div>')}catch(e){$("members").innerHTML='<div class="item">Members error: '+esc(e.message)+'</div>'}}
+<div class="row"><button class="small" onclick="saveMember('${p.id}',${i},true)">Activate &amp; Save</button><button class="small dark" onclick="saveMember('${p.id}',${i},false,'${encodeURIComponent(p.email||"")}')">Delete</button></div></div>`}).join(""):'<div class="item">No members found.</div>')}catch(e){$("members").innerHTML='<div class="item">Members error: '+esc(e.message)+'</div>'}}
+async function deleteMemberPermanently(id,email){
+const cleanEmail=String(email||"").trim();
+if(cleanEmail){
+for(const table of ["assignment_submissions","sell_orders","support_tickets"]){
+try{await api("/rest/v1/"+table+"?email=ilike."+encodeURIComponent(cleanEmail),{method:"DELETE"})}catch(e){}
+}
+}
+const deleted=await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"DELETE"});
+if(!deleted||!deleted.length)throw new Error("Delete did not remove this member. Supabase is blocking DELETE on profiles. Tell me this error and I will send you the SQL policy to allow admin delete.");
+}
 async function deactivateTestingAccounts(btn){
 if(!await gnConfirm("Delete Testing Accounts","Delete all testing accounts from admin except your admin account? This cannot be undone."))return;
 if(btn){btn.disabled=true;btn.textContent="Deleting..."}
 try{const rows=await api("/rest/v1/profiles?select=id,email&limit=10000");const targets=rows.filter(p=>String(p.email||"").toLowerCase()!==ADMIN_EMAIL);
-for(const p of targets){await api("/rest/v1/profiles?id=eq."+encodeURIComponent(p.id),{method:"DELETE"})}
-msg("panel-msg","Done. "+targets.length+" testing account(s) deleted from admin.");await loadMembers();loadCounts();
+for(const p of targets){await deleteMemberPermanently(p.id,p.email)}
+msg("panel-msg","Done. "+targets.length+" testing account(s) deleted permanently from admin.");await loadMembers();loadCounts();
 }catch(e){msg("panel-msg","Delete all failed: "+e.message,1)}
 finally{if(btn){btn.disabled=false;btn.textContent="Delete All Testing Accounts"}}
 }
-async function saveMember(id,i,active){
+async function saveMember(id,i,active,encodedEmail){
 if(!active&&!await gnConfirm("Delete Member","Delete this member from admin? This cannot be undone."))return;
 try{
 if(active){await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({is_activated:true,active_tier:Number($("tier-"+i).value||1),dollar_balance_usd:Number($("bal-"+i).value||0)})});msg("panel-msg","Member updated.")}
-else{await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"DELETE"});msg("panel-msg","Member deleted from admin.")}
+else{await deleteMemberPermanently(id,decodeURIComponent(encodedEmail||""));msg("panel-msg","Member deleted permanently from admin.")}
 loadMembers()}catch(e){msg("panel-msg","Update failed: "+e.message,1)}}
 async function loadRate(){try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=*");if(rows[0]){$("dollar-rate").value=rows[0].dollar_rate_ngn||"";$("btc-wallet").value=rows[0].btc_wallet||"";$("usdt-wallet").value=rows[0].usdt_wallet||"";msg("rate-msg","Current rate: 1 Dollar = ₦"+Number(rows[0].dollar_rate_ngn||0).toLocaleString())}}catch(e){msg("rate-msg","Rate error: "+e.message,1)}}
 async function saveRate(){const rate=Number($("dollar-rate").value);const btc=$("btc-wallet").value.trim();const usdt=$("usdt-wallet").value.trim();if(!rate||rate<=0)return msg("rate-msg","Enter correct dollar rate.",1);if(!btc)return msg("rate-msg","Paste your BTC wallet address.",1);if(!usdt)return msg("rate-msg","Paste your USDT wallet address.",1);msg("rate-msg","Saving...");
