@@ -28,7 +28,7 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v14</p></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v15</p></section>
 <section id="panel" class="hidden">
 <div class="card"><div class="admin-head"><div><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p></div><button class="notify-btn" onclick="showAdminSection('notifications');loadNotifications()">📢<span class="notify-badge" id="notify-badge">0</span></button></div><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
@@ -185,9 +185,15 @@ async function confirmCrypto(id){try{msg("panel-msg","Confirming payment...");
 const rows=await api("/rest/v1/support_tickets?id=eq."+id+"&select=*");const t=rows?.[0];if(!t)throw new Error("Payment not found");
 const m=String(t.message||"").match(/Level Number:\s*(\d+)/)||String(t.message||"").match(/Level\s+(\d+)/);const level=m?Number(m[1]):0;
 if(!level)throw new Error("Level not found in this payment. Tell the user to send proof again.");
-const profs=await api("/rest/v1/profiles?email=ilike."+encodeURIComponent(String(t.email||"").trim())+"&select=*");const p=profs?.[0];
-if(!p)throw new Error("User profile not found. Tell the user to log in once on the main site, then confirm again.");
+const profs=await api("/rest/v1/profiles?email=ilike."+encodeURIComponent(String(t.email||"").trim())+"&select=*");let p=profs?.[0];
+if(!p){
+const code="GN"+Math.random().toString(36).slice(2,8).toUpperCase();
+const created=await api("/rest/v1/profiles",{method:"POST",body:JSON.stringify({email:String(t.email||"").trim().toLowerCase(),full_name:t.full_name||String(t.email||"").split("@")[0],is_activated:true,active_tier:level,dollar_balance_usd:0,referral_balance_usd:0,referral_code:code,referred_count:0})});
+p=created?.[0];
+if(!p)throw new Error("Profile could not be created for "+(t.email||"this user")+".");
+}else{
 await api("/rest/v1/profiles?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({is_activated:true,active_tier:level})});
+}
 await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({status:"Approved",reply:"Payment confirmed. Your account has been activated/upgraded to Level "+level+"."})});
 msg("panel-msg","Confirmed. "+(t.email||"User")+" is now Level "+level+" instantly.");
 loadTickets();loadMembers()}catch(e){msg("panel-msg","Confirm failed: "+e.message,1)}}
