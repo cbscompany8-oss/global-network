@@ -25,12 +25,12 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v2</p></section>
 
 <section id="panel" class="hidden">
 <div class="card"><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
-<button type="button" data-nav="rate" onclick="showAdminSection('rate')">Dollar Rate</button>
+<button type="button" data-nav="rate" onclick="showAdminSection('rate')">Dollar Rate &amp; Wallets</button>
 <button type="button" data-nav="publish" onclick="showAdminSection('publish')">Publish Assignment</button>
 <button type="button" data-nav="submissions" onclick="showAdminSection('submissions')">Check Assignment</button>
 <button type="button" data-nav="orders" onclick="showAdminSection('orders')">Approve Payment</button>
@@ -38,7 +38,7 @@
 <button type="button" data-nav="support" onclick="showAdminSection('support')">Support</button>
 </div>
 
-<div class="card" data-section="rate"><h2>Today Dollar Rate</h2><p>Set how much 1 dollar is in Naira.</p><label>1 Dollar = ₦</label><input id="dollar-rate" type="number" min="1" step="1" placeholder="e.g. 1100"><button onclick="saveRate()">Save Dollar Rate</button><div class="msg" id="rate-msg"></div></div>
+<div class="card" data-section="rate"><h2>Today Dollar Rate &amp; Wallets</h2><p>Set how much 1 dollar is in Naira, and the BTC/USDT wallets that will show for activation and upgrade.</p><label>1 Dollar = ₦</label><input id="dollar-rate" type="number" min="1" step="1" placeholder="e.g. 1100"><label>BTC Wallet Address</label><input id="btc-wallet" placeholder="Paste your BTC wallet address"><label>USDT Wallet Address</label><input id="usdt-wallet" placeholder="Paste your USDT wallet address"><button onclick="saveRate()">Save Dollar Rate &amp; Wallets</button><div class="msg" id="rate-msg"></div></div>
 
 <div class="card" data-section="publish"><h2>Publish Assignment</h2><label>Title</label><input id="a-title" placeholder="Today's Assignment"><label>Instructions</label><textarea id="a-body" placeholder="Write assignment instructions"></textarea><button onclick="publishAssignment()">Publish Assignment</button><input class="search" placeholder="Search published assignment..." oninput="filterItems(this,'assignments')"><div id="assignments"></div></div>
 
@@ -59,7 +59,6 @@ const $=id=>document.getElementById(id);
 function msg(id,t,err){const e=$(id);if(e){e.textContent=t||"";e.classList.toggle("error",!!err)}}
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function filterItems(input,boxId){const q=input.value.toLowerCase().trim();document.querySelectorAll("#"+boxId+" .item").forEach(it=>{it.style.display=!q||it.textContent.toLowerCase().includes(q)?"block":"none"})}
-/* JWT fix: renew login token automatically, retry once if expired */
 async function refreshSession(force){
   if(!session?.refresh_token)return false;
   const expiresAt=Number(session.expires_at||0)*1000;
@@ -98,11 +97,11 @@ $("members").innerHTML='<div class="item"><b>Total Registered: '+rows.length+'</
 <label>Dollar balance</label><input id="bal-${i}" type="number" step="0.01" value="${Number(p.dollar_balance_usd||0)}">
 <div class="row"><button class="small" onclick="saveMember('${p.id}',${i},true)">Activate &amp; Save</button><button class="small dark" onclick="saveMember('${p.id}',${i},false)">Deactivate</button></div></div>`).join(""):'<div class="item">No members found.</div>')}catch(e){$("members").innerHTML='<div class="item">Members error: '+esc(e.message)+'</div>'}}
 async function saveMember(id,i,active){try{await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({is_activated:active,active_tier:Number($("tier-"+i).value||1),dollar_balance_usd:Number($("bal-"+i).value||0)})});msg("panel-msg","Member updated.");loadMembers()}catch(e){msg("panel-msg","Update failed: "+e.message,1)}}
-async function loadRate(){try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=*");if(rows[0]){$("dollar-rate").value=rows[0].dollar_rate_ngn;msg("rate-msg","Current rate: 1 Dollar = ₦"+Number(rows[0].dollar_rate_ngn).toLocaleString())}}catch(e){msg("rate-msg","Rate error: "+e.message,1)}}
-async function saveRate(){const rate=Number($("dollar-rate").value);if(!rate||rate<=0)return msg("rate-msg","Enter correct dollar rate.",1);msg("rate-msg","Saving...");
-try{await api("/rest/v1/app_settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({id:1,dollar_rate_ngn:rate,updated_at:new Date().toISOString()})});msg("rate-msg","Saved. 1 Dollar = ₦"+rate.toLocaleString())}catch(e){msg("rate-msg","Save failed: "+e.message,1)}}
+async function loadRate(){try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=*");if(rows[0]){$("dollar-rate").value=rows[0].dollar_rate_ngn||"";$("btc-wallet").value=rows[0].btc_wallet||"";$("usdt-wallet").value=rows[0].usdt_wallet||"";msg("rate-msg","Current rate: 1 Dollar = ₦"+Number(rows[0].dollar_rate_ngn||0).toLocaleString())}}catch(e){msg("rate-msg","Rate error: "+e.message,1)}}
+async function saveRate(){const rate=Number($("dollar-rate").value);const btc=$("btc-wallet").value.trim();const usdt=$("usdt-wallet").value.trim();if(!rate||rate<=0)return msg("rate-msg","Enter correct dollar rate.",1);if(!btc)return msg("rate-msg","Paste your BTC wallet address.",1);if(!usdt)return msg("rate-msg","Paste your USDT wallet address.",1);msg("rate-msg","Saving...");
+try{await api("/rest/v1/app_settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({id:1,dollar_rate_ngn:rate,btc_wallet:btc,usdt_wallet:usdt,updated_at:new Date().toISOString()})});msg("rate-msg","Saved. 1 Dollar = ₦"+rate.toLocaleString()+"\nBTC wallet saved.\nUSDT wallet saved.")}catch(e){msg("rate-msg","Save failed: "+e.message,1)}}
 async function loadSubmissions(){try{const rows=await api("/rest/v1/assignment_submissions?select=*&order=created_at.desc&limit=50");const pending=rows.filter(x=>String(x.status||"Pending").toLowerCase()==="pending");const history=rows.filter(x=>String(x.status||"").toLowerCase()!=="pending");
-let html=pending.length?pending.map(x=>{let proof=String(x.proof||x.proof_text||"");let img=x.photo_url||x.screenshot_url||x.photo||"";const i=proof.indexOf("SCREENSHOT:data:");if(i>=0){img=proof.slice(i+11).trim();proof=proof.slice(0,i).trim()}if(!img&&proof.startsWith("data:")){img=proof;proof=""}
+let html=pending.length?pending.map(x=>{let proof=String(x.proof||x.proof_text||"");let img=x.photo_url||x.screenshot_url||x.photo||"";const i=proof.indexOf("SCREENSHOT:data:");if(i>=0){img=proof.slice(i+11).trim();proof=proof.slice(0,i).trim()}
 return `<div class="item"><b>${esc(x.full_name||x.name||"No name")}</b><br>${esc(x.email||"")}<br><b>${esc(x.part||"Daily Assignment")}</b> - Pending<br>${esc(proof)}${img?'<br><img src="'+esc(img)+'" style="width:100%;border-radius:10px;margin-top:8px">':''}<br><small>${esc(x.created_at||"")}</small><div class="row"><button class="small" onclick="setSubmission('${x.id}','Approved')">Approve</button><button class="small dark" onclick="setSubmission('${x.id}','Rejected')">Reject</button></div></div>`}).join(""):'<div class="item">No pending assignment.</div>';
 if(history.length)html+='<h2 style="margin-top:18px">Assignment History</h2>'+history.map(x=>`<div class="item"><b>${esc(x.full_name||x.name||"No name")}</b><br>${esc(x.email||"")}<br><b>Assignment ${esc(x.status||"")}</b> - $${Number(x.earning_usd||0).toFixed(2)}<br><small>${esc(x.created_at||"")}</small></div>`).join("");
 $("submissions").innerHTML=html}catch(e){$("submissions").innerHTML='<div class="item">Submissions error: '+esc(e.message)+'</div>'}}
