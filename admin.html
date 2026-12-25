@@ -28,7 +28,7 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v15</p></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v17</p></section>
 <section id="panel" class="hidden">
 <div class="card"><div class="admin-head"><div><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p></div><button class="notify-btn" onclick="showAdminSection('notifications');loadNotifications()">📢<span class="notify-badge" id="notify-badge">0</span></button></div><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
@@ -180,7 +180,7 @@ loadCounts();msg("panel-msg","Order "+status+(status==="Cancelled"?" and money r
 if(status==="Paid"&&o.email){try{await api("/functions/v1/send-assignment-email",{method:"POST",body:JSON.stringify({to:o.email,title:"Payment Approved - GLOBAL NETWORK",message:"Your Sell Dollar payment has been approved.<br><br>Order: <b>"+esc(o.order_id||o.id)+"</b><br>Amount: <b>$"+Number(o.amount_usd||0).toFixed(2)+"</b><br><br>Thank you for using GLOBAL NETWORK."})});msg("panel-msg","Order Paid. Email sent to "+o.email)}catch(e){msg("panel-msg","Order Paid, but email failed: "+e.message,1)}}
 }catch(e){msg("panel-msg",e.message,1)}}
 function renderCrypto(rows){const list=rows.filter(t=>/Crypto (Activation|Upgrade) Payment/.test(t.topic||""));
-$("crypto-payments").innerHTML=list.length?list.map(t=>{const done=/approved|confirmed|replied/i.test(t.status||"");return `<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic)}</b> - ${done?"Confirmed":esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.created_at||"")}</small>${done?"":`<button class="small" onclick="confirmCrypto('${t.id}')">Confirm Payment</button>`}</div>`}).join(""):'<div class="item">No BTC or USDT payment yet.</div>'}
+$("crypto-payments").innerHTML=list.length?list.map(t=>{const done=/approved|confirmed/i.test(t.status||"");return `<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic)}</b> - ${done?"Confirmed":esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.created_at||"")}</small>${done?"":`<button class="small" onclick="confirmCrypto('${t.id}')">Confirm Payment</button>`}</div>`}).join(""):'<div class="item">No BTC or USDT payment yet.</div>'}
 async function confirmCrypto(id){try{msg("panel-msg","Confirming payment...");
 const rows=await api("/rest/v1/support_tickets?id=eq."+id+"&select=*");const t=rows?.[0];if(!t)throw new Error("Payment not found");
 const m=String(t.message||"").match(/Level Number:\s*(\d+)/)||String(t.message||"").match(/Level\s+(\d+)/);const level=m?Number(m[1]):0;
@@ -197,7 +197,8 @@ await api("/rest/v1/profiles?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({i
 await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({status:"Approved",reply:"Payment confirmed. Your account has been activated/upgraded to Level "+level+"."})});
 msg("panel-msg","Confirmed. "+(t.email||"User")+" is now Level "+level+" instantly.");
 loadTickets();loadMembers()}catch(e){msg("panel-msg","Confirm failed: "+e.message,1)}}
-async function loadTickets(){try{const rows=await api("/rest/v1/support_tickets?select=*&order=created_at.desc&limit=50");renderCrypto(rows);$("tickets").innerHTML=rows.length?rows.map((t,i)=>`<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic||"Support")}</b> - ${esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.order_id||"")} ${esc(t.created_at||"")}</small>${t.reply?'<br><b>Your reply:</b> '+esc(t.reply):''}<label>Reply to user</label><textarea id="reply-${i}">${esc(t.reply||"")}</textarea><button class="small" onclick="replyTicket('${t.id}',${i})">Send Reply</button></div>`).join(""):'<div class="item">No support tickets yet.</div>'}catch(e){$("tickets").innerHTML='<div class="item">Support error: '+esc(e.message)+'</div>'}}
+function isCryptoTicket(t){return /crypto|btc|usdt|upgrade payment|activation payment|payment proof/i.test((t.topic||"")+" "+(t.subject||"")+" "+(t.message||""))}
+async function loadTickets(){try{const rows=await api("/rest/v1/support_tickets?select=*&order=created_at.desc&limit=50");renderCrypto(rows);const supportRows=rows.filter(t=>!isCryptoTicket(t));$("tickets").innerHTML=supportRows.length?supportRows.map((t,i)=>`<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic||"Support")}</b> - ${esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.order_id||"")} ${esc(t.created_at||"")}</small>${t.reply?'<br><b>Your reply:</b> '+esc(t.reply):''}<label>Reply to user</label><textarea id="reply-${i}">${esc(t.reply||"")}</textarea><button class="small" onclick="replyTicket('${t.id}',${i})">Send Reply</button></div>`).join(""):'<div class="item">No support tickets yet.</div>'}catch(e){$("tickets").innerHTML='<div class="item">Support error: '+esc(e.message)+'</div>'}}
 async function replyTicket(id,i){try{await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({reply:$("reply-"+i).value.trim(),status:"Replied"})});msg("panel-msg","Reply sent.");loadTickets();loadCounts()}catch(e){msg("panel-msg",e.message,1)}}
 function showAdminSection(name){document.querySelectorAll("[data-section]").forEach(el=>el.style.display=el.dataset.section===name?"block":"none");document.querySelectorAll("[data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===name));window.scrollTo(0,0)}
 async function loadCounts(){try{
@@ -206,8 +207,8 @@ const orders=await api("/rest/v1/sell_orders?select=status&order=created_at.desc
 const tickets=await api("/rest/v1/support_tickets?select=status&order=created_at.desc&limit=500");
 const a=subs.filter(x=>String(x.status||"Pending").toLowerCase()==="pending").length;
 const o=orders.filter(x=>String(x.status||"").toLowerCase()==="pending").length;
-const t=tickets.filter(x=>!/replied|approved|confirmed/i.test(x.status||"")).length;
-const total=a+o+t;
+const t=tickets.filter(x=>!isCryptoTicket(x)&&!/replied|approved|confirmed/i.test(x.status||"")).length;const c=tickets.filter(x=>isCryptoTicket(x)&&!/approved|confirmed/i.test(x.status||"")).length;
+const total=a+o+t+c;
 const set=(name,label,n)=>{const b=document.querySelector('[data-nav="'+name+'"]');if(b)b.textContent=label+" ("+n+")"};
 set("submissions","Check Assignment",a);set("orders","Approve Payment",o);set("support","Support",t);set("notifications","📢 Notifications",total);
 if($("notify-badge"))$("notify-badge").textContent=total;
@@ -221,7 +222,7 @@ const tickets=await api("/rest/v1/support_tickets?select=*&order=created_at.desc
 let items=[];
 subs.filter(x=>String(x.status||"Pending").toLowerCase()==="pending").forEach(x=>items.push({time:x.created_at,html:"📝 <b>Assignment submitted</b><br>"+esc(x.full_name||x.name||"Member")+"<br>"+esc(x.email||"")}));
 orders.filter(x=>String(x.status||"").toLowerCase()==="pending").forEach(x=>items.push({time:x.created_at,html:"💵 <b>Sell Dollar payment request</b><br>"+esc(x.full_name||"Member")+"<br>"+esc(x.email||"")+"<br>$"+Number(x.amount_usd||0).toFixed(2)}));
-tickets.filter(x=>!/replied|approved|confirmed/i.test(x.status||"")).forEach(x=>items.push({time:x.created_at,html:"💬 <b>Support message</b><br>"+esc(x.full_name||"Member")+"<br>"+esc(x.email||"")+"<br>"+esc(x.topic||"Support")}));
+tickets.filter(x=>!isCryptoTicket(x)&&!/replied|approved|confirmed/i.test(x.status||"")).forEach(x=>items.push({time:x.created_at,html:"💬 <b>Support message</b><br>"+esc(x.full_name||"Member")+"<br>"+esc(x.email||"")+"<br>"+esc(x.topic||"Support")}));
 items.sort((a,b)=>String(b.time||"").localeCompare(String(a.time||"")));
 $("notifications").innerHTML=items.length?items.map(x=>'<div class="notify-item">'+x.html+'<br><small>'+esc(x.time||"")+'</small></div>').join(""):'<div class="item">No new notification.</div>';
 loadCounts();
