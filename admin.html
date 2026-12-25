@@ -25,7 +25,7 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v6</p></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v9</p></section>
 <section id="panel" class="hidden">
 <div class="card"><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
@@ -39,7 +39,7 @@
 </div>
 <div class="card" data-section="rate"><h2>Today Dollar Rate &amp; Wallets</h2><p>Set how much 1 dollar is in Naira, and the BTC/USDT wallets that will show for activation and upgrade.</p><label>1 Dollar = ₦</label><input id="dollar-rate" type="number" min="1" step="1" placeholder="e.g. 1100"><label>BTC Wallet Address</label><input id="btc-wallet" placeholder="Paste your BTC wallet address"><label>USDT Wallet Address</label><input id="usdt-wallet" placeholder="Paste your USDT wallet address"><button onclick="saveRate()">Save Dollar Rate &amp; Wallets</button><div class="msg" id="rate-msg"></div></div>
 <div class="card" data-section="publish"><h2>Publish Assignment</h2><label>Title</label><input id="a-title" placeholder="Today's Assignment"><label>Instructions</label><textarea id="a-body" placeholder="Write assignment instructions"></textarea><button onclick="publishAssignment()">Publish Assignment</button><input class="search" placeholder="Search published assignment..." oninput="filterItems(this,'assignments')"><div id="assignments"></div></div>
-<div class="card" data-section="members"><h2>Members</h2><p>Activate a member, change level, or adjust dollar balance.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'members')"><div id="members">Loading...</div></div>
+<div class="card" data-section="members"><h2>Members</h2><p>Activate a member, change level, or adjust dollar balance.</p><button class="dark" onclick="deactivateTestingAccounts(this)">Deactivate All Testing Accounts</button><p>Use before live only. This deactivates every member except admin, sets Level 1, Dollar Balance $0 and Referral Balance $0, so testing accounts cannot request withdrawal.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'members')"><div id="members">Loading...</div></div>
 <div class="card" data-section="submissions"><h2>Assignment Submissions</h2><p>Approve or reject assignment proof submitted by users.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'submissions')"><div id="submissions">Loading...</div></div>
 <div class="card" data-section="orders"><h2>Sell Dollar Orders</h2><p>Approve payment after user sell dollar.</p><input class="search" placeholder="Search name, email or order ID..." oninput="filterItems(this,'orders')"><div id="orders">Loading...</div></div>
 <div class="card" data-section="crypto"><h2>Crypto Payments</h2><p>BTC and USDT activation and upgrade payments. Click Confirm Payment and the account will activate or upgrade instantly.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'crypto-payments')"><div id="crypto-payments">Loading...</div></div>
@@ -92,6 +92,17 @@ $("members").innerHTML='<div class="item"><b>Total Registered: '+rows.length+'</
 <label>Level</label><input id="tier-${i}" type="number" min="1" max="10" value="${esc(p.active_tier??1)}">
 <label>Dollar balance</label><input id="bal-${i}" type="number" step="0.01" value="${Number(p.dollar_balance_usd||0)}">
 <div class="row"><button class="small" onclick="saveMember('${p.id}',${i},true)">Activate &amp; Save</button><button class="small dark" onclick="saveMember('${p.id}',${i},false)">Deactivate</button></div></div>`).join(""):'<div class="item">No members found.</div>')}catch(e){$("members").innerHTML='<div class="item">Members error: '+esc(e.message)+'</div>'}}
+async function deactivateTestingAccounts(btn){
+if(!confirm("Deactivate ALL testing accounts except admin? Their test balance will become $0."))return;
+if(btn){btn.disabled=true;btn.textContent="Deactivating..."}
+try{
+const rows=await api("/rest/v1/profiles?select=id,email&limit=10000");
+const targets=rows.filter(p=>String(p.email||"").toLowerCase()!==ADMIN_EMAIL);
+for(const p of targets){await api("/rest/v1/profiles?id=eq."+encodeURIComponent(p.id),{method:"PATCH",body:JSON.stringify({is_activated:false,active_tier:1,dollar_balance_usd:0,referral_balance_usd:0})})}
+msg("panel-msg","Done. "+targets.length+" testing account(s) deactivated. Test balance removed.");await loadMembers();loadCounts();
+}catch(e){msg("panel-msg","Deactivate all failed: "+e.message,1)}
+finally{if(btn){btn.disabled=false;btn.textContent="Deactivate All Testing Accounts"}}
+}
 async function saveMember(id,i,active){try{await api("/rest/v1/profiles?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({is_activated:active,active_tier:Number($("tier-"+i).value||1),dollar_balance_usd:Number($("bal-"+i).value||0)})});msg("panel-msg","Member updated.");loadMembers()}catch(e){msg("panel-msg","Update failed: "+e.message,1)}}
 async function loadRate(){try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=*");if(rows[0]){$("dollar-rate").value=rows[0].dollar_rate_ngn||"";$("btc-wallet").value=rows[0].btc_wallet||"";$("usdt-wallet").value=rows[0].usdt_wallet||"";msg("rate-msg","Current rate: 1 Dollar = ₦"+Number(rows[0].dollar_rate_ngn||0).toLocaleString())}}catch(e){msg("rate-msg","Rate error: "+e.message,1)}}
 async function saveRate(){const rate=Number($("dollar-rate").value);const btc=$("btc-wallet").value.trim();const usdt=$("usdt-wallet").value.trim();if(!rate||rate<=0)return msg("rate-msg","Enter correct dollar rate.",1);if(!btc)return msg("rate-msg","Paste your BTC wallet address.",1);if(!usdt)return msg("rate-msg","Paste your USDT wallet address.",1);msg("rate-msg","Saving...");
@@ -129,7 +140,7 @@ if(status==="Approved"&&sub.email){
   }
 }
 msg("panel-msg","Assignment "+status+(status==="Approved"?" and $"+amount.toFixed(2)+" credited.":" - user can submit again.")+(closed?" "+closed+" duplicate pending closed.":""));
-await loadSubmissions();loadMembers()}catch(e){msg("panel-msg",e.message,1);await loadSubmissions()}finally{busySubmissions.delete(id)}}
+await loadSubmissions();loadMembers();loadCounts()}catch(e){msg("panel-msg",e.message,1);await loadSubmissions()}finally{busySubmissions.delete(id)}}
 async function loadOrders(){try{const rows=await api("/rest/v1/sell_orders?select=*&order=created_at.desc&limit=50");$("orders").innerHTML=rows.length?rows.map(o=>`<div class="item"><b>${esc(o.full_name||"No name")}</b><br>${esc(o.email||"")}<br><b>${esc(o.order_id||o.id)}</b> - ${esc(o.status)}<br>$${Number(o.amount_usd||0).toFixed(2)} via ${esc(o.method||"")} = ₦${Number(o.amount_ngn||o.payout_ngn||0).toLocaleString()}<br>${esc(o.destination||"")}<br><small>${esc(o.created_at||"")}</small>${String(o.status).toLowerCase()==="pending"?`<div class="row"><button class="small" onclick="setOrder('${o.id}','Paid')">Approve Payment</button><button class="small dark" onclick="setOrder('${o.id}','Cancelled')">Cancel &amp; Refund</button></div>`:""}</div>`).join(""):'<div class="item">No Sell Dollar order yet.</div>'}catch(e){$("orders").innerHTML='<div class="item">Sell orders error: '+esc(e.message)+'</div>'}}
 async function setOrder(id,status){try{
 const rows=await api("/rest/v1/sell_orders?id=eq."+id+"&select=*");const o=rows?.[0];if(!o)throw new Error("Order not found");
@@ -140,7 +151,7 @@ if(status==="Cancelled"&&String(o.status).toLowerCase()==="pending"&&!o.refunded
 }else{
   await api("/rest/v1/sell_orders?id=eq."+id,{method:"PATCH",body:JSON.stringify({status})});
 }
-msg("panel-msg","Order "+status+(status==="Cancelled"?" and money refunded.":""));loadOrders();loadMembers();
+loadCounts();msg("panel-msg","Order "+status+(status==="Cancelled"?" and money refunded.":""));loadOrders();loadMembers();
 if(status==="Paid"&&o.email){try{await api("/functions/v1/send-assignment-email",{method:"POST",body:JSON.stringify({to:o.email,title:"Payment Approved - GLOBAL NETWORK",message:"Your Sell Dollar payment has been approved.<br><br>Order: <b>"+esc(o.order_id||o.id)+"</b><br>Amount: <b>$"+Number(o.amount_usd||0).toFixed(2)+"</b><br><br>Thank you for using GLOBAL NETWORK."})});msg("panel-msg","Order Paid. Email sent to "+o.email)}catch(e){msg("panel-msg","Order Paid, but email failed: "+e.message,1)}}
 }catch(e){msg("panel-msg",e.message,1)}}
 function renderCrypto(rows){const list=rows.filter(t=>/Crypto (Activation|Upgrade) Payment/.test(t.topic||""));
@@ -156,7 +167,7 @@ await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringi
 msg("panel-msg","Confirmed. "+(t.email||"User")+" is now Level "+level+" instantly.");
 loadTickets();loadMembers()}catch(e){msg("panel-msg","Confirm failed: "+e.message,1)}}
 async function loadTickets(){try{const rows=await api("/rest/v1/support_tickets?select=*&order=created_at.desc&limit=50");renderCrypto(rows);$("tickets").innerHTML=rows.length?rows.map((t,i)=>`<div class="item"><b>${esc(t.full_name||"No name")}</b><br>${esc(t.email||"")}<br><b>${esc(t.topic||"Support")}</b> - ${esc(t.status||"Open")}<br>${esc(t.message||"")}<br><small>${esc(t.order_id||"")} ${esc(t.created_at||"")}</small>${t.reply?'<br><b>Your reply:</b> '+esc(t.reply):''}<label>Reply to user</label><textarea id="reply-${i}">${esc(t.reply||"")}</textarea><button class="small" onclick="replyTicket('${t.id}',${i})">Send Reply</button></div>`).join(""):'<div class="item">No support tickets yet.</div>'}catch(e){$("tickets").innerHTML='<div class="item">Support error: '+esc(e.message)+'</div>'}}
-async function replyTicket(id,i){try{await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({reply:$("reply-"+i).value.trim(),status:"Replied"})});msg("panel-msg","Reply sent.");loadTickets()}catch(e){msg("panel-msg",e.message,1)}}
+async function replyTicket(id,i){try{await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({reply:$("reply-"+i).value.trim(),status:"Replied"})});msg("panel-msg","Reply sent.");loadTickets();loadCounts()}catch(e){msg("panel-msg",e.message,1)}}
 function showAdminSection(name){document.querySelectorAll("[data-section]").forEach(el=>el.style.display=el.dataset.section===name?"block":"none");document.querySelectorAll("[data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===name));window.scrollTo(0,0)}
 function loadAll(){showAdminSection("rate");loadRate();loadAssignments();loadMembers();loadSubmissions();loadOrders();loadTickets()}
 (async function init(){if(session?.access_token&&session?.user?.email===ADMIN_EMAIL){showPanel();await refreshSession(false)}})();
