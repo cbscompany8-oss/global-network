@@ -25,12 +25,13 @@
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v2</p></section>
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v3</p></section>
 
 <section id="panel" class="hidden">
 <div class="card"><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
-<button type="button" data-nav="rate" onclick="showAdminSection('rate')">Dollar Rate &amp; Wallets</button>
+<button type="button" data-nav="rate" onclick="showAdminSection('rate')">Dollar Rate</button>
+<button type="button" data-nav="wallets" onclick="showAdminSection('wallets')">Wallet Settings</button>
 <button type="button" data-nav="publish" onclick="showAdminSection('publish')">Publish Assignment</button>
 <button type="button" data-nav="submissions" onclick="showAdminSection('submissions')">Check Assignment</button>
 <button type="button" data-nav="orders" onclick="showAdminSection('orders')">Approve Payment</button>
@@ -38,7 +39,9 @@
 <button type="button" data-nav="support" onclick="showAdminSection('support')">Support</button>
 </div>
 
-<div class="card" data-section="rate"><h2>Today Dollar Rate &amp; Wallets</h2><p>Set how much 1 dollar is in Naira, and the BTC/USDT wallets that will show for activation and upgrade.</p><label>1 Dollar = ₦</label><input id="dollar-rate" type="number" min="1" step="1" placeholder="e.g. 1100"><label>BTC Wallet Address</label><input id="btc-wallet" placeholder="Paste your BTC wallet address"><label>USDT Wallet Address</label><input id="usdt-wallet" placeholder="Paste your USDT wallet address"><button onclick="saveRate()">Save Dollar Rate &amp; Wallets</button><div class="msg" id="rate-msg"></div></div>
+<div class="card" data-section="rate"><h2>Today Dollar Rate</h2><p>Set how much 1 dollar is in Naira.</p><label>1 Dollar = ₦</label><input id="dollar-rate" type="number" min="1" step="1" placeholder="e.g. 1100"><button onclick="saveRate()">Save Dollar Rate</button><div class="msg" id="rate-msg"></div></div>
+
+<div class="card" data-section="wallets"><h2>Wallet Settings</h2><p>These wallets will show for activation and upgrade when a member selects BTC or USDT.</p><label>BTC Wallet Address</label><input id="btc-wallet" placeholder="Paste your BTC wallet address"><label>USDT Wallet Address</label><input id="usdt-wallet" placeholder="Paste your USDT wallet address"><button onclick="saveWallets()">Save Wallets</button><div class="msg" id="wallet-msg"></div></div>
 
 <div class="card" data-section="publish"><h2>Publish Assignment</h2><label>Title</label><input id="a-title" placeholder="Today's Assignment"><label>Instructions</label><textarea id="a-body" placeholder="Write assignment instructions"></textarea><button onclick="publishAssignment()">Publish Assignment</button><input class="search" placeholder="Search published assignment..." oninput="filterItems(this,'assignments')"><div id="assignments"></div></div>
 
