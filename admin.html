@@ -1,4 +1,4 @@
-<html lang="en"><head><style>
+<html lang="en"><style>* { -webkit-text-size-adjust: 109.00000000000001% !important; }</style><head><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -20,13 +20,12 @@
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>GLOBAL NETWORK Admin</title><style>
-*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.app{max-width:480px;margin:0 auto;padding:18px 16px 32px}.card{background:#121214;border:1px solid #26262a;border-radius:20px;padding:20px;margin-bottom:14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#e03e3e}h1{margin:6px 0;font-size:24px}h2{margin:4px 0 12px;font-size:19px}p{color:#a1a1aa;font-size:14px;line-height:1.5}label{display:block;font-size:12px;color:#a1a1aa;margin:12px 0 6px}input,select,textarea{width:100%;border-radius:12px;border:1px solid #26262a;background:#09090b;color:#fff;padding:12px;font-size:15px}textarea{min-height:90px}button{width:100%;height:48px;border-radius:12px;border:0;background:#e03e3e;color:#fff;font-size:15px;font-weight:700;margin-top:14px;cursor:pointer}.dark{background:#18181b;border:1px solid #26262a}.small{height:40px;font-size:13px;margin-top:8px}.msg{margin-top:12px;font-size:13px;color:#86efac;white-space:pre-wrap;word-break:break-word}.msg.error{color:#fca5a5}.hidden{display:none}.item{background:#09090b;border:1px solid #26262a;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.5;word-break:break-word}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.search{margin:10px 0}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.app{max-width:480px;margin:0 auto;padding:18px 16px 32px}.card{background:#121214;border:1px solid #26262a;border-radius:20px;padding:20px;margin-bottom:14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:#e03e3e}h1{margin:6px 0;font-size:24px}h2{margin:4px 0 12px;font-size:19px}p{color:#a1a1aa;font-size:14px;line-height:1.5}label{display:block;font-size:12px;color:#a1a1aa;margin:12px 0 6px}input,select,textarea{width:100%;border-radius:12px;border:1px solid #26262a;background:#09090b;color:#fff;padding:12px;font-size:15px}textarea{min-height:90px}button{width:100%;height:48px;border-radius:12px;border:0;background:#e03e3e;color:#fff;font-size:15px;font-weight:700;margin-top:14px;cursor:pointer}button:disabled{opacity:.45}.dark{background:#18181b;border:1px solid #26262a}.small{height:40px;font-size:13px;margin-top:8px}.msg{margin-top:12px;font-size:13px;color:#86efac;white-space:pre-wrap;word-break:break-word}.msg.error{color:#fca5a5}.hidden{display:none}.item{background:#09090b;border:1px solid #26262a;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.5;word-break:break-word}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.search{margin:10px 0}
 .admin-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.admin-nav button{margin-top:0;height:52px;background:#18181b;border:1px solid #26262a}.admin-nav button.active{background:#e03e3e;border-color:#e03e3e}</style></head><body><div class="app">
 <section id="login" class="card"><div class="eyebrow">GLOBAL NETWORK</div><h1>Admin Sign In</h1><p>Use your admin email and the same password you use on the main site.</p>
 <label>Email</label><input id="email" type="email" value="oladejihammed918@gmail.com">
 <label>Password</label><input id="password" type="password" placeholder="Enter password">
-<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v5</p></section>
-
+<button onclick="adminLogin()">Log in to Admin Panel</button><div class="msg" id="login-msg"></div><p style="text-align:center">Admin Version v6</p></section>
 <section id="panel" class="hidden">
 <div class="card"><div class="eyebrow">GLOBAL NETWORK ADMIN</div><h1>Admin Panel</h1><p id="admin-who"></p><button class="dark" onclick="loadAll()">Refresh All Data</button><button class="dark" onclick="logout()">Log out</button><div class="msg" id="panel-msg"></div></div>
 <div class="admin-nav">
@@ -38,19 +37,12 @@
 <button type="button" data-nav="crypto" onclick="showAdminSection('crypto')">Crypto Payments</button>
 <button type="button" data-nav="support" onclick="showAdminSection('support')">Support</button>
 </div>
-
 <div class="card" data-section="rate"><h2>Today Dollar Rate &amp; Wallets</h2><p>Set how much 1 dollar is in Naira, and the BTC/USDT wallets that will show for activation and upgrade.</p><label>1 Dollar = ₦</label><input id="dollar-rate" type="number" min="1" step="1" placeholder="e.g. 1100"><label>BTC Wallet Address</label><input id="btc-wallet" placeholder="Paste your BTC wallet address"><label>USDT Wallet Address</label><input id="usdt-wallet" placeholder="Paste your USDT wallet address"><button onclick="saveRate()">Save Dollar Rate &amp; Wallets</button><div class="msg" id="rate-msg"></div></div>
-
 <div class="card" data-section="publish"><h2>Publish Assignment</h2><label>Title</label><input id="a-title" placeholder="Today's Assignment"><label>Instructions</label><textarea id="a-body" placeholder="Write assignment instructions"></textarea><button onclick="publishAssignment()">Publish Assignment</button><input class="search" placeholder="Search published assignment..." oninput="filterItems(this,'assignments')"><div id="assignments"></div></div>
-
 <div class="card" data-section="members"><h2>Members</h2><p>Activate a member, change level, or adjust dollar balance.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'members')"><div id="members">Loading...</div></div>
-
 <div class="card" data-section="submissions"><h2>Assignment Submissions</h2><p>Approve or reject assignment proof submitted by users.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'submissions')"><div id="submissions">Loading...</div></div>
-
 <div class="card" data-section="orders"><h2>Sell Dollar Orders</h2><p>Approve payment after user sell dollar.</p><input class="search" placeholder="Search name, email or order ID..." oninput="filterItems(this,'orders')"><div id="orders">Loading...</div></div>
-
 <div class="card" data-section="crypto"><h2>Crypto Payments</h2><p>BTC and USDT activation and upgrade payments. Click Confirm Payment and the account will activate or upgrade instantly.</p><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'crypto-payments')"><div id="crypto-payments">Loading...</div></div>
-
 <div class="card" data-section="support"><h2>Support Tickets</h2><input class="search" placeholder="Search name or email..." oninput="filterItems(this,'tickets')"><div id="tickets">Loading...</div></div>
 </section></div>
 <script>
@@ -59,6 +51,7 @@ const SB_KEY="sb_publishable_ZrS55EoZJ6VGmJlzgKzcQg_8qDZ84aI";
 const ADMIN_EMAIL="oladejihammed918@gmail.com";
 let session=null;try{session=JSON.parse(localStorage.getItem("gn_admin_session")||"null")}catch(e){}
 const $=id=>document.getElementById(id);
+const busySubmissions=new Set();
 function msg(id,t,err){const e=$(id);if(e){e.textContent=t||"";e.classList.toggle("error",!!err)}}
 function esc(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function filterItems(input,boxId){const q=input.value.toLowerCase().trim();document.querySelectorAll("#"+boxId+" .item").forEach(it=>{it.style.display=!q||it.textContent.toLowerCase().includes(q)?"block":"none"})}
@@ -105,26 +98,43 @@ async function saveRate(){const rate=Number($("dollar-rate").value);const btc=$(
 try{await api("/rest/v1/app_settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=representation"},body:JSON.stringify({id:1,dollar_rate_ngn:rate,btc_wallet:btc,usdt_wallet:usdt,updated_at:new Date().toISOString()})});msg("rate-msg","Saved. 1 Dollar = ₦"+rate.toLocaleString()+"\nBTC wallet saved.\nUSDT wallet saved.")}catch(e){msg("rate-msg","Save failed: "+e.message,1)}}
 async function loadSubmissions(){try{const rows=await api("/rest/v1/assignment_submissions?select=*&order=created_at.desc&limit=50");const pending=rows.filter(x=>String(x.status||"Pending").toLowerCase()==="pending");const history=rows.filter(x=>String(x.status||"").toLowerCase()!=="pending");
 let html=pending.length?pending.map(x=>{let proof=String(x.proof||x.proof_text||"");let img=x.photo_url||x.screenshot_url||x.photo||"";const i=proof.indexOf("SCREENSHOT:data:");if(i>=0){img=proof.slice(i+11).trim();proof=proof.slice(0,i).trim()}
-return `<div class="item"><b>${esc(x.full_name||x.name||"No name")}</b><br>${esc(x.email||"")}<br><b>${esc(x.part||"Daily Assignment")}</b> - Pending<br>${esc(proof)}${img?'<br><img src="'+esc(img)+'" style="width:100%;border-radius:10px;margin-top:8px">':''}<br><small>${esc(x.created_at||"")}</small><div class="row"><button class="small" onclick="setSubmission('${x.id}','Approved')">Approve</button><button class="small dark" onclick="setSubmission('${x.id}','Rejected')">Reject</button></div></div>`}).join(""):'<div class="item">No pending assignment.</div>';
+return `<div class="item"><b>${esc(x.full_name||x.name||"No name")}</b><br>${esc(x.email||"")}<br><b>${esc(x.part||"Daily Assignment")}</b> - Pending<br>${esc(proof)}${img?'<br><img src="'+esc(img)+'" style="width:100%;border-radius:10px;margin-top:8px">':''}<br><small>${esc(x.created_at||"")}</small><div class="row"><button class="small" onclick="setSubmission('${x.id}','Approved',this)">Approve</button><button class="small dark" onclick="setSubmission('${x.id}','Rejected',this)">Reject</button></div></div>`}).join(""):'<div class="item">No pending assignment.</div>';
 if(history.length)html+='<h2 style="margin-top:18px">Assignment History</h2>'+history.map(x=>`<div class="item"><b>${esc(x.full_name||x.name||"No name")}</b><br>${esc(x.email||"")}<br><b>Assignment ${esc(x.status||"")}</b> - $${Number(x.earning_usd||0).toFixed(2)}<br><small>${esc(x.created_at||"")}</small></div>`).join("");
 $("submissions").innerHTML=html}catch(e){$("submissions").innerHTML='<div class="item">Submissions error: '+esc(e.message)+'</div>'}}
-async function setSubmission(id,status){try{
-const subs=await api("/rest/v1/assignment_submissions?id=eq."+id+"&select=*");const sub=subs?.[0];if(!sub)throw new Error("Submission not found");
+async function setSubmission(id,status,btn){
+if(busySubmissions.has(id))return;
+busySubmissions.add(id);
+if(btn){btn.disabled=true;btn.textContent="Please wait..."}
+try{
+const subs=await api("/rest/v1/assignment_submissions?id=eq."+encodeURIComponent(id)+"&select=*");const sub=subs?.[0];if(!sub)throw new Error("Submission not found");
+if(String(sub.status||"").toLowerCase()!=="pending"){msg("panel-msg","This submission was already "+sub.status+".");await loadSubmissions();return}
 let amount=Number(sub.earning_usd||0);
-if(status==="Approved"&&String(sub.status).toLowerCase()!=="approved"&&!sub.credited){
-  const profs=await api("/rest/v1/profiles?email=eq."+encodeURIComponent(String(sub.email||"").toLowerCase())+"&select=*");const p=profs?.[0];
-  if(!p)throw new Error("User profile not found. Tell the user to log in once on the main site, then approve again.");
+if(status==="Approved"&&!sub.credited){
+  const email=String(sub.email||"").trim();
+  const profs=await api("/rest/v1/profiles?email=ilike."+encodeURIComponent(email)+"&select=*");const p=profs?.[0];
+  if(!p)throw new Error("User profile not found for "+email+". Tell the user to log in once on the main site, then approve again.");
   const amounts=[0,2,4,7,11,40,100,130,152,200,360];amount=p.is_activated?(amounts[Number(p.active_tier||1)]||0):0;
-  if(amount>0)await api("/rest/v1/profiles?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({dollar_balance_usd:Number(p.dollar_balance_usd||0)+amount})});
+  if(amount>0)await api("/rest/v1/profiles?id=eq."+encodeURIComponent(p.id),{method:"PATCH",body:JSON.stringify({dollar_balance_usd:Number(p.dollar_balance_usd||0)+amount})});
 }
-await api("/rest/v1/assignment_submissions?id=eq."+id,{method:"PATCH",body:JSON.stringify({status,earning_usd:amount,credited:status==="Approved"})});
-msg("panel-msg","Assignment "+status+(status==="Approved"?" and $"+amount.toFixed(2)+" credited.":" - user can submit again."));
-loadSubmissions();loadMembers()}catch(e){msg("panel-msg",e.message,1)}}
+await api("/rest/v1/assignment_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status,earning_usd:status==="Approved"?amount:0,credited:status==="Approved"})});
+let closed=0;
+if(status==="Approved"&&sub.email){
+  const day=String(sub.created_at||"").slice(0,10);
+  const dupes=await api("/rest/v1/assignment_submissions?email=ilike."+encodeURIComponent(String(sub.email).trim())+"&select=id,status,part,created_at&order=created_at.desc&limit=50");
+  for(const d of dupes){
+    if(d.id!==id&&String(d.status||"Pending").toLowerCase()==="pending"&&String(d.part||"")===String(sub.part||"")&&String(d.created_at||"").slice(0,10)===day){
+      await api("/rest/v1/assignment_submissions?id=eq."+encodeURIComponent(d.id),{method:"PATCH",body:JSON.stringify({status:"Rejected",earning_usd:0,credited:false})});
+      closed++;
+    }
+  }
+}
+msg("panel-msg","Assignment "+status+(status==="Approved"?" and $"+amount.toFixed(2)+" credited.":" - user can submit again.")+(closed?" "+closed+" duplicate pending closed.":""));
+await loadSubmissions();loadMembers()}catch(e){msg("panel-msg",e.message,1);await loadSubmissions()}finally{busySubmissions.delete(id)}}
 async function loadOrders(){try{const rows=await api("/rest/v1/sell_orders?select=*&order=created_at.desc&limit=50");$("orders").innerHTML=rows.length?rows.map(o=>`<div class="item"><b>${esc(o.full_name||"No name")}</b><br>${esc(o.email||"")}<br><b>${esc(o.order_id||o.id)}</b> - ${esc(o.status)}<br>$${Number(o.amount_usd||0).toFixed(2)} via ${esc(o.method||"")} = ₦${Number(o.amount_ngn||o.payout_ngn||0).toLocaleString()}<br>${esc(o.destination||"")}<br><small>${esc(o.created_at||"")}</small>${String(o.status).toLowerCase()==="pending"?`<div class="row"><button class="small" onclick="setOrder('${o.id}','Paid')">Approve Payment</button><button class="small dark" onclick="setOrder('${o.id}','Cancelled')">Cancel &amp; Refund</button></div>`:""}</div>`).join(""):'<div class="item">No Sell Dollar order yet.</div>'}catch(e){$("orders").innerHTML='<div class="item">Sell orders error: '+esc(e.message)+'</div>'}}
 async function setOrder(id,status){try{
 const rows=await api("/rest/v1/sell_orders?id=eq."+id+"&select=*");const o=rows?.[0];if(!o)throw new Error("Order not found");
 if(status==="Cancelled"&&String(o.status).toLowerCase()==="pending"&&!o.refunded){
-  const profs=await api("/rest/v1/profiles?email=eq."+encodeURIComponent(String(o.email||"").toLowerCase())+"&select=*");const p=profs?.[0];
+  const profs=await api("/rest/v1/profiles?email=ilike."+encodeURIComponent(String(o.email||"").trim())+"&select=*");const p=profs?.[0];
   if(p)await api("/rest/v1/profiles?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({dollar_balance_usd:Number(p.dollar_balance_usd||0)+Number(o.amount_usd||0)})});
   await api("/rest/v1/sell_orders?id=eq."+id,{method:"PATCH",body:JSON.stringify({status,refunded:true})});
 }else{
@@ -139,7 +149,7 @@ async function confirmCrypto(id){try{msg("panel-msg","Confirming payment...");
 const rows=await api("/rest/v1/support_tickets?id=eq."+id+"&select=*");const t=rows?.[0];if(!t)throw new Error("Payment not found");
 const m=String(t.message||"").match(/Level Number:\s*(\d+)/)||String(t.message||"").match(/Level\s+(\d+)/);const level=m?Number(m[1]):0;
 if(!level)throw new Error("Level not found in this payment. Tell the user to send proof again.");
-const profs=await api("/rest/v1/profiles?email=eq."+encodeURIComponent(String(t.email||"").toLowerCase())+"&select=*");const p=profs?.[0];
+const profs=await api("/rest/v1/profiles?email=ilike."+encodeURIComponent(String(t.email||"").trim())+"&select=*");const p=profs?.[0];
 if(!p)throw new Error("User profile not found. Tell the user to log in once on the main site, then confirm again.");
 await api("/rest/v1/profiles?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({is_activated:true,active_tier:level})});
 await api("/rest/v1/support_tickets?id=eq."+id,{method:"PATCH",body:JSON.stringify({status:"Approved",reply:"Payment confirmed. Your account has been activated/upgraded to Level "+level+"."})});
