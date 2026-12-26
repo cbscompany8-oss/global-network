@@ -215,7 +215,7 @@ if(st==="pending"){status.textContent="Assignment submitted. Waiting for approva
 if(st==="approved"){status.textContent="Assignment approved. Your daily earning has been credited.";await loadDaily();return}
 if(st==="rejected"||st==="declined"){form.style.display="block";status.textContent="Your assignment was rejected. Please submit again.";return}
 const fresh=currentAssignment.published_at&&(Date.now()-new Date(currentAssignment.published_at).getTime()<60*60*1000);
-if(!fresh){status.textContent="No assignment is open yet. Please wait for admin to publish today's assignment.";return}
+if(!fresh){status.textContent="No assignment is open yet. Please wait for GLOBAL NETWORK to publish today's assignment.";return}
 form.style.display="block";status.textContent=(currentAssignment.title||"Daily Assignment")+" — "+(currentAssignment.instructions||"")}catch(e){status.textContent="Unable to check assignment: "+e.message}}
 function renderAssignmentList(rows){$("assignment-list").innerHTML=(rows||[]).map(r=>{const st=String(r.status||"Pending");const label=/reject|declin/i.test(st)?"Payment rejected":/approv/i.test(st)?"Assignment approved":"Assignment pending";return `<div class="item"><strong>${label}</strong>: ${usd(r.earning_usd)}<div class="meta">${new Date(r.created_at).toLocaleString()}</div></div>`}).join("")}
 function previewPhoto(ev){const f=ev.target.files?.[0];proofData="";if(!f){$("photo-preview").classList.remove("visible");return}const r=new FileReader();r.onload=()=>{proofData=String(r.result||"");$("photo-preview").src=proofData;$("photo-preview").classList.add("visible")};r.readAsDataURL(f)}
