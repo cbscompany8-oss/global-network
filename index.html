@@ -34,7 +34,7 @@ h1{font-size:24px;margin:6px 0}h2{margin:6px 0}.body{color:#d4d4d8;font-size:14p
 <div class="field"><label>Country</label><select id="reg-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Other</option></select></div>
 <div class="field"><label>Referral code (optional)</label><input id="reg-ref"></div>
 <div class="field"><label>Create password</label><div class="code-row"><input id="reg-password" type="password" minlength="6" required><button class="btn-code" type="button" onclick="togglePassword('reg-password',this)">👁 Show</button></div></div>
-<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2048</p></div></section>
+<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2049</p></div></section>
 
 <section id="view-lock" class="view"><div class="card"><div class="eyebrow">DASHBOARD LOCKED</div><h1>Kindly activate your account</h1><p class="body">Your dashboard is locked until activation is completed. Choose your level below. You can start from any level.</p>
 <div class="field"><label>Select activation level</label><select id="lock-tier" onchange="updateLock()"></select></div>
@@ -42,7 +42,7 @@ h1{font-size:24px;margin:6px 0}h2{margin:6px 0}.body{color:#d4d4d8;font-size:14p
 
 <section id="view-dashboard" class="view">
 <header class="top"><div class="profile"><div class="avatar" id="avatar" onclick="openProfile()">G</div><div><div class="eyebrow">GLOBAL NETWORK<br>MEMBER</div><div class="welcome" id="welcome">Welcome back</div></div></div><button class="icon" onclick="refreshDashboard()">↻</button></header>
-<div style="display:flex;align-items:center;gap:12px;margin:14px 0;padding:13px 14px;border:1px solid rgba(212,175,55,.55);border-radius:16px;background:linear-gradient(135deg,#1a1408,#0b0b0f 68%)"><img src="/santa-cap.png" alt="" style="width:58px;height:58px;object-fit:contain;transform:rotate(-6deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))"><span style="flex:1"><span style="display:block;color:#f5e7bd;font-weight:800;font-size:16px;letter-spacing:.2px">Happy New Year in Advance</span><span style="display:block;color:#b8b0a0;font-size:12px;margin-top:2px">GLOBAL NETWORK wishes you a prosperous new year.</span></span><span style="color:#d4af37;font-size:18px">✦</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin:14px 0;padding:13px 14px;border:1px solid rgba(212,175,55,.55);border-radius:16px;background:linear-gradient(135deg,#1a1408,#0b0b0f 68%)"><img src="/santa-cap.png" alt="" style="width:66px;height:66px;flex:0 0 66px;object-fit:contain;transform:rotate(-6deg);filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))"><span style="flex:1"><span style="display:block;color:#f5e7bd;font-weight:800;font-size:16px;letter-spacing:.2px">Happy New Year in Advance</span><span style="display:block;color:#b8b0a0;font-size:12px;margin-top:2px">GLOBAL NETWORK wishes you a prosperous new year.</span></span><span style="color:#d4af37;font-size:18px">✦</span></div>
 <button id="install-app-btn" class="btn-outline" style="margin:0 0 14px;border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.10);color:#f5e7bd" onclick="installApp()">📲 Install App & Enable Notifications</button>
 <div class="balance" id="balance-card"><button class="eye" onclick="toggleBalance()">👁</button><div class="balance-label">DOLLAR BALANCE</div><div class="amount" id="dollar-balance">$0.00</div><div class="pill" id="tier-badge">Level 1</div><div id="dollar-rate-dash" style="margin-top:10px;font-weight:700">Today Dollar Rate: Loading...</div></div>
 <div class="grid">
@@ -116,7 +116,7 @@ let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.pre
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 async function installApp(){try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
 if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return}
-const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);alert(ios?'To install GLOBAL NETWORK:\n\n1. Tap Share button below\n2. Tap Add to Home Screen\n3. Tap Add\n\nThen open the app from your home screen and tap Install App & Enable Notifications again.':'To install GLOBAL NETWORK, tap your browser menu and choose Install app or Add to Home screen.')}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);document.getElementById('install-modal').style.display='flex'}
 let balanceHidden=false,realBalance="$0.00",selectedMethod="Naira",selectedPayMethod="Naira",upgradeLevel=null,upgradeMethod="Naira",orderPoll=null,nameVerified=false,proofData="",currentAssignment=null,profile=null,orderTimer=null,cryptoLoading=false;
 const $=id=>document.getElementById(id);
 function read(k,f){try{return JSON.parse(localStorage.getItem(k)||"null")??f}catch(e){return f}}
@@ -276,4 +276,14 @@ async function save2fa(ev){ev.preventDefault();localStorage.setItem("gn_2fa",Str
 async function logout(){const s=read("gn_session",null);try{if(s?.access_token)await fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+s.access_token}})}catch(e){}localStorage.removeItem("gn_session");localStorage.removeItem("gn_profile_remote");profile=null;localStorage.setItem("gn_logged_out","1");openAuth("login","You have been logged out.")}
 (async function init(){const s=read("gn_session",null);if(!s?.access_token||localStorage.getItem("gn_logged_out")==="1"){openAuth("login","Please log in with your registered email and password.");$("splash").style.display="none";return}if(localStorage.getItem("gn_account_activated")==="1"){paintDashboard();show("view-dashboard")}else openLock("Kindly activate your account.");$("splash").style.display="none";try{await refreshSession(false);await ensureProfile();await syncProfile();if(!activated()&&$("view-dashboard").classList.contains("active"))openLock("Kindly activate your account.");else if(activated()&&$("view-lock").classList.contains("active"))openDashboard()}catch(e){console.log(e)}})();
 setInterval(checkExpiredOrders,30000);
-</script></body></html>
+</script><div id="install-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;padding:16px">
+<div style="width:100%;max-width:420px;background:linear-gradient(160deg,#1c1507,#0b0b0f 65%);border:1px solid rgba(212,175,55,.55);border-radius:26px;padding:24px 20px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7)">
+<img src="/santa-cap.png" style="width:92px;height:92px;object-fit:contain;transform:rotate(-6deg)">
+<div style="color:#d4af37;font-size:11px;font-weight:800;letter-spacing:.18em;margin-top:4px">GLOBAL NETWORK APP</div>
+<h2 style="margin:8px 0 6px;font-size:22px;color:#fff">Install &amp; Enable Notifications</h2>
+<p style="color:#c9c2b2;font-size:14px;line-height:1.55;margin:0 0 16px">Install GLOBAL NETWORK on your home screen so you can hear notifications when a new assignment is published.</p>
+<div style="text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.25);border-radius:16px;padding:14px 16px;color:#f5e7bd;font-size:14px;line-height:1.9">
+<div>1. Tap the <b>Share</b> icon</div><div>2. Tap <b>Add to Home Screen</b></div><div>3. Tap <b>Add</b></div><div>4. Open the app and tap <b>Enable Notifications</b></div></div>
+<button onclick="document.getElementById('install-modal').style.display='none'" style="width:100%;height:50px;margin-top:16px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3d27a,#b8860b);color:#171106;font-weight:800;font-size:15px">Okay, I Understand</button>
+</div></div>
+</body></html>
