@@ -50,7 +50,19 @@ body{background:radial-gradient(600px 300px at 50% -80px,rgba(212,175,55,.22),tr
 .gn-list{background:#111113;border:1px solid #26262a;border-radius:24px;overflow:hidden}.gn-item{width:100%;display:flex;align-items:center;gap:13px;padding:15px 16px;border:0;border-bottom:1px solid #222;background:none;color:#fff;text-align:left}.gn-item:last-child{border:0}.gn-ic{width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:#211a0c;color:#f3d27a;display:grid;place-items:center;font-size:18px}.gn-item b{display:block;font-size:15px}.gn-item small{color:#a8a29e;display:block;margin-top:2px}.gn-chev{margin-left:auto;color:#777}
 .gn-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(398px,calc(100% - 28px));background:rgba(20,20,22,.96);border:1px solid #333;border-radius:24px;display:grid;grid-template-columns:repeat(4,1fr);padding:10px;z-index:50}.gn-nav button{background:none;border:0;color:#a8a29e;font-size:11px}.gn-nav button b{color:#f3d27a}.gn-nav span{display:block;font-size:20px;margin-bottom:3px}
 #view-dashboard{padding-bottom:92px}.gn-rule{padding:14px 0;border-bottom:1px solid #26262a}.gn-rule:last-child{border:0}.gn-rule b{color:#f3d27a}.gn-rule p{color:#d4d4d8;font-size:14px;line-height:1.55;margin:5px 0 0}
-</style><style>.gn-spin{display:inline-block;animation:gnspin 1s linear infinite}@keyframes gnspin{to{transform:rotate(360deg)}}#submit-assignment-btn:disabled{opacity:.85}</style></head><body>
+</style><style>.gn-spin{display:inline-block;animation:gnspin 1s linear infinite}@keyframes gnspin{to{transform:rotate(360deg)}}#submit-assignment-btn:disabled{opacity:.85}</style><style>
+body.light{background:#f4f1ea!important;color:#171106!important}
+body.light .card,body.light .gn-list,body.light .gn-q{background:#fff!important;border-color:#e7dfcf!important;color:#171106!important;box-shadow:0 10px 28px rgba(90,70,20,.08)}
+body.light .gn-item{color:#171106!important;border-color:#eee5d2!important}
+body.light .gn-item small,body.light .body,body.light .gn-brand small{color:#6b6252!important}
+body.light .welcome,body.light h1,body.light h2{color:#171106!important}
+body.light .gn-bell{background:#fff!important;border-color:#e7dfcf!important}
+body.light .gn-nav{background:rgba(255,255,255,.96)!important;border-color:#e7dfcf!important}
+body.light .gn-nav button{color:#6b6252}
+body.light .field input,body.light .field select,body.light .field textarea{background:#fff!important;color:#171106!important;border-color:#ddd2ba!important}
+body.light .gn-rule p{color:#3f382c!important}
+body.light .back{color:#171106!important}
+</style></head><body>
 <div id="splash"><div><div class="logo" style="width:92px;height:92px;font-size:32px">GN</div><div style="font-weight:800;letter-spacing:.14em">GLOBAL NETWORK</div><div style="margin-top:8px;color:#a1a1aa">Loading...</div></div></div>
 <div class="app">
 <section id="view-auth" class="view active"><div class="card"><div style="text-align:center"><div class="logo">GN</div><p class="body">Complete daily assignments, invite new members, and earn in dollars.</p></div><div class="eyebrow">GLOBAL NETWORK</div><h1>Member Access</h1><p class="body">Sign in to your account or register a new member profile.</p>
@@ -64,14 +76,14 @@ body{background:radial-gradient(600px 300px at 50% -80px,rgba(212,175,55,.22),tr
 <div class="field"><label>Country</label><select id="reg-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Other</option></select></div>
 <div class="field"><label>Referral code (optional)</label><input id="reg-ref"></div>
 <div class="field"><label>Create password</label><div class="code-row"><input id="reg-password" type="password" minlength="6" required><button class="btn-code" type="button" onclick="togglePassword('reg-password',this)">👁 Show</button></div></div>
-<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2052</p></div></section>
+<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2053</p></div></section>
 
 <section id="view-lock" class="view"><div class="card"><div class="eyebrow">DASHBOARD LOCKED</div><h1>Kindly activate your account</h1><p class="body">Your dashboard is locked until activation is completed. Choose your level below. You can start from any level.</p>
 <div class="field"><label>Select activation level</label><select id="lock-tier" onchange="updateLock()"></select></div>
 <div class="info" id="lock-summary"></div><div class="field"><label>Select payment method</label><div class="methods"><button type="button" class="method selected" data-pay="Naira" onclick="selectPayMethod('Naira')">₦ Naira</button><button type="button" class="method" data-pay="BTC" onclick="selectPayMethod('BTC')">₿ BTC</button><button type="button" class="method" data-pay="USDT" onclick="selectPayMethod('USDT')">₮ USDT</button></div></div><div id="crypto-pay" style="display:none"><div class="info" id="crypto-wallet">Loading wallet address...</div><div class="field"><label>Transaction ID / Hash after payment</label><input id="crypto-tx" placeholder="Paste transaction ID"></div></div><button class="btn" id="lock-pay-btn" onclick="completeActivation()">Pay with Paystack &amp; Unlock</button><div style="height:10px"></div><button class="btn-outline" onclick="logout()">Log out</button><div class="msg" id="lock-msg"></div></div></section>
 
 <section id="view-dashboard" class="view">
-<div class="gn-top"><div class="gn-brand"><div class="gn-logo" id="avatar" onclick="openProfile()">GN</div><div><b>GLOBAL NETWORK</b><small>Premium Member</small></div></div><button class="gn-bell" id="install-app-btn" onclick="installApp()" title="Install App & Enable Notifications">🔔</button></div>
+<div class="gn-top"><div class="gn-brand"><div class="gn-logo" id="avatar" onclick="openProfile()">GN</div><div><b>GLOBAL NETWORK</b><small>Premium Member</small></div></div><span style="display:flex;gap:8px"><button class="gn-bell" id="mode-btn" onclick="toggleMode()" title="Dark / Light mode">☀️</button><button class="gn-bell" id="install-app-btn" onclick="installApp()" title="Install App & Enable Notifications">🔔</button></span></div>
 <div class="gn-hello"><small>Happy New Year in Advance 🎅</small><div class="welcome" id="welcome">Welcome back</div></div>
 <div class="gn-balance" id="balance-card"><div class="gn-row"><div class="balance-label">DOLLAR BALANCE</div><button class="gn-eye" onclick="toggleBalance()">👁</button></div><div class="amount" id="dollar-balance">$0.00</div><div class="gn-row"><span class="pill" id="tier-badge">Level 1</span><div id="dollar-rate-dash">Today Dollar Rate: Loading...</div></div>
 <div class="gn-actions"><button class="gn-dark" onclick="openSell()">Sell Dollar<span id="sell-dot" style="display:none;position:absolute;top:8px;right:10px;width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444"></span></button><button class="gn-light" onclick="openUpgrade()">Upgrade Level</button></div></div>
@@ -328,4 +340,8 @@ setInterval(checkExpiredOrders,30000);
 <div>1. Tap the <b>Share</b> icon</div><div>2. Tap <b>Add to Home Screen</b></div><div>3. Tap <b>Add</b></div><div>4. Open the app and tap <b>Enable Notifications</b></div></div>
 <button onclick="document.getElementById('install-modal').style.display='none'" style="width:100%;height:50px;margin-top:16px;border:0;border-radius:14px;background:linear-gradient(135deg,#f3d27a,#b8860b);color:#171106;font-weight:800;font-size:15px">Okay, I Understand</button>
 </div></div>
-</body></html>
+<script>
+function applyMode(){const light=localStorage.getItem("gn_mode")==="light";document.body.classList.toggle("light",light);const b=document.getElementById("mode-btn");if(b)b.textContent=light?"🌙":"☀️"}
+function toggleMode(){localStorage.setItem("gn_mode",document.body.classList.contains("light")?"dark":"light");applyMode()}
+applyMode();
+</script></body></html>
