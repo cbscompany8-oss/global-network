@@ -149,7 +149,7 @@ if(status==="Approved"&&!sub.credited){
   const email=String(sub.email||"").trim();
   const profs=await api("/rest/v1/profiles?email=ilike."+encodeURIComponent(email)+"&select=*");const p=profs?.[0];
   if(!p)throw new Error("User profile not found for "+email+". Tell the user to log in once on the main site, then approve again.");
-  const amounts=[0,2,4,7,11,40,100,130,152,200,360];amount=p.is_activated?(amounts[Number(p.active_tier||1)]||0):0;
+  const amounts=[0,1,2,4,7,11,40,100,130,152,200,360];amount=(p.is_activated||Number(p.active_tier||0)>0)?(amounts[Number(p.active_tier||1)]||0):0;
   if(amount>0)await api("/rest/v1/profiles?id=eq."+encodeURIComponent(p.id),{method:"PATCH",body:JSON.stringify({dollar_balance_usd:Number(p.dollar_balance_usd||0)+amount})});
 }
 await api("/rest/v1/assignment_submissions?id=eq."+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status,earning_usd:status==="Approved"?amount:0,credited:status==="Approved"})});
