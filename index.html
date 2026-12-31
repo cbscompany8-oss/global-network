@@ -19,7 +19,7 @@ h1{font-size:24px;margin:6px 0}h2{margin:6px 0}.body{color:#d4d4d8;font-size:14p
 .methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.method{background:#09090b;border:1px solid var(--border);border-radius:16px;padding:14px 8px;color:#fff;font-weight:600}.method.selected{border-color:var(--red);background:rgba(224,62,62,.14)}
 .tier{border-radius:16px;padding:16px;background:#09090b;border:1.5px solid var(--border);margin-bottom:12px}.linkbox{margin:14px 0;padding:12px;border-radius:12px;background:#09090b;border:1px solid var(--border);color:#fca5a5;word-break:break-all;font-size:13px}
 .filebox{border:1px dashed rgba(224,62,62,.55);border-radius:12px;padding:12px;background:#09090b}.preview{margin-top:10px;width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:none}.preview.visible{display:block}
-#splash{position:fixed;inset:0;background:#000;z-index:9999;display:grid;place-items:center;text-align:center}
+#splash{position:fixed;inset:0;background:#000;z-index:9999;display:grid;place-items:center;text-align:center;animation:splashHide .4s ease 3s forwards}@keyframes splashHide{to{opacity:0;visibility:hidden;pointer-events:none}}
 </style><style>
 body{background:radial-gradient(600px 300px at 50% -80px,rgba(212,175,55,.22),transparent 65%),#050506!important}
 .app{padding:18px 16px 34px!important}
@@ -63,7 +63,7 @@ body.light .field input,body.light .field select,body.light .field textarea{back
 body.light .gn-rule p{color:#3f382c!important}
 body.light .back{color:#171106!important}
 </style></head><body>
-<div id="splash"><div><div class="logo" style="width:92px;height:92px;font-size:32px">GN</div><div style="font-weight:800;letter-spacing:.14em">GLOBAL NETWORK</div><div style="margin-top:8px;color:#a1a1aa">Loading...</div></div></div>
+<div id="splash"><div><div class="logo" style="width:92px;height:92px;font-size:32px">GN</div><div style="font-weight:800;letter-spacing:.14em">GLOBAL NETWORK</div><div style="margin-top:8px;color:#a1a1aa">Loading...</div></div></div><script>setTimeout(function(){var sp=document.getElementById("splash");if(sp)sp.style.display="none"},2500);</script>
 <div class="app">
 <section id="view-auth" class="view active"><div class="card" style="position:relative"><button type="button" onclick="openSupport()" style="position:absolute;top:16px;right:16px;background:#211a0c;color:#f3d27a;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px">🎧 Support</button><div style="text-align:center"><div class="logo">GN</div><p class="body">Complete daily assignments, invite new members, and earn in dollars.</p></div><div class="eyebrow">GLOBAL NETWORK</div><h1>Member Access</h1><p class="body">Sign in to your account or register a new member profile.</p>
 <div class="tabs"><button class="tab active" id="tab-login" onclick="switchAuthTab('login')">Log in</button><button class="tab" id="tab-register" onclick="switchAuthTab('register')">Register</button></div>
@@ -76,7 +76,7 @@ body.light .back{color:#171106!important}
 <div class="field"><label>Country</label><select id="reg-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Other</option></select></div>
 <div class="field"><label>Referral code (optional)</label><input id="reg-ref"></div>
 <div class="field"><label>Create password</label><div class="code-row"><input id="reg-password" type="password" minlength="6" required><button class="btn-code" type="button" onclick="togglePassword('reg-password',this)">👁 Show</button></div></div>
-<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2056</p></div></section>
+<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2059</p></div></section>
 
 <section id="view-lock" class="view"><div class="card"><div class="eyebrow">DASHBOARD LOCKED</div><h1>Kindly activate your account</h1><p class="body">Your dashboard is locked until activation is completed. Choose your level below. You can start from any level.</p>
 <div class="field"><label>Select activation level</label><select id="lock-tier" onchange="updateLock()"></select></div>
@@ -254,7 +254,7 @@ msg("upgrade-msg","Opening Paystack checkout...");paystack(t,"upgrade",async ref
 function showAssignmentLink(){const link="https://t.me/+yWJJ1Kb9tbxhYjE8";$("assignment-link-text").textContent=link;$("assignment-link-box").style.display="block"}
 async function copyAssignmentLink(){const link=$("assignment-link-text").textContent.trim();if(!link)return;try{await navigator.clipboard.writeText(link)}catch(e){const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}msg("assignment-msg","Link copied successfully.")}
 async function openRules(){show("view-rules")}
-async async function openAssignment(){show("view-assignment");msg("assignment-msg","");await checkAssignment()}
+async function openAssignment(){show("view-assignment");msg("assignment-msg","");await checkAssignment()}
 async function checkAssignment(){const form=$("assignment-form"),status=$("assignment-status");form.style.display="none";status.textContent="Checking published assignment...";
 try{const rows=await api("/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1");currentAssignment=rows?.[0]||null;
 if(!currentAssignment){status.textContent="No assignment is open yet. You will be notified once GLOBAL NETWORK publishes today's assignment.";renderAssignmentList([]);return}
