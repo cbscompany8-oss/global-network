@@ -76,7 +76,7 @@ body.light .back{color:#171106!important}
 <div class="field"><label>Country</label><select id="reg-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Other</option></select></div>
 <div class="field"><label>Referral code (optional)</label><input id="reg-ref"></div>
 <div class="field"><label>Create password</label><div class="code-row"><input id="reg-password" type="password" minlength="6" required><button class="btn-code" type="button" onclick="togglePassword('reg-password',this)">👁 Show</button></div></div>
-<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2053</p></div></section>
+<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2054</p></div></section>
 
 <section id="view-lock" class="view"><div class="card"><div class="eyebrow">DASHBOARD LOCKED</div><h1>Kindly activate your account</h1><p class="body">Your dashboard is locked until activation is completed. Choose your level below. You can start from any level.</p>
 <div class="field"><label>Select activation level</label><select id="lock-tier" onchange="updateLock()"></select></div>
@@ -180,7 +180,7 @@ function usd(n){return "$"+Number(n||0).toFixed(2)} function ngn(n){return "₦"
 function email(){return String(read("gn_registration",{}).email||read("gn_session",{}).user?.email||"").trim().toLowerCase()}
 function memberName(){const r=read("gn_registration",{}),s=read("gn_session",null);return profile?.full_name||r.full_name||s?.user?.user_metadata?.full_name||"Member"}
 function tierLevel(){return Number(profile?.active_tier||localStorage.getItem("gn_tier_level")||1)}
-function tier(){return TIERS.find(t=>t.level===tierLevel())||TIERS[0]}
+function tier(){return TIERS.find(t=>t.level===tierLevel())||TIERS.find(t=>t.level===1)}
 function activated(){return profile?!!profile.is_activated:localStorage.getItem("gn_account_activated")==="1"}
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0)}
 let refreshPromise=null;
@@ -224,7 +224,7 @@ function openDashboard(){if(localStorage.getItem("gn_logged_out")==="1"||!read("
 async function refreshDashboard(){await ensureProfile();await syncProfile();openDashboard()}
 function toggleBalance(){balanceHidden=!balanceHidden;paintDashboard()}
 function openLock(text){$("lock-tier").innerHTML=TIERS.map(t=>`<option value="${t.level}">${esc(t.name)} — ${ngn(t.price)}</option>`).join("");selectedPayMethod="Naira";document.querySelectorAll("[data-pay]").forEach(b=>b.classList.toggle("selected",b.dataset.pay==="Naira"));$("crypto-pay").style.display="none";updateLock();msg("lock-msg",text||"");show("view-lock")}
-function updateLock(){const t=TIERS.find(x=>x.level===Number($("lock-tier").value||1))||TIERS[0];$("lock-summary").innerHTML=`<div class="row"><span class="key">Level</span><span class="val">${esc(t.name)}</span></div><div class="row"><span class="key">Activation Fee</span><span class="val">${ngn(t.price)}</span></div><div class="row"><span class="key">Daily Earning</span><span class="val">${usd(t.daily)}</span></div>`;$("lock-pay-btn").textContent=selectedPayMethod==="Naira"?"Pay with Paystack ("+ngn(t.price)+") & Unlock":"I Have Paid with "+selectedPayMethod+" - Send Proof";if(selectedPayMethod!=="Naira"&&!cryptoLoading)loadCryptoWallet()}
+function updateLock(){const t=TIERS.find(x=>x.level===Number($("lock-tier").value||1))||TIERS.find(t=>t.level===1);$("lock-summary").innerHTML=`<div class="row"><span class="key">Level</span><span class="val">${esc(t.name)}</span></div><div class="row"><span class="key">Activation Fee</span><span class="val">${ngn(t.price)}</span></div><div class="row"><span class="key">Daily Earning</span><span class="val">${usd(t.daily)}</span></div>`;$("lock-pay-btn").textContent=selectedPayMethod==="Naira"?"Pay with Paystack ("+ngn(t.price)+") & Unlock":"I Have Paid with "+selectedPayMethod+" - Send Proof";if(selectedPayMethod!=="Naira"&&!cryptoLoading)loadCryptoWallet()}
 async function loadCryptoWallet(){const m=selectedPayMethod;if(m==="Naira")return;cryptoLoading=true;const t=TIERS.find(x=>x.level===Number($("lock-tier").value||1))||TIERS[0];$("crypto-wallet").textContent="Loading "+m+" wallet address...";
 try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=*");const s=rows?.[0]||{};const wallet=m==="BTC"?s.btc_wallet:s.usdt_wallet;const rate=Number(s.dollar_rate_ngn||0);const dollars=rate>0?t.price/rate:0;
 $("crypto-wallet").innerHTML=wallet?`<div class="row"><span class="key">Activation Fee</span><span class="val">${ngn(t.price)}</span></div><div class="row"><span class="key">Dollar Rate</span><span class="val">1 Dollar = ₦${rate.toLocaleString()}</span></div><div class="row"><span class="key">Amount to Pay</span><span class="val">$${dollars.toFixed(2)} in ${m}</span></div><div class="row"><span class="key">${m} Wallet</span><span class="val">${esc(wallet)}</span></div>`:"<b>"+m+" wallet is not set yet.</b> Contact Support before paying."}catch(e){$("crypto-wallet").textContent="Could not load wallet. Contact Support before paying."}finally{cryptoLoading=false}}
@@ -253,8 +253,8 @@ try{const rows=await api("/rest/v1/app_settings?id=eq.1&select=dollar_rate_ngn")
 msg("upgrade-msg","Opening Paystack checkout...");paystack(t,"upgrade",async ref=>{try{await saveTier(t,ref,false);openUpgrade();msg("upgrade-msg","Upgrade successful.")}catch(e){msg("upgrade-msg","Payment received but save failed: "+e.message,true)}},e=>msg("upgrade-msg",e,true))}
 function showAssignmentLink(){const link="https://t.me/+yWJJ1Kb9tbxhYjE8";$("assignment-link-text").textContent=link;$("assignment-link-box").style.display="block"}
 async function copyAssignmentLink(){const link=$("assignment-link-text").textContent.trim();if(!link)return;try{await navigator.clipboard.writeText(link)}catch(e){const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}msg("assignment-msg","Link copied successfully.")}
-function openRules(){show("view-rules")}
-async function openAssignment(){show("view-assignment");msg("assignment-msg","");await checkAssignment()}
+async function openRules(){show("view-rules")}
+function openAssignment(){show("view-assignment");msg("assignment-msg","");await checkAssignment()}
 async function checkAssignment(){const form=$("assignment-form"),status=$("assignment-status");form.style.display="none";status.textContent="Checking published assignment...";
 try{const rows=await api("/rest/v1/assignments?is_published=eq.true&order=published_at.desc&limit=1");currentAssignment=rows?.[0]||null;
 if(!currentAssignment){status.textContent="No assignment is open yet. You will be notified once GLOBAL NETWORK publishes today's assignment.";renderAssignmentList([]);return}
