@@ -62,7 +62,7 @@ body.light .gn-nav button{color:#6b6252}
 body.light .field input,body.light .field select,body.light .field textarea{background:#fff!important;color:#171106!important;border-color:#ddd2ba!important}
 body.light .gn-rule p{color:#3f382c!important}
 body.light .back{color:#171106!important}
-</style></head><body>
+</style><style>.gn-newyear{display:inline-block;font-weight:900;background:linear-gradient(90deg,#d4af37,#fff7cc,#d4af37,#fff,#d4af37);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gnShine 1.6s linear infinite;filter:drop-shadow(0 0 6px rgba(255,215,0,.85))}@keyframes gnShine{to{background-position:200% center}}</style></head><body>
 <div id="splash"><div><div class="logo" style="width:92px;height:92px;font-size:32px">GN</div><div style="font-weight:800;letter-spacing:.14em">GLOBAL NETWORK</div><div style="margin-top:8px;color:#a1a1aa">Loading...</div></div></div><script>setTimeout(function(){var sp=document.getElementById("splash");if(sp)sp.style.display="none"},2500);</script>
 <div class="app">
 <section id="view-auth" class="view active"><div class="card" style="position:relative"><button type="button" onclick="openSupport()" style="position:absolute;top:16px;right:16px;background:#211a0c;color:#f3d27a;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px">🎧 Support</button><div style="text-align:center"><div class="logo">GN</div><p class="body">Complete daily assignments, invite new members, and earn in dollars.</p></div><div class="eyebrow">GLOBAL NETWORK</div><h1>Member Access</h1><p class="body">Sign in to your account or register a new member profile.</p>
@@ -76,7 +76,7 @@ body.light .back{color:#171106!important}
 <div class="field"><label>Country</label><select id="reg-country"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>South Africa</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Other</option></select></div>
 <div class="field"><label>Referral code (optional)</label><input id="reg-ref"></div>
 <div class="field"><label>Create password</label><div class="code-row"><input id="reg-password" type="password" minlength="6" required><button class="btn-code" type="button" onclick="togglePassword('reg-password',this)">👁 Show</button></div></div>
-<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2060</p></div></section>
+<button class="btn">Verify code &amp; create account</button></form><div class="msg" id="auth-msg">Please log in with your registered email and password.</div><p class="body" style="text-align:center">Version v2061</p></div></section>
 
 <section id="view-lock" class="view"><div class="card"><div class="eyebrow">DASHBOARD LOCKED</div><h1>Kindly activate your account</h1><p class="body">Your dashboard is locked until activation is completed. Choose your level below. You can start from any level.</p>
 <div class="field"><label>Select activation level</label><select id="lock-tier" onchange="updateLock()"></select></div>
@@ -84,7 +84,7 @@ body.light .back{color:#171106!important}
 
 <section id="view-dashboard" class="view">
 <div class="gn-top"><div class="gn-brand"><div class="gn-logo" id="avatar" onclick="openProfile()">GN</div><div><b>GLOBAL NETWORK</b><small>Premium Member</small></div></div><span style="display:flex;gap:8px"><button class="gn-bell" id="mode-btn" onclick="toggleMode()" title="Dark / Light mode">☀️</button><button class="gn-bell" id="install-app-btn" onclick="installApp()" title="Install App & Enable Notifications">🔔</button></span></div>
-<div class="gn-hello"><small>Happy New Year in Advance 🎅</small><div class="welcome" id="welcome">Welcome back</div></div>
+<div class="gn-hello"><small><span class="gn-newyear">Happy New Year 🎊</span></small><div class="welcome" id="welcome">Welcome back</div></div>
 <div class="gn-balance" id="balance-card"><div class="gn-row"><div class="balance-label">DOLLAR BALANCE</div><button class="gn-eye" onclick="toggleBalance()">👁</button></div><div class="amount" id="dollar-balance">$0.00</div><div class="gn-row"><span class="pill" id="tier-badge">Level 1</span><div id="dollar-rate-dash">Today Dollar Rate: Loading...</div></div>
 <div class="gn-actions"><button class="gn-dark" onclick="openSell()">Sell Dollar<span id="sell-dot" style="display:none;position:absolute;top:8px;right:10px;width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444"></span></button><button class="gn-light" onclick="openUpgrade()">Upgrade Level</button></div></div>
 <h2 class="gn-h2">Quick Actions</h2><div class="gn-quick">
